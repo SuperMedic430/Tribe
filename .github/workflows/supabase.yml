@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
       - name: Démarrer Supabase en local et appliquer les migrations
         run: supabase start
       - name: Analyse du schéma
@@ -43,8 +43,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
       - name: Lier le projet
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Appliquer les migrations
-        run: supabase db push --yes
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
