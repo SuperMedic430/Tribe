@@ -20,26 +20,26 @@ export const pigments = {
 } as const;
 
 const light = {
-  background: '#F7F2E9',
-  surface: '#F4EEE3',
-  surfaceSunken: '#EDE3D1',
-  border: '#D8CBB4',
-  text: '#2B2522',
-  textMuted: '#5A4A3E',
+  background: '#F3EBDD',
+  surface: '#FFFBF4',
+  surfaceSunken: '#E9DDC8',
+  border: '#D9CCB6',
+  text: '#1F1A17',
+  textMuted: '#4A3D33',
   accent: '#A0452E',
   onAccent: '#FFF8EE',
   highlight: '#C8963E',
 };
 
 const dark: typeof light = {
-  background: '#1F1A17',
-  surface: '#2B2522',
-  surfaceSunken: '#241F1C',
-  border: '#4A3F37',
-  text: '#F1E8DA',
-  textMuted: '#B8A794',
-  accent: '#E07A4A',
-  onAccent: '#1F1A17',
+  background: '#14110F',
+  surface: '#24201C',
+  surfaceSunken: '#1B1714',
+  border: '#3D352F',
+  text: '#F6EFE3',
+  textMuted: '#C9B9A5',
+  accent: '#E8875A',
+  onAccent: '#14110F',
   highlight: '#E8B05C',
 };
 

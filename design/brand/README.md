@@ -6,18 +6,17 @@ Le canevas d'idéation complet (toutes les rondes, la paroi, les essais) est sur
 
 ## Le logo : T·ribe
 
-Le T est une personne aux bras ouverts. Sa tête est le seul point ocre rouge du logo. Les lettres « ribe » sont peintes au même pinceau ; le point du i est en charbon. La version principale pose le mot sur un coup de pinceau ocre jaune.
+Le T est une personne aux bras ouverts. Sa tête est le seul point ocre rouge du logo. Les lettres « ribe » sont peintes au même pinceau ; le point du i est en charbon. La version principale est le mot seul, sans coup de pinceau derrière.
 
 | Fichier | Quand l'utiliser |
 | --- | --- |
-| `logo/tribe-logo-pinceau.svg` | **Logo principal** : écran d'accueil, site, réseaux, affiches. |
-| `logo/tribe-logo-calcaire.svg` | Pinceau discret, pour l'en-tête de l'app. |
-| `logo/tribe-logo-nuit.svg` | Mode sombre : pinceau ocre rouge, mot en kaolin, tête ocre jaune. |
-| `logo/tribe-logo.svg` | Sans pinceau, quand le fond est déjà chargé. |
-| `logo/tribe-logo-clair.svg` | Sans pinceau, sur fond foncé. |
+| `logo/tribe-logo.svg` | **Logo principal** : en-tête de l'app, écran d'accueil, site. |
+| `logo/tribe-logo-clair.svg` | Logo principal sur fond foncé (mode sombre). |
 | `logo/tribe-logo-plat.svg` | Sans texture : impression, broderie, tout ce qui ne gère pas les filtres. |
 | `logo/tribe-symbole.svg` | Le T humain seul : avatar, favicon, filigrane. |
 | `logo/app-icon.svg` | Icône d'app 1024 × 1024 (Expo : `icon` et `adaptiveIcon`). |
+| `logo/tribe-logo-pinceau.svg` | Variante sur coup de pinceau ocre jaune : affiches, réseaux, sur photo. |
+| `logo/tribe-logo-calcaire.svg`, `logo/tribe-logo-nuit.svg` | Variantes pinceau discrètes (claire, sombre). |
 
 Les SVG texturés utilisent des filtres SVG (`feTurbulence`), que **react-native-svg ne supporte pas**. Dans l'app, utiliser les PNG de `logo/png/` (1x, 2x, 3x) ou les versions `-plat`.
 
@@ -25,7 +24,8 @@ Les SVG texturés utilisent des filtres SVG (`feTurbulence`), que **react-native
 - Zone de protection : la hauteur de la tête du T, tout autour.
 - Taille minimale : 72 px de large pour le mot, 20 px pour le symbole.
 - Une seule tête rouge. Ne pas recolorer le point du i, ne pas déformer, ne pas ajouter d'ombre.
-- Sur photo : utiliser la version avec pinceau, qui garde le mot lisible.
+- Sur photo : utiliser la variante pinceau, qui garde le mot lisible.
+- Contraste : texte principal charbon `#1F1A17` sur fond clair, kaolin `#F6EFE3` sur fond sombre. Pas de texte gris pâle.
 
 ## Couleurs
 
@@ -55,28 +55,30 @@ Toutes sont gratuites sur Google Fonts et disponibles dans Expo via `@expo-googl
 
 18 icônes peintes, grille 64 × 64, trait de 5,5 (environ 2 px à 24 px). La forme utilise `currentColor` : elle prend la couleur du texte, claire ou foncée. L'accent ocre est fixe.
 
-Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `import Feu from '@/design/brand/icons/tribe-feu.svg'` et `<Feu width={24} height={24} color={colors.text} />`.
+Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `import Accueil from '@/design/brand/icons/tribe-accueil.svg'` et `<Accueil width={24} height={24} color={colors.text} />`.
 
 | Fichier | Nom | Usage |
 | --- | --- | --- |
-| `tribe-feu.svg` | Le feu | Fil d’accueil |
 | `tribe-decouverte.svg` | Découverte | Trouver des gens |
-| `tribe-peindre.svg` | Peindre | Publier |
-| `tribe-texter.svg` | Texter | Messages |
-| `tribe-partager.svg` | Partager | Passer à la tribu |
-| `tribe-marque.svg` | Laisser sa marque | Réagir |
 | `tribe-commenter.svg` | Commenter | Répondre |
 | `tribe-tribu.svg` | Ma tribu | Tes liens |
 | `tribe-inviter.svg` | Inviter | Ajouter un lien |
 | `tribe-retirer.svg` | Libérer une place | Retirer un lien |
-| `tribe-paroi.svg` | Ma paroi | Profil |
-| `tribe-braises.svg` | Les braises | Stories 24 h |
-| `tribe-tambour.svg` | Le tambour | Notifications |
 | `tribe-chercher.svg` | Chercher | Recherche |
 | `tribe-photo.svg` | Photo | Appareil de l’app |
 | `tribe-sante.svg` | Santé de la tribu | Liens qui s’éteignent |
 | `tribe-reglages.svg` | Réglages | Le cairn |
 | `tribe-signaler.svg` | Signaler | La tribu s’autogère |
+| `tribe-accueil.svg` | Accueil | La grotte, le fil |
+| `tribe-creer.svg` | Créer | Photo, vidéo ou texte |
+| `tribe-moi.svg` | Ma paroi | Toi, en personne |
+| `tribe-jaime.svg` | J’aime | Réagir |
+| `tribe-jaime-plein.svg` | J’aime (actif) | Réaction posée |
+| `tribe-video.svg` | Vidéo | Publier une vidéo |
+| `tribe-texte.svg` | Texte | Écrire un texte |
+| `tribe-retour.svg` | Retour | Revenir |
+
+Navigation : trois onglets seulement, Accueil (la grotte), Créer (le + peint, qui ouvre photo, vidéo ou texte) et Ma paroi. La recherche est en haut à droite. Pas de stories, pas de messages privés, pas de groupes.
 
 Onglet actif : souligner l'icône d'un petit coup de pinceau ocre rouge, plutôt que de la remplir.
 
