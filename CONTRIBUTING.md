@@ -3,7 +3,7 @@
 ## Façon de travailler
 1. Une tâche = une issue GitHub.
 2. Créer une branche à partir de `main` : `feat/nom-court`, `fix/nom-court` ou `docs/nom-court`.
-3. Ouvrir une pull request vers `main`, avec au moins une revue d'un autre membre avant la fusion.
+3. Ouvrir une pull request vers `main`, avec au moins une revue d'un autre membre avant la fusion. Les PR sont fusionnées en « squash » et la branche est supprimée automatiquement.
 4. Pas de push direct sur `main`.
 
 ## Messages de commit
