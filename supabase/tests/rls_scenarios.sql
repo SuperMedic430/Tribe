@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP 1
--- Scénarios de sécurité de Tribe (liens, limite, RLS, signalements, blocage, stockage).
+-- Scénarios de sécurité de Tribe (liens, limite, RLS, J'aime, signalements, blocage, stockage).
 -- À lancer sur une base LOCALE seulement : supabase start, puis
 --   psql "$(supabase status -o env | grep DB_URL | cut -d= -f2- | tr -d '"')" -f supabase/tests/rls_scenarios.sql
 -- Tout est annulé à la fin (rollback).
@@ -41,11 +41,11 @@ select pg_temp.expect_error($$insert into links values ('00000000-0000-0000-0000
 insert into posts (author_id, body) values (auth.uid(), 'Bonjour la tribu');
 select pg_temp.expect_error($$insert into posts (author_id, body) values ('00000000-0000-0000-0000-00000000000b', 'usurpation')$$,'row-level security');
 select pg_temp.as_user('b'); select count(*) as b_voit_post_de_a from posts;
-insert into reactions (post_id, user_id, emoji) select id, auth.uid(), '🔥' from posts;
+insert into likes (post_id, user_id) select id, auth.uid() from posts;
 insert into comments (post_id, author_id, body) select id, auth.uid(), 'Salut !' from posts;
 select pg_temp.as_user('d'); select count(*) as d_voit_post_de_a_doit_etre_0 from posts;
-select pg_temp.as_user('c'); select count(*) as c_voit_reactions_de_b_doit_etre_0 from reactions;
-select pg_temp.as_user('a'); select count(*) as a_voit_marques_recues from reactions;
+select pg_temp.as_user('c'); select count(*) as c_voit_jaime_de_b_doit_etre_0 from likes;
+select pg_temp.as_user('a'); select count(*) as a_voit_jaime_recus from likes;
 -- colonne protégée
 select pg_temp.expect_error($$update posts set removed_at = null$$,'permission denied');
 update posts set body = 'modifié', edited_at = now();
@@ -55,9 +55,8 @@ select pg_temp.as_user('a'); select username, interactions from tribe_health() h
 select pg_temp.as_user('b'); select report_content('post', (select id from posts limit 1), 'test');
 select pg_temp.as_user('c'); select report_content('post', (select id from posts limit 1), 'test');
 select pg_temp.as_user('a'); select count(*) as posts_apres_retrait_doit_etre_0 from posts;
--- stories
-insert into stories (author_id, kind, storage_path) values (auth.uid(), 'image', 'x/y.jpg');
-select pg_temp.as_user('b'); select count(*) as b_voit_story from stories;
+-- les stories n'existent plus
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('stories', '00000000-0000-0000-0000-00000000000a/s.jpg')$$,'row-level security');
 -- blocage
 select pg_temp.as_user('a'); select block_user('00000000-0000-0000-0000-00000000000b');
 select link_count(auth.uid()) as a_links_apres_blocage;
