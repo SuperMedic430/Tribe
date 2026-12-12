@@ -27,7 +27,9 @@ create policy "media delete: own folder" on storage.objects
   for delete to authenticated
   using (bucket_id in ('avatars', 'posts') and public.storage_owner(name) = auth.uid());
 
-delete from storage.buckets where id = 'stories';
+-- Le compartiment « stories » ne peut pas être supprimé en SQL (Supabase l'interdit) :
+-- il reste vide et plus aucune politique ne permet d'y lire ou d'y écrire.
+-- On peut le supprimer à la main dans Storage, dans le tableau de bord.
 
 drop table public.stories;
 drop function public.set_story_expiry();
