@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tribe — peindre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#A0452E}a:hover{color:#2B2522}
+.pierre{background:#EDE3D1 url(/_blob/68699ca1aa1fc742b5f12a449dbccd5d) repeat}
+</style>
+</helmet>
+<div class="pierre" style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 24px 32px; font-family: 'Work Sans', system-ui, sans-serif; color: #2B2522; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<a href="Feu.dc.html" style="height: 44px; display: flex; align-items: center; color: #2B2522; font-size: 16px; font-weight: 500">Annuler</a>
+<a href="Feu.dc.html" style="height: 44px; padding: 0 20px; display: flex; align-items: center; border-radius: 22px 18px 24px 16px; background: #A0452E; color: #F7EFE2; font-size: 16px; font-weight: 600; text-decoration: none">Peindre</a>
+</header>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Caveat Brush', cursive; font-weight: 400; font-size: 40px; line-height: 44px">Peindre sur mes parois</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #6E4630">Une photo ou une vidéo, prise maintenant.</p>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" style="flex: 1; height: 132px; border: 2px dashed #8A5A3C; border-radius: 18px 22px 16px 24px; background: transparent; color: #2B2522; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 600 16px 'Work Sans', system-ui, sans-serif; cursor: pointer"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2B2522" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Photo</span><span style="font-size: 12px; font-weight: 500; color: #6E4630">Appareil photo</span></button>
+<button type="button" style="flex: 1; height: 132px; border: 2px dashed #8A5A3C; border-radius: 18px 22px 16px 24px; background: transparent; color: #2B2522; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 600 16px 'Work Sans', system-ui, sans-serif; cursor: pointer"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2B2522" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3"></path></svg><span>Vidéo</span><span style="font-size: 12px; font-weight: 500; color: #6E4630">Jusqu'à 60 s</span></button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: #6E4630">Un mot pour ta tribu (facultatif)</span>
+<textarea rows="4" placeholder="Raconte ce qui se passe…" style="box-sizing: border-box; width: 100%; resize: none; border: 0; border-radius: 18px 22px 16px 24px; background: #D8CBB4; padding: 16px; font: 400 16px/24px 'Work Sans', system-ui, sans-serif; color: #2B2522"></textarea>
+</label>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 24px 20px 26px 18px; background: #2B2522; color: #F7EFE2">
+<svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><g fill="#C8963E" stroke="#C8963E" stroke-width="5.5" stroke-linecap="round"><ellipse cx="24" cy="31" rx="9.5" ry="10.5" stroke="none"></ellipse><path d="M16.5 27 L13 12 M21.5 23 L20.5 6.5 M26.5 23 L28 7.5 M31 26 L35 13 M15 33 L6.5 26" fill="none"></path></g></svg>
+<p style="margin: 0; font-size: 14px; line-height: 20px">Ici, tout est fait de main humaine. Photos et vidéos se prennent dans l'app, aucun contenu généré par IA.</p>
+</div>
+<p style="margin: auto 0 0; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #6E4630"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#6E4630" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"></path></svg><span>Visible par ta tribu, et seulement elle.</span></p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

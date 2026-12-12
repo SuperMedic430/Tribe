@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tribe — commentaires</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#A0452E}a:hover{color:#2B2522}
+.pierre{background:#EDE3D1 url(/_blob/68699ca1aa1fc742b5f12a449dbccd5d) repeat}
+</style>
+</helmet>
+<div class="pierre" style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Work Sans', system-ui, sans-serif; color: #2B2522">
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 96px; overflow-y: auto; padding: 48px 24px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<a href="Feu.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 4px; color: #2B2522; font-size: 15px; font-weight: 500; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2B2522" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Le feu</a>
+<h1 style="margin: 0; font-family: 'Caveat Brush', cursive; font-weight: 400; font-size: 40px; line-height: 44px">Commentaires</h1>
+</header>
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px; background: #D8CBB4; border-radius: 24px 20px 26px 18px">
+<div data-picture-slot style="flex: none; width: 64px; height: 64px; border-radius: 12px; background: #C8963E; color: #2B2522; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; text-align: center">Photo</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; font-weight: 600; line-height: 20px">Léa Tremblay</span>
+<span style="font-size: 14px; line-height: 20px">Premier feu de camp de l'été au chalet. On était neuf, et personne n'a sorti son téléphone…</span>
+</div>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{comments}}" as="c" hint-placeholder-count="4">
+<li style="display: flex; gap: 10px; align-items: flex-start; margin-left: {{c.indent}}">
+<div aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{c.ini}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{c.name}}</span><span style="font-size: 13px; color: #6E4630">{{c.when}}</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 22px">{{c.text}}</p>
+<div style="display: flex; gap: 4px; margin-left: -8px">
+<button type="button" onClick="{{c.reply}}" style="height: 36px; padding: 0 8px; border: 0; background: transparent; color: #6E4630; font: 600 13px 'Work Sans', system-ui, sans-serif; cursor: pointer">Répondre</button>
+<button type="button" style="height: 36px; padding: 0 8px; border: 0; background: transparent; color: #6E4630; font: 600 13px 'Work Sans', system-ui, sans-serif; cursor: pointer">Signaler</button>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+</div>
+<form onSubmit="{{send}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: 96px; box-sizing: border-box; padding: 12px 16px 28px; background: #2B2522; display: flex; gap: 10px; align-items: center; margin: 0">
+<label style="flex: 1; display: flex; flex-direction: column"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ton commentaire</span>
+<input type="text" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{placeholder}}" style="height: 48px; box-sizing: border-box; border: 0; border-radius: 22px 18px 24px 16px; background: #EDE3D1; padding: 0 16px; font: 400 16px 'Work Sans', system-ui, sans-serif; color: #2B2522"></label>
+<button type="submit" aria-label="Envoyer" style="flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #A0452E; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#F7EFE2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { draft: '', replyTo: null, added: [] };
+}
+renderVals() {
+const base = [
+{ id: 'a', ini: 'MG', bg: '#8A5A3C', fg: '#F7EFE2', name: 'Marie', when: 'il y a 8 min', text: 'La plus belle soirée de l\'été. Merci pour l\'invitation !', parent: null },
+{ id: 'b', ini: 'LT', bg: '#A0452E', fg: '#F7EFE2', name: 'Léa', when: 'il y a 5 min', text: 'Merci à toi d\'être venue de si loin.', parent: 'a' },
+{ id: 'c', ini: 'JR', bg: '#2B2522', fg: '#F7EFE2', name: 'Jonas', when: 'il y a 3 min', text: 'Je réserve ma place pour le prochain feu.', parent: null }
+];
+const all = base.concat(this.state.added);
+const ordered = [];
+all.filter((c) => !c.parent).forEach((top) => {
+ordered.push(top);
+all.filter((c) => c.parent === top.id).forEach((r) => ordered.push(r));
+});
+const target = all.find((c) => c.id === this.state.replyTo);
+return {
+comments: ordered.map((c) => ({ ...c, indent: c.parent ? '46px' : '0px', reply: () => this.setState({ replyTo: c.parent || c.id, draft: '' }) })),
+draft: this.state.draft,
+placeholder: target ? 'Répondre à ' + target.name + '…' : 'Écris à Léa et sa tribu…',
+onDraft: (e) => this.setState({ draft: e.target.value }),
+send: (e) => {
+e.preventDefault();
+const t = this.state.draft.trim();
+if (!t) return;
+this.setState({ draft: '', replyTo: null, added: this.state.added.concat([{ id: 'n' + this.state.added.length, ini: 'PH', bg: '#C8963E', fg: '#2B2522', name: 'Toi', when: 'à l\'instant', text: t, parent: this.state.replyTo }]) });
+}
+};
+}
+}
+</script>
+</body>
+</html>
