@@ -1,0 +1,16 @@
+# Contribuer à Tribe
+
+## Façon de travailler
+1. Une tâche = une issue GitHub.
+2. Créer une branche à partir de `main` : `feat/nom-court`, `fix/nom-court` ou `docs/nom-court`.
+3. Ouvrir une pull request vers `main`, avec au moins une revue d'un autre membre avant la fusion.
+4. Pas de push direct sur `main`.
+
+## Messages de commit
+Format court et clair, par exemple : `feat: limite de 200 liens côté serveur`.
+
+## Langue
+Documentation et discussions en français. Le code (noms de variables, fonctions) en anglais.
+
+## Secrets
+Ne jamais commiter de clés API ni de fichier `.env`. Utiliser `.env.example` pour documenter les variables nécessaires.
