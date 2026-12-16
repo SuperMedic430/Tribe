@@ -3,6 +3,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PostListQuery } from '@/features/posts/hooks';
+import { postsFrom } from '@/features/posts/postsFrom';
 import { fr } from '@/i18n/fr';
 import { space, useTheme } from '@/theme';
 
@@ -20,13 +21,16 @@ type PostListProps = {
   errorMessage: string;
   /** Appelé aussi quand on tire pour rafraîchir, pour recharger le reste de l'écran. */
   onRefresh?: () => void;
+  /** Commence la liste à cette publication : ce qui est plus récent reste au-dessus, hors de l'écran. */
+  startAtId?: string;
 };
 
 /** Une liste de publications : tirer pour rafraîchir, et la suite se charge en descendant. */
-export function PostList({ query, header, empty, errorMessage, onRefresh }: PostListProps) {
+export function PostList({ query, header, empty, errorMessage, onRefresh, startAtId }: PostListProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const posts = query.data?.pages.flatMap((page) => page.posts) ?? [];
+  const all = query.data?.pages.flatMap((page) => page.posts) ?? [];
+  const posts = postsFrom(all, startAtId);
 
   const refresh = () => {
     onRefresh?.();
