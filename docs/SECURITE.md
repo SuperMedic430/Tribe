@@ -35,7 +35,7 @@ Tribe garde des photos, des vidéos et des liens entre des personnes réelles, d
 
 Ces réglages ne se font pas par une PR :
 - Protection de la branche `main` : PR obligatoire, une approbation, vérifications de la CI requises, pas de « force push ».
-- Activer « Secret scanning » et « Push protection », les alertes Dependabot et « Private vulnerability reporting ».
+- Activer « Dependency graph », « Secret scanning » et « Push protection », les alertes Dependabot et « Private vulnerability reporting ».
 - Environnement `production` : exiger l'approbation d'un propriétaire avant un déploiement.
 
 ## Signaler une faille
