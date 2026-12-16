@@ -9,12 +9,14 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F3EBDD",
     "ios": {
+      "bundleIdentifier": "ca.tribe.app",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
+      "package": "ca.tribe.app",
       "adaptiveIcon": {
         "backgroundColor": "#F3EBDD",
         "foregroundImage": "./assets/android-foreground.png"

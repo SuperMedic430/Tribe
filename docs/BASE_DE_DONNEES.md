@@ -52,8 +52,8 @@ Le fil se lit directement : `select * from posts order by created_at desc`. La s
 Sans mot de passe : la personne reçoit un code à 6 chiffres par courriel (`signInWithOtp`, puis `verifyOtp`). La même étape crée le compte ou reconnecte. Apple viendra s'ajouter (obligatoire sur l'App Store dès qu'on offre Google), Google plus tard.
 
 Réglages à faire dans le tableau de bord Supabase (ils ne passent pas par une migration) :
-- Authentication > Emails : les modèles « Magic Link » et « Confirm signup » doivent afficher le code `{{ .Token }}` et non un lien.
-- Authentication > Sign In / Providers > Email : longueur du code à 6 chiffres, expiration courte (10 minutes).
+- Authentication > Emails : les modèles « Magic link or OTP » et « Confirm sign up » doivent afficher le code `{{ .Token }}` et non un lien. Supabase ne permet de modifier les modèles qu'une fois un SMTP personnalisé branché.
+- Authentication > Sign In / Providers > Email : code à 6 chiffres, valide 10 minutes (fait le 2026-12-16 ; Supabase met 8 chiffres et 1 heure par défaut).
 - Authentication > Emails > SMTP : brancher un service d'envoi propre à Tribe. Le service inclus par Supabase est limité à quelques courriels par heure et ne convient pas à une bêta.
 
 ## Stockage des médias
