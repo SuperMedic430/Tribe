@@ -66,19 +66,21 @@ On fait appel à quelques fournisseurs pour faire fonctionner Tribu. Ils agissen
 
 | Fournisseur | Rôle | Où sont les données |
 | --- | --- | --- |
-| **Supabase** | Base de données, authentification, stockage des photos et vidéos | États-Unis ⚖️ *(région US West ; voir la section 6)* |
+| **Supabase** | Base de données, authentification, stockage des photos et vidéos | Canada *(région Canada Central, à Montréal ; voir la section 6)* |
 | **Apple** | Connexion avec Apple, notifications sur iPhone (APNs), distribution de l'app | États-Unis et ailleurs |
 | **Google** (si la connexion Google ou l'app Android est lancée) | Connexion avec Google, notifications sur Android (FCM), distribution de l'app | États-Unis et ailleurs |
 | **Expo** | Acheminement des notifications | États-Unis |
-| **[FOURNISSEUR DE COURRIEL]** ⚖️ | Envoi des codes de connexion par courriel | [À préciser] |
+| **Resend** | Envoi des codes de connexion par courriel (ton adresse courriel seulement) | États-Unis |
 
 On peut aussi communiquer des renseignements si la loi l'exige (par exemple une ordonnance d'un tribunal), pour protéger une personne en danger, ou en cas de vente ou de fusion de Tribu ; dans ce dernier cas, l'acquéreur reste lié par cette politique.
 
 ## 6. Où sont gardés tes renseignements
 
-Tes renseignements sont hébergés **à l'extérieur du Québec**, aux États-Unis, chez les fournisseurs ci-dessus. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois.
+Ton compte, ton profil, tes publications, tes photos et tes vidéos sont hébergés **au Canada**, dans la région de Montréal, chez Supabase.
 
-⚖️ *L'évaluation (EFVP) doit être faite avant la bêta. L'hébergement aux États-Unis est un choix confirmé (2026-12-16).*
+Quelques renseignements sortent du Québec parce que le service en a besoin : ton adresse courriel, pour t'envoyer ton code de connexion, et l'identifiant de ton appareil, pour les notifications. Ils passent par les fournisseurs ci-dessus, aux États-Unis. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois.
+
+⚖️ *L'évaluation (EFVP) reste à faire pour les fournisseurs situés aux États-Unis (courriel, notifications). La base de données est au Canada depuis le 2026-12-16.*
 
 ## 7. Combien de temps on les garde
 

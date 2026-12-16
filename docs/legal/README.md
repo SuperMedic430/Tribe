@@ -47,7 +47,7 @@ Ces choix sont faits dans les brouillons ; ils se changent facilement.
 | Retirer le GPS des photos | Politique | 4 |
 | Consentement explicite avant l'import des contacts, numéros hachés, jamais gardés en clair | Loi 25, Apple 5.1.2 | 7 |
 | Registre des incidents de confidentialité | Loi 25, art. 3.8 | Avant la bêta |
-| Évaluation des facteurs relatifs à la vie privée (EFVP), parce que les données sont hébergées aux États-Unis | Loi 25, art. 17 | Avant la bêta |
+| Évaluation des facteurs relatifs à la vie privée (EFVP), pour les fournisseurs situés hors du Québec (courriel, notifications) | Loi 25, art. 17 | Avant la bêta |
 
 ### ⚖️ Note sur la modération
 
@@ -55,4 +55,4 @@ Le produit veut une tribu qui s'autogère, sans modérateurs. Apple exige quand 
 
 ### ⚖️ Note sur l'EFVP et l'hébergement
 
-La base Supabase est hébergée aux États-Unis (US West). La Loi 25 (art. 17) oblige à faire une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels hors du Québec, et à encadrer le transfert par une entente écrite. Le contrat de Supabase (DPA) peut servir d'entente ; l'EFVP est un court document interne à rédiger. Décision du 2026-12-16 : la base reste aux États-Unis (pas de nouveau projet Supabase).
+La base Supabase est hébergée au Canada (projet « Tribu Canada », région Canada Central, à Montréal) depuis le 2026-12-16 : le compte, le profil, les publications, les photos et les vidéos ne quittent pas le pays. Il reste des transferts hors du Québec, plus limités : l'adresse courriel passe par Resend (États-Unis) pour l'envoi du code de connexion, et les notifications passeront par Expo et Apple. La Loi 25 (art. 17) demande une évaluation des facteurs relatifs à la vie privée pour ces transferts et une entente écrite ; les contrats de ces fournisseurs (DPA) peuvent servir d'entente, et l'EFVP est un court document interne à rédiger.
