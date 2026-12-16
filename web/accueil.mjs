@@ -97,6 +97,54 @@ function sceneFil() {
 }
 
 /** Le cellulaire qui sort de la grotte : l'accueil de l'app, avec son fil. */
+/** Une volée d'oiseaux peints qui traverse le décor. */
+function vol(genre, combien) {
+  const alea = hasard(genre === 'pres' ? 41 : 17);
+  const oiseaux = Array.from({ length: combien }, (_, i) => {
+    const x = (i * 9 + alea() * 5).toFixed(1);
+    const y = (alea() * 60).toFixed(1);
+    const t = (0.5 + alea() * 0.9).toFixed(2);
+    const bat = (0.62 + alea() * 0.3).toFixed(2);
+    return `<svg class="oiseau" style="left:${x}%;top:${y}%;--t:${t};--bat:${bat}s;--i:${i}" viewBox="-30 -22 60 40"><path class="aile" d="M0 2 Q-11 -15 -27 -7"/><path class="aile aile-d" d="M0 2 Q11 -15 27 -7"/></svg>`;
+  }).join('');
+  return `<div class="vol vol-${genre}">${oiseaux}</div>`;
+}
+
+/** Les peintures de la paroi : elles bougent doucement, comme si la roche était vivante. */
+function peintures() {
+  const humain = (x, y, i) =>
+    `<g transform="translate(${x} ${y})"><g class="p-danse" style="--i:${i}"><circle cx="0" cy="-36" r="7.5"/><path d="M0 -27 V6 M-20 -17 Q0 -23 20 -17 M0 6 L-10 31 M0 6 L10 31"/></g></g>`;
+  const main = (x, y, r, i) =>
+    `<g transform="translate(${x} ${y}) rotate(${r})"><g class="p-main" style="--i:${i}"><ellipse rx="11" ry="13"/><path d="M-9 -10 L-14 -29 M-3 -13 L-5 -35 M3 -13 L4 -36 M9 -10 L14 -30 M-11 3 L-25 -6"/></g></g>`;
+  const points = (x, y) =>
+    [[0, 0], [16, -8], [32, 2], [8, 16], [26, 20], [44, 14]]
+      .map(([dx, dy], i) => `<circle class="p-point" style="--i:${i}" cx="${x + dx}" cy="${y + dy}" r="4.6"/>`)
+      .join('');
+  const bete = (x, y) =>
+    `<g transform="translate(${x} ${y})"><g class="p-bete">
+      <path class="plein" d="M-34 -8 Q-2 -19 30 -10 Q35 0 27 5 Q-2 0 -30 7 Q-38 0 -34 -8 Z"/>
+      <path d="M28 -6 L44 -27 L57 -24 M44 -27 L39 -44 M46 -28 L54 -43 M-34 -4 L-43 5"/>
+      <path class="p-patte" d="M-26 -2 L-30 26"/><path class="p-patte p-patte-b" d="M-18 -4 L-14 26"/>
+      <path class="p-patte p-patte-b" d="M20 -5 L16 26"/><path class="p-patte" d="M27 -4 L32 26"/>
+    </g></g>`;
+  const soleil = (x, y) =>
+    `<g transform="translate(${x} ${y})"><g class="p-soleil"><circle r="11"/><path d="M0 -19 V-30 M0 19 V30 M-19 0 H-30 M19 0 H30 M-14 -14 L-21 -21 M14 -14 L21 -21 M-14 14 L-21 21 M14 14 L21 21"/></g></g>`;
+  return `<svg class="peintures" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+    <defs><filter id="craie" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="3.2"/></filter></defs>
+    <g filter="url(#craie)">
+      ${[0, 1, 2, 3].map((i) => humain(672 + i * 40, 520 + (i % 2) * 4, i)).join('')}
+      ${main(700, 395, -14, 0)}${main(778, 362, 8, 1)}
+      ${points(820, 430)}
+      <g class="p-harde" style="--i:0">${bete(1300, 500)}</g>
+      <g class="p-harde" style="--i:1"><g transform="translate(1290 548) scale(0.72)">${bete(0, 0)}</g></g>
+      <g class="p-harde p-harde-g" style="--i:0.5"><g transform="translate(730 640) scale(0.8)">${bete(0, 0)}</g></g>
+      ${main(1300, 395, 12, 2)}
+      ${soleil(1352, 610)}
+      ${humain(1262, 628, 4)}${humain(1302, 632, 5)}
+    </g>
+  </svg>`;
+}
+
 function telephoneFil() {
   const pubs = [
     { initiales: 'MT', teinte: 'a-rouge', nom: 'Maëlle Tanguay', quand: 'il y a 6 min', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
@@ -221,6 +269,52 @@ function bande() {
   return `<div class="bande" aria-label="${SANS.join(', ')}"><div class="bande-piste" aria-hidden="true">${serie}${serie}</div></div>`;
 }
 
+/** Pourquoi 200 : les cercles de Dunbar, du plus intime à la limite de Tribu. */
+function scenePourquoi() {
+  const paliers = [
+    { n: 5, r: 34, nom: 'tes intimes', quoi: 'ceux que tu appelles à 3 h du matin' },
+    { n: 15, r: 70, nom: 'tes proches', quoi: 'tu sais comment ils vont sans demander' },
+    { n: 50, r: 110, nom: 'tes amis', quoi: 'ceux que tu invites à ta fête' },
+    { n: 150, r: 154, nom: 'ta tribu', quoi: 'tu connais leur prénom et leur histoire' },
+    { n: 200, r: 186, nom: 'la limite de Tribu', quoi: '150, plus une marge pour la famille et les nouveaux' },
+  ];
+  const anneaux = paliers
+    .map(({ r, n }, i) => `<circle class="anneau${n === 200 ? ' limite' : ''}" style="--i:${i}" cx="200" cy="200" r="${r}" pathLength="1"/>`)
+    .join('');
+  const textes = paliers
+    .map(({ n, r, nom }, i) => `<text class="palier" style="--i:${i}" x="200" y="${200 - r + (n === 5 ? 92 : 24)}" text-anchor="middle"><tspan class="chiffre">${n}</tspan> <tspan>${nom}</tspan></text>`)
+    .join('');
+  const liste = paliers.map(({ n, nom, quoi }) => `<li><strong>${n}</strong> : ${nom}, ${quoi}.</li>`).join('');
+  return `<div class="scene cercles" data-scene>
+  <svg viewBox="0 0 400 400" role="img" aria-label="Les cercles de relations, de 5 intimes à la limite de 200.">${anneaux}${humain(200, 197, 34)}${textes}</svg>
+  <ul class="lecteur">${liste}</ul>
+</div>`;
+}
+
+function pourquoi() {
+  return `<section class="pourquoi" id="pourquoi">
+  <div class="pourquoi-texte" data-apparait>
+    <p class="surtitre">Pourquoi 200</p>
+    <h2>Parce que ta tête s’arrête là.</h2>
+    <p>Le chiffre ne sort pas d’un chapeau. L’anthropologue Robin Dunbar a montré qu’un humain entretient environ <strong>150 relations stables</strong> : des gens dont il connaît le prénom, l’histoire et les nouvelles. C’était la taille d’un village, d’un clan. C’est encore celle de ta vraie vie.</p>
+    <p>Au-delà, on ne suit plus des personnes, on fait défiler des inconnus. Alors Tribu s’arrête à <strong>200</strong> : tes 150, plus une marge pour la famille élargie et les nouveaux arrivés.</p>
+    <p>Avec 200 personnes, pas besoin d’algorithme pour trier : <strong>tu vois tout</strong>, dans l’ordre. Et comme tu sais exactement qui te lit, tu publies sans te censurer.</p>
+  </div>
+  ${scenePourquoi()}
+</section>
+
+<section class="concret" data-scene>
+  <h3>Concrètement, dans l’app, tu peux</h3>
+  <ul>
+    <li style="--i:0">${icone('decouverte')}<span><strong>Retrouver tes proches</strong> par leur nom d’utilisateur, un lien d’invitation, un code QR ou ton carnet de contacts.</span></li>
+    <li style="--i:1">${icone('creer')}<span><strong>Publier une photo, une vidéo de 60 secondes ou un texte</strong>, que seule ta tribu verra.</span></li>
+    <li style="--i:2">${icone('accueil')}<span><strong>Lire le fil de ta tribu</strong>, du plus récent au plus ancien, jusqu’au bout.</span></li>
+    <li style="--i:3">${icone('jaime')}<span><strong>Aimer et commenter</strong>, sans compteur ni classement.</span></li>
+    <li style="--i:4">${icone('moi')}<span><strong>Faire de la place</strong> : quand ta tribu est pleine, tu retires quelqu’un pour en ajouter un autre, et Tribu te montre les liens qui s’éteignent.</span></li>
+  </ul>
+</section>`;
+}
+
 function trait({ numero, titre, texte, scene, sens }) {
   return `<section class="trait-app ${sens}">
   <div class="trait-texte" data-apparait>
@@ -248,32 +342,41 @@ export function corpsAccueil({ boutons }) {
 <main>
 <section class="grotte" id="grotte">
   <div class="grotte-scene">
-    <picture class="plan plan-fond">
-      <source media="(max-aspect-ratio: 4/5)" srcset="/grotte/falaise-portrait.webp">
-      <source media="(max-width: 1500px)" srcset="/grotte/falaise-1440.webp">
-      <img src="/grotte/falaise-2400.webp" alt="" width="2400" height="1350" fetchpriority="high">
-    </picture>
-    <div class="plan braise-fond" aria-hidden="true"></div>
-    <div class="plan poussiere" aria-hidden="true">${poussiere}</div>
+    <div class="decor" aria-hidden="true">
+      <div class="couche c-ciel">
+        <img src="/grotte/ciel.webp" alt="" width="1792" height="1008" fetchpriority="high">
+        <i class="soleil"></i>
+        <i class="brume"></i>
+      </div>
+      <div class="couche c-vol-loin">${vol('loin', 5)}</div>
+      <div class="couche c-antre"><i class="noir"></i><i class="feu"></i><div class="poussiere">${poussiere}</div></div>
+      <div class="ancre-tel">${telephoneFil()}</div>
+      <div class="couche c-mont">
+        <picture>
+          <source media="(max-width: 1100px) and (min-aspect-ratio: 4/5)" srcset="/grotte/montagne-1600.webp">
+          <img src="/grotte/montagne.webp" alt="" width="2688" height="1512">
+        </picture>
+        ${peintures()}
+      </div>
+      <div class="couche c-avant"><img src="/grotte/avant.webp" alt="" width="2016" height="749"></div>
+      <div class="couche c-vol-pres">${vol('pres', 3)}</div>
+    </div>
     <div class="plan voile" aria-hidden="true"></div>
     <div class="grotte-contenu acte-1">
       <h1 class="logo">${motTribu()}</h1>
       <p class="accroche">Le réseau social de tes vraies personnes.</p>
       <p class="sous-titre">200 proches au maximum. Pas d’algorithme, pas de pub.</p>
       ${boutons}
-      <p class="petit">Pour iPhone. Réservé aux 16 ans et plus.</p>
+      <p class="petit">Pour iPhone. Réservé aux 18 ans et plus.</p>
     </div>
-    <div class="sortie" aria-hidden="true">${telephoneFil()}</div>
     <div class="grotte-contenu acte-2">
       <p class="surtitre">Sors de la grotte</p>
       <h2>Toute ta tribu, dans ta main.</h2>
       <p class="sous-titre">Tes proches, leurs nouvelles, dans l’ordre. Rien d’autre.</p>
       ${boutons}
     </div>
-    <img class="plan roche roche-gauche" src="/grotte/roche-gauche.webp" alt="" width="1018" height="768">
-    <img class="plan roche roche-droite" src="/grotte/roche-droite.webp" alt="" width="1050" height="740">
     <div class="plan fondu" aria-hidden="true"></div>
-    <p class="descendre" aria-hidden="true"><span>Défile pour entrer</span><svg viewBox="0 0 24 40"><path d="M12 3 C11 14 13 24 12 36 M4 27 L12 37 L20 27"/></svg></p>
+    <p class="descendre" aria-hidden="true"><span>Défile</span><svg viewBox="0 0 24 40"><path d="M12 3 C11 14 13 24 12 36 M4 27 L12 37 L20 27"/></svg></p>
   </div>
 </section>
 
@@ -281,6 +384,8 @@ export function corpsAccueil({ boutons }) {
   <p class="surtitre">Pourquoi Tribu</p>
   <p class="manifeste-texte" data-manifeste>${manifeste()}</p>
 </section>
+
+${pourquoi()}
 
 ${trait({
   numero: '01',
@@ -327,7 +432,7 @@ ${bande()}
     <h2>Ta tribu t’attend.</h2>
     <p>Télécharge Tribu et invite tes proches avec ton lien ou ton code QR.</p>
     ${boutons}
-    <p class="petit">Pour iPhone. Réservé aux 16 ans et plus.</p>
+    <p class="petit">Pour iPhone. Réservé aux 18 ans et plus.</p>
   </div>
 </section>
 </main>`;

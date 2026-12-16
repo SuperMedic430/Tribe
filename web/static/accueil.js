@@ -1,8 +1,8 @@
 // Page d'accueil de Tribu.
-// 1. La grotte : une photo en couches. En défilant, la caméra entre vers la bouche de la
-//    grotte, les rochers d'avant-plan s'écartent et le cellulaire sort du noir vers nous.
+// 1. La grotte : un décor peint en couches. Le cellulaire est déjà dans l'entrée ; en défilant,
+//    la grotte s'ouvre autour de lui, l'avant-plan s'écarte et il vient vers nous.
 // 2. Plus bas : manifeste mot à mot, scènes qui se lancent en entrant à l'écran.
-// Sans JavaScript ou en « mouvement réduit », le hero reste une image fixe, sans épinglage.
+// Sans JavaScript ou en « mouvement réduit », le hero reste fixe, sans épinglage.
 
 (() => {
   const racine = document.documentElement;
@@ -15,63 +15,69 @@
   const sort = (x) => 1 - Math.pow(1 - x, 3);
   const melange = (a, b, x) => a + (b - a) * x;
 
-  // ---------- La grotte : la caméra avance avec le défilement ----------
+  // ---------- La grotte : le décor en couches s'ouvre avec le défilement ----------
 
   const scene = grotte.querySelector('.grotte-scene');
-  const fond = grotte.querySelector('.plan-fond');
-  const braise = grotte.querySelector('.braise-fond');
+  const decor = grotte.querySelector('.decor');
+  const ciel = grotte.querySelector('.c-ciel');
+  const volLoin = grotte.querySelector('.c-vol-loin');
+  const antre = grotte.querySelector('.c-antre');
+  const mont = grotte.querySelector('.c-mont');
+  const avant = grotte.querySelector('.c-avant');
+  const ancre = grotte.querySelector('.ancre-tel');
+  const tel = grotte.querySelector('.tel-hero');
   const acte1 = grotte.querySelector('.acte-1');
   const acte2 = grotte.querySelector('.acte-2');
-  const sortie = grotte.querySelector('.sortie');
-  const tel = grotte.querySelector('.tel-hero');
-  const rocheG = grotte.querySelector('.roche-gauche');
-  const rocheD = grotte.querySelector('.roche-droite');
   const fondu = grotte.querySelector('.fondu');
   const descendre = grotte.querySelector('.descendre');
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
   const anime = racine.classList.contains('defile');
-  // Où est la bouche de la grotte dans chaque photo (mêmes valeurs que --mx / --my dans le CSS).
-  const PHOTO = {
-    paysage: { ratio: 16 / 9, mx: 0.5, my: 0.57, hauteurBouche: 0.36 },
-    portrait: { ratio: 9 / 16, mx: 0.505, my: 0.59, hauteurBouche: 0.18 },
-  };
+  // Part de la hauteur du décor que le cellulaire occupe quand il est dans l'entrée.
+  const DANS_LA_GROTTE = 0.44;
+  let sx = 0; // la souris, de -1 à 1 : les couches glissent un peu selon leur profondeur
+  let sy = 0;
 
-  /** Dessine le hero à l'avancement p (0 = devant la falaise, 1 = le cellulaire est sorti). */
+  /** Dessine le hero à l'avancement p (0 = le cellulaire dans l'entrée, 1 = devant nous). */
   function rendre(p) {
     const L = scene.clientWidth;
     const H = scene.clientHeight;
-    const photo = portrait.matches ? PHOTO.portrait : PHOTO.paysage;
+    const h = decor.offsetHeight;
+    const glisse = (prof) => `translate3d(${(-sx * prof).toFixed(1)}px, ${(-sy * prof * 0.6).toFixed(1)}px, 0)`;
 
-    // La caméra entre vers la bouche de la grotte.
-    const zoom = 1 + entreSort(etape(p, 0, 0.82)) * 1.2;
-    fond.style.transform = braise.style.transform = `scale(${zoom.toFixed(4)})`;
+    // La caméra avance : la montagne grossit autour de l'entrée, qui s'ouvre sur le cellulaire.
+    const ouvre = sort(etape(p, 0, 0.85));
+    const zm = 1 + ouvre * (portrait.matches ? 0.5 : 0.72);
+    ciel.style.transform = volLoin.style.transform = `${glisse(5)} scale(${(1 + ouvre * 0.1).toFixed(4)})`;
+    antre.style.transform = mont.style.transform = `${glisse(14)} scale(${zm.toFixed(4)})`;
 
-    // Les rochers d'avant-plan s'écartent : le hero s'ouvre.
-    const ecart = entreSort(etape(p, 0, 0.46));
-    rocheG.style.transform = `translate3d(${(-ecart * 0.5 * L).toFixed(1)}px, ${(ecart * 0.2 * H).toFixed(1)}px, 0) scale(${(1 + ecart * 0.8).toFixed(3)})`;
-    rocheD.style.transform = `translate3d(${(ecart * 0.5 * L).toFixed(1)}px, ${(ecart * 0.2 * H).toFixed(1)}px, 0) scale(${(1 + ecart * 0.8).toFixed(3)})`;
+    // L'avant-plan sort par le bas.
+    const ecart = entreSort(etape(p, 0, 0.5));
+    avant.style.transform = `${glisse(34)} translate3d(0, ${(ecart * 0.42 * h).toFixed(1)}px, 0) scale(${(1 + ecart * 0.5).toFixed(3)})`;
+
+    // Le cellulaire : dans l'entrée au départ, puis il passe devant la roche et vient vers nous.
+    const telH = tel.offsetHeight || 600;
+    const petit = (DANS_LA_GROTTE * h) / telH;
+    const grand = Math.min((H * (portrait.matches ? 0.6 : 0.78)) / telH, (L * (portrait.matches ? 0.74 : 0.4)) / (tel.offsetWidth || 300));
+    const sorti = entreSort(etape(p, 0.18, 0.58));
+    const x0 = decor.offsetLeft + ancre.offsetLeft;
+    const y0 = decor.offsetTop + ancre.offsetTop;
+    const x1 = L * (portrait.matches ? 0.5 : 0.71);
+    const y1 = H * (portrait.matches ? 0.64 : 0.53);
+    const dx = melange(0, x1 - x0, sorti) - sx * melange(14, 24, sorti);
+    const dy = melange(0, y1 - y0, sorti) - sy * melange(8, 14, sorti);
+    ancre.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${melange(petit, Math.max(petit, grand), sorti).toFixed(4)})`;
+    ancre.classList.toggle('devant', p > 0.2);
+    if (!anime) return;
 
     // Le premier texte s'efface.
-    const part = etape(p, 0.03, 0.17);
+    const part = etape(p, 0.03, 0.16);
     acte1.style.opacity = 1 - part;
     acte1.style.transform = `translate3d(0, ${(-part * 46).toFixed(1)}px, 0)`;
     acte1.style.visibility = part >= 1 ? 'hidden' : '';
     descendre.style.opacity = 1 - etape(p, 0, 0.05);
 
-    // Le cellulaire sort du noir de la grotte et vient vers nous.
-    const hauteurPhoto = L / H > photo.ratio ? L / photo.ratio : H;
-    const bouche = photo.hauteurBouche * hauteurPhoto;
-    const petit = (bouche * 0.42) / (tel.offsetHeight || 1);
-    const sorti = entreSort(etape(p, 0.17, 0.6));
-    const taille = melange(petit, 1, sorti);
-    const x = melange(photo.mx * L, sortie.offsetLeft, sorti);
-    const y = melange((photo.my + 0.03) * H, sortie.offsetTop, sorti);
-    sortie.style.opacity = etape(p, 0.13, 0.07);
-    sortie.style.transform = `translate3d(${(x - sortie.offsetLeft).toFixed(1)}px, ${(y - sortie.offsetTop).toFixed(1)}px, 0) rotate(${((1 - sorti) * -7).toFixed(2)}deg) scale(${taille.toFixed(4)})`;
-    tel.style.setProperty('--nuit', (0.9 * (1 - sort(etape(p, 0.17, 0.42)))).toFixed(3));
-
     // Le deuxième texte arrive à côté du cellulaire.
-    const dit = sort(etape(p, 0.72, 0.16));
+    const dit = sort(etape(p, 0.7, 0.16));
     acte2.style.opacity = dit;
     acte2.style.transform = `translate3d(0, ${((1 - dit) * 34).toFixed(1)}px, 0)`;
     acte2.style.visibility = dit > 0 ? 'visible' : 'hidden';
@@ -81,26 +87,39 @@
   }
 
   function avancement() {
+    if (!anime) return 0;
     const cadre = grotte.getBoundingClientRect();
     const course = cadre.height - window.innerHeight;
     return course > 0 ? borne(-cadre.top / course) : 0;
   }
 
-  // Le défilement donne la cible ; on la rejoint en douceur, comme une caméra sur rail.
+  // Le défilement et la souris donnent la cible ; on la rejoint en douceur, comme une caméra sur rail.
   let p = 0;
+  let cibleX = 0;
+  let cibleY = 0;
   let enCours = false;
   function suivre() {
     const cible = avancement();
     p += (cible - p) * 0.16;
+    sx += (cibleX - sx) * 0.07;
+    sy += (cibleY - sy) * 0.07;
     if (Math.abs(cible - p) < 0.0004) p = cible;
+    const pose = p === cible && Math.abs(cibleX - sx) < 0.002 && Math.abs(cibleY - sy) < 0.002;
     rendre(p);
-    if (p !== cible) requestAnimationFrame(suivre);
+    if (!pose) requestAnimationFrame(suivre);
     else enCours = false;
   }
   function parallaxe() {
-    if (!anime || enCours) return;
+    if (enCours) return;
     enCours = true;
     requestAnimationFrame(suivre);
+  }
+  if (anime && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    scene.addEventListener('pointermove', (e) => {
+      cibleX = (e.clientX / scene.clientWidth) * 2 - 1;
+      cibleY = (e.clientY / scene.clientHeight) * 2 - 1;
+      parallaxe();
+    });
   }
 
   // ---------- Le défilement ----------
@@ -169,8 +188,6 @@
   // Pour vérifier le hero à un avancement précis, sans défiler.
   window.tribuGrotte = { rendre };
 
-  if (anime) {
-    p = avancement();
-    rendre(p);
-  }
+  p = avancement();
+  rendre(p);
 })();
