@@ -1,0 +1,92 @@
+/* Couleurs et typos du kit de marque (design/brand/tokens/tokens.json). */
+:root {
+  --fond: #F3EBDD;
+  --surface: #FFFBF4;
+  --enfonce: #E9DDC8;
+  --bordure: #D9CCB6;
+  --texte: #1F1A17;
+  --texte-doux: #4A3D33;
+  --accent: #A0452E;
+  --sur-accent: #FFF8EE;
+  --ocre: #C8963E;
+  --rayon: 20px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #14110F;
+    --surface: #24201C;
+    --enfonce: #1B1714;
+    --bordure: #3D352F;
+    --texte: #F6EFE3;
+    --texte-doux: #C9B9A5;
+    --accent: #E8875A;
+    --sur-accent: #14110F;
+    --ocre: #E8B05C;
+  }
+  .marque img, .heros-symbole { filter: invert(0.93) hue-rotate(180deg); }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 400 17px/1.6 Inter, system-ui, -apple-system, sans-serif;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.entete, .pied, main { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+.entete { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texte); }
+.marque span { font: 400 30px/1 "Caveat Brush", cursive; }
+.entete nav a { color: var(--texte); font-weight: 500; text-decoration: none; }
+.entete nav a:hover { color: var(--accent); }
+
+h1, h2, h3 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; line-height: 1.15; }
+
+.heros { text-align: center; padding: 48px 0 64px; }
+.heros-symbole { width: 96px; height: auto; }
+.heros h1 { font: 400 clamp(72px, 16vw, 128px)/1 "Caveat Brush", cursive; margin: 8px 0 12px; }
+.accroche { font: 700 clamp(22px, 4vw, 30px)/1.25 "Bricolage Grotesque", sans-serif; margin: 0; }
+.sous-titre { color: var(--texte-doux); font-size: 19px; margin: 8px 0 32px; }
+.petit { font-size: 14px; color: var(--texte-doux); }
+
+.boutons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.bouton {
+  display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px;
+  border-radius: 999px; background: var(--accent); color: var(--sur-accent);
+  font-weight: 600; text-decoration: none; border: 2px solid var(--accent);
+}
+.bouton-second { background: transparent; color: var(--texte); border-color: var(--bordure); }
+.bouton-inactif { opacity: 0.75; cursor: default; }
+
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; padding-bottom: 64px; }
+.points article { background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); padding: 24px; }
+.points h2 { font-size: 21px; margin: 0 0 8px; }
+.points h2::before { content: ""; display: block; width: 28px; height: 6px; border-radius: 3px; background: var(--ocre); margin-bottom: 14px; }
+.points p { margin: 0; color: var(--texte-doux); }
+
+.appel { text-align: center; background: var(--enfonce); border-radius: var(--rayon); padding: 48px 24px; margin-bottom: 64px; }
+.appel h2 { font: 400 44px/1.1 "Caveat Brush", cursive; margin: 0 0 24px; }
+
+.document { max-width: 760px; padding-bottom: 64px; }
+.document h1 { font-size: clamp(30px, 6vw, 40px); margin: 16px 0 24px; }
+.document h2 { font-size: 24px; margin: 40px 0 12px; }
+.document h3 { font-size: 19px; margin: 28px 0 8px; }
+.document li { margin: 6px 0; }
+.document code { font-size: 0.9em; background: var(--enfonce); padding: 1px 5px; border-radius: 4px; }
+.note { background: var(--surface); border-left: 4px solid var(--ocre); border-radius: 8px; padding: 4px 20px; margin: 16px 0; }
+.contact { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; padding: 16px 20px; }
+.tableau { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--bordure); }
+th { background: var(--enfonce); }
+
+.pied { border-top: 1px solid var(--bordure); padding-top: 24px; padding-bottom: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; justify-content: space-between; }
+.pied-marque { font: 400 26px/1 "Caveat Brush", cursive; margin: 0; }
+.pied nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.pied nav a { color: var(--texte-doux); }
+.pied .petit { width: 100%; margin: 0; }
