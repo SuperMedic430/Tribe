@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { DecouverteIcon } from '@/brand/generated/icons';
+import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
@@ -35,7 +36,10 @@ export default function DiscoverScreen() {
       </View>
 
       {!search.active ? (
-        <EmptyState icon={DecouverteIcon} title={fr.discover.emptyTitle} body={fr.discover.emptyBody} />
+        <View style={styles.start}>
+          <EmptyState icon={DecouverteIcon} title={fr.discover.emptyTitle} body={fr.discover.emptyBody} />
+          <Button label={fr.invite.open} variant="secondary" onPress={() => router.push('/inviter')} />
+        </View>
       ) : search.waiting ? (
         <Text tone="muted" align="center" style={styles.note} accessibilityLiveRegion="polite">
           {fr.discover.searching}
@@ -66,6 +70,7 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   search: { paddingHorizontal: space[5], paddingTop: space[2] },
+  start: { flex: 1, paddingHorizontal: space[5], paddingBottom: space[6], gap: space[4] },
   note: { paddingHorizontal: space[5], paddingTop: space[6] },
   list: { paddingHorizontal: space[5], paddingTop: space[3], paddingBottom: space[8] },
 });

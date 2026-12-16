@@ -6,7 +6,8 @@ import { CaveatBrush_400Regular } from '@expo-google-fonts/caveat-brush';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -15,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/auth/SessionProvider';
 import { ConfigError } from '@/components/ConfigError';
 import { LoadError } from '@/components/LoadError';
+import { parseInviteLink, rememberInvite, takePendingInvite } from '@/features/invite/link';
 import { useMyProfile } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { EnvError, readEnv } from '@/lib/env';
@@ -53,13 +55,27 @@ function Navigation() {
   useEffect(() => {
     if (!waiting) void SplashScreen.hideAsync();
   }, [waiting]);
+
+  // Un lien d'invitation ouvert avant d'être connecté : on le garde, puis on l'ouvre une fois
+  // la personne entrée dans l'app. (Déjà connectée, c'est le routeur qui ouvre le lien.)
+  const onboarded = signedIn && profile.data?.onboarded_at != null;
+  const url = Linking.useURL();
+  const router = useRouter();
+  useEffect(() => {
+    const invited = parseInviteLink(url);
+    if (invited && !waiting && !onboarded) rememberInvite(invited);
+  }, [url, waiting, onboarded]);
+  useEffect(() => {
+    if (!onboarded) return;
+    const invited = takePendingInvite();
+    if (invited) router.push({ pathname: '/u/[username]', params: { username: invited } });
+  }, [onboarded, router]);
+
   if (waiting) return null;
 
   if (signedIn && profile.isError) {
     return <LoadError message={fr.profile.loadError} onRetry={() => void profile.refetch()} />;
   }
-
-  const onboarded = signedIn && profile.data?.onboarded_at != null;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
@@ -77,6 +93,8 @@ function Navigation() {
         <Stack.Screen name="ma-tribu" />
         <Stack.Screen name="personne/[id]" />
         <Stack.Screen name="publication/[id]" />
+        <Stack.Screen name="inviter" />
+        <Stack.Screen name="u/[username]" />
       </Stack.Protected>
     </Stack>
   );

@@ -38,7 +38,7 @@ npm run check             # marque, format, lint, types et tests : la CI lance l
 | `src/i18n/fr.ts`       | Tous les textes de l'app.                                                                                                                                                                                                                                                        |
 | `src/lib/`             | Configuration, client Supabase, stockage sécurisé de la session, types de la base.                                                                                                                                                                                               |
 | `src/auth/`            | Suivi de la session de la personne connectée.                                                                                                                                                                                                                                    |
-| `src/features/`        | Par sujet (`auth`, `profile`, `tribe`, `posts`, `notifications`) : appels à Supabase, validation des saisies, hooks de données.                                                                                                                                                  |
+| `src/features/`        | Par sujet (`auth`, `profile`, `tribe`, `posts`, `notifications`, `invite`) : appels à Supabase, validation des saisies, hooks de données.                                                                                                                                        |
 
 ## Règles de la maison
 

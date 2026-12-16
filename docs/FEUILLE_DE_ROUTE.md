@@ -71,7 +71,14 @@ Reste à faire :
 - Notifications push avec des préférences simples : demande un compte Expo (EAS) et un essai sur un vrai téléphone.
 
 ### 7. Faire grandir la tribu
-- Lien d'invitation et code QR (liens qui ouvrent l'app ou le store).
+Fait :
+- Lien d'invitation personnel (`…/u/nom`) : il ouvre le profil de la personne dans l'app. Il ne donne aucun droit : il faut encore une demande, puis une acceptation.
+- Écran Inviter (depuis Ma tribu et Découverte) : mon code QR, dessiné sur l'appareil, partager et copier le lien.
+- Un lien ouvert avant la connexion est gardé le temps de se connecter.
+
+Reste à faire :
+- Un site (nom de domaine) pour que le lien mène au store quand l'app n'est pas installée. Tant qu'il n'existe pas, le lien est en `tribe://` et ne marche que si l'app est installée. Il suffira de renseigner `EXPO_PUBLIC_INVITE_BASE_URL` et les liens universels.
+- Lecteur de code QR dans l'app (l'appareil photo du téléphone lit déjà le code) : à faire avec les essais sur téléphone.
 - Découverte, version 2 : selon la décision de la question ouverte.
 - Carnet de contacts : numéros hachés sur le téléphone, consentement explicite. Peut passer après le lancement.
 
