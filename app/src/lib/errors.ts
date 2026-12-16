@@ -10,6 +10,12 @@ const BUSINESS_ERRORS: Record<string, string> = {
   username_reserved: fr.validation.usernameReserved,
   username_taken: fr.validation.usernameTaken,
   display_name_invalid: fr.validation.displayNameRequired,
+  tribe_full: fr.tribe.errors.full,
+  already_linked: fr.tribe.errors.alreadyLinked,
+  request_already_pending: fr.tribe.errors.alreadyPending,
+  request_not_found: fr.tribe.errors.requestGone,
+  user_not_found: fr.tribe.errors.personGone,
+  not_linked: fr.tribe.errors.notLinked,
 };
 
 function asErrorLike(error: unknown): ErrorLike {

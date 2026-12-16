@@ -33,9 +33,11 @@ L'ordre vise une app utilisable entre nous le plus vite possible (s'inscrire, s'
 - Supprimer son compte depuis l'app (exigé par l'App Store) : fonction `delete_account` dans la base.
 
 ### 3. Ma tribu
-- Découverte, version 1 : recherche par nom d'utilisateur.
+Fait :
+- Découverte, version 1 : recherche par nom ou nom d'utilisateur.
 - Profil d'une autre personne : demander un lien, annuler, accepter, refuser, retirer, bloquer.
-- Liste « Ma tribu » avec la place restante sur 200, et un message clair quand la tribu est pleine.
+- Liste « Ma tribu » avec la place restante sur 200, les demandes reçues, et un message clair quand la tribu est pleine.
+- Liste des personnes bloquées dans Réglages, pour pouvoir débloquer (prévue à l'étape 8, avancée ici : sans elle un blocage ne pouvait plus être annulé).
 
 ### 4. Publier
 - Menu du + en verre translucide : « Photo », « Vidéo », « Texte ».

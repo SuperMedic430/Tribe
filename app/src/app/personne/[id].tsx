@@ -1,0 +1,181 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { MoiIcon } from '@/brand/generated/icons';
+import { Avatar } from '@/components/Avatar';
+import { BackHeader } from '@/components/BackHeader';
+import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { ErrorText } from '@/components/ErrorText';
+import { LoadError } from '@/components/LoadError';
+import { Text } from '@/components/Text';
+import { useAvatarUrl } from '@/features/profile/hooks';
+import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/hooks';
+import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
+import { fr } from '@/i18n/fr';
+import { errorMessage } from '@/lib/errors';
+import { radius, space, useTheme } from '@/theme';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const BUTTON_VARIANT = {
+  request: 'primary',
+  accept: 'primary',
+  decline: 'secondary',
+  cancel: 'secondary',
+  unblock: 'secondary',
+  remove: 'danger',
+  block: 'ghost',
+} as const satisfies Record<PersonAction, string>;
+
+export default function PersonScreen() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ id: string }>();
+  // L'identifiant vient de l'adresse de l'écran : on ne l'envoie à la base que s'il a la bonne forme.
+  const id = typeof params.id === 'string' && UUID.test(params.id) ? params.id : undefined;
+
+  const person = usePerson(id);
+  const relationship = useRelationship(id);
+  const act = usePersonAction();
+  const avatar = useAvatarUrl(person.data?.avatar_path);
+  const [confirming, setConfirming] = useState<'remove' | 'block' | null>(null);
+
+  const frame = (children: ReactNode) => (
+    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <BackHeader onBack={() => router.back()} />
+      {children}
+    </View>
+  );
+
+  if (id === undefined) {
+    return frame(<EmptyState icon={MoiIcon} title={fr.person.goneTitle} body={fr.person.goneBody} />);
+  }
+  if (person.isPending || relationship.isPending) return frame(null);
+  if (person.isError || relationship.isError) {
+    return frame(
+      <LoadError
+        message={fr.person.loadError}
+        onRetry={() => {
+          void person.refetch();
+          void relationship.refetch();
+        }}
+      />,
+    );
+  }
+
+  const profile = person.data;
+  const { status, requestId } = relationship.data;
+
+  const launch = (action: PersonAction) => {
+    setConfirming(null);
+    act.mutate({ action, personId: id, requestId });
+  };
+  const press = (action: PersonAction) => {
+    act.reset();
+    if (action === 'remove' || action === 'block') setConfirming(action);
+    else launch(action);
+  };
+
+  // Une personne bloquée m'est invisible : on ne montre que de quoi la débloquer.
+  if (status === 'blocked') {
+    return frame(
+      <View style={styles.content}>
+        <Text variant="title" align="center">
+          {fr.person.status.blocked}
+        </Text>
+        <Text tone="muted" align="center">
+          {fr.person.blockedBody}
+        </Text>
+        <ErrorText message={act.isError ? errorMessage(act.error) : null} />
+        <Button
+          label={fr.person.actions.unblock}
+          variant="secondary"
+          loading={act.isPending}
+          onPress={() => press('unblock')}
+        />
+      </View>,
+    );
+  }
+
+  // Un profil pas encore terminé n'est pas montré : la personne n'a pas choisi son nom.
+  if (!profile || profile.onboarded_at === null || status === 'self') {
+    return frame(<EmptyState icon={MoiIcon} title={fr.person.goneTitle} body={fr.person.goneBody} />);
+  }
+
+  const name = profile.display_name || profile.username;
+  const statusLine = status === 'none' ? null : fr.person.status[status];
+
+  return frame(
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }]}>
+      <View style={styles.identity}>
+        <Avatar uri={avatar.data} name={name} />
+        <Text variant="title" align="center">
+          {name}
+        </Text>
+        <Text tone="muted" align="center">
+          @{profile.username}
+        </Text>
+      </View>
+      {profile.bio ? <Text align="center">{profile.bio}</Text> : null}
+      {statusLine ? (
+        <Text variant="bodyStrong" tone="accent" align="center" accessibilityLiveRegion="polite">
+          {statusLine}
+        </Text>
+      ) : null}
+
+      <ErrorText message={act.isError ? errorMessage(act.error) : null} />
+
+      {confirming ? (
+        <View style={[styles.confirm, { borderColor: colors.accent, backgroundColor: colors.surface }]}>
+          <Text variant="heading">
+            {confirming === 'remove' ? fr.person.confirm.removeTitle : fr.person.confirm.blockTitle}
+          </Text>
+          <Text>{confirming === 'remove' ? fr.person.confirm.removeBody : fr.person.confirm.blockBody}</Text>
+          <Button
+            label={confirming === 'remove' ? fr.person.confirm.yesRemove : fr.person.confirm.yesBlock}
+            variant="accent"
+            onPress={() => launch(confirming)}
+          />
+          <Button label={fr.common.cancel} variant="ghost" onPress={() => setConfirming(null)} />
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          {actionsFor(status).map((action) => (
+            <Button
+              key={action}
+              label={fr.person.actions[action]}
+              variant={BUTTON_VARIANT[action]}
+              loading={act.isPending && act.variables?.action === action}
+              disabled={act.isPending}
+              onPress={() => press(action)}
+            />
+          ))}
+        </View>
+      )}
+
+      {status === 'linked' ? null : (
+        <View style={[styles.private, { borderColor: colors.border }]}>
+          <Text variant="bodyStrong" align="center">
+            {fr.person.privateTitle}
+          </Text>
+          <Text tone="muted" align="center">
+            {fr.person.privateBody}
+          </Text>
+        </View>
+      )}
+    </ScrollView>,
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: space[6], paddingTop: space[4], gap: space[5] },
+  identity: { alignItems: 'center', gap: space[2] },
+  actions: { gap: space[3] },
+  confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },
+  private: { gap: space[1], paddingTop: space[5], borderTopWidth: 1 },
+});

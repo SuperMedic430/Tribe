@@ -22,4 +22,13 @@ describe('errorMessage', () => {
     expect(errorMessage('n’importe quoi')).toBe(fr.errors.generic);
     expect(errorMessage(null)).toBe(fr.errors.generic);
   });
+
+  it('traduit les refus de la base sur la tribu', () => {
+    expect(errorMessage({ message: 'tribe_full' })).toBe(fr.tribe.errors.full);
+    expect(errorMessage({ message: 'already_linked' })).toBe(fr.tribe.errors.alreadyLinked);
+    expect(errorMessage({ message: 'request_already_pending' })).toBe(fr.tribe.errors.alreadyPending);
+    expect(errorMessage(new Error('request_not_found'))).toBe(fr.tribe.errors.requestGone);
+    expect(errorMessage({ message: 'user_not_found' })).toBe(fr.tribe.errors.personGone);
+    expect(errorMessage({ message: 'not_linked' })).toBe(fr.tribe.errors.notLinked);
+  });
 });

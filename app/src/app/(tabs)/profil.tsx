@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Text } from '@/components/Text';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
+import { useIncomingRequests, useMaxLinks, useMyTribe } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
 import { iconSize, space, touchTarget, useTheme } from '@/theme';
 
@@ -17,6 +18,11 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { data: profile } = useMyProfile();
   const avatar = useAvatarUrl(profile?.avatar_path);
+  const members = useMyTribe();
+  const requests = useIncomingRequests();
+  const max = useMaxLinks();
+  const count = members.data?.length ?? 0;
+  const pending = requests.data?.length ?? 0;
 
   if (!profile) return <View style={[styles.root, { backgroundColor: colors.background }]} />;
 
@@ -48,10 +54,16 @@ export default function ProfileScreen() {
       </View>
       {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
       <Button
+        label={pending > 0 ? fr.tribe.openWithRequests(count, max, pending) : fr.tribe.open(count, max)}
+        variant={pending > 0 ? 'accent' : 'primary'}
+        onPress={() => router.push('/ma-tribu')}
+        style={styles.edit}
+      />
+      <Button
         label={fr.profile.edit}
         variant="secondary"
         onPress={() => router.push('/modifier-profil')}
-        style={styles.edit}
+        style={styles.second}
       />
 
       <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
@@ -69,4 +81,5 @@ const styles = StyleSheet.create({
   names: { flex: 1, gap: 2 },
   bio: { marginTop: space[4] },
   edit: { marginTop: space[5] },
+  second: { marginTop: space[3] },
 });

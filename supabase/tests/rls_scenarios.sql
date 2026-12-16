@@ -96,6 +96,31 @@ select pg_temp.expect_error($$update profiles set created_at = now()$$,'permissi
 select pg_temp.expect_error($$update profiles set username = 'Support'$$,'username_reserved');
 select pg_temp.expect_error($$update profiles set avatar_path = '00000000-0000-0000-0000-00000000000c/a.jpg'$$,'profiles_avatar_in_own_folder');
 update profiles set avatar_path = '00000000-0000-0000-0000-00000000000d/a.jpg', bio = 'Bonjour' where id = auth.uid();
+-- ma tribu : recherche, relation, liste (a et c sont liés, a a bloqué b, d a une demande en attente vers a)
+select pg_temp.as_user('c');
+select pg_temp.expect_true((select (complete_profile('carol.ok', 'Carol Roy')).onboarded_at is not null), 'c termine son profil');
+select pg_temp.expect_true((select count(*) = 1 from search_profiles('dan')), 'recherche par début de nom d''utilisateur');
+select pg_temp.expect_true((select count(*) = 1 from search_profiles(' @DAN.N ')), 'recherche sans casse, avec @ et espaces');
+select pg_temp.expect_true((select count(*) = 0 from search_profiles('d')), 'un seul caractère ne cherche rien');
+select pg_temp.expect_true((select count(*) = 0 from search_profiles('%%')), 'les jokers sont pris comme du texte');
+select pg_temp.expect_true((select count(*) = 0 from search_profiles('carol')), 'on ne se trouve pas soi-même');
+select pg_temp.expect_true((select count(*) = 0 from search_profiles('alice')), 'un profil non terminé reste introuvable');
+select pg_temp.as_user('d');
+select pg_temp.expect_true((select count(*) = 1 from search_profiles('roy')), 'recherche par nom affiché');
+select pg_temp.expect_true((select status = 'request_sent' and request_id is not null from relationship_with('00000000-0000-0000-0000-00000000000a')), 'd a envoyé une demande à a');
+select pg_temp.expect_true((select status = 'none' from relationship_with('00000000-0000-0000-0000-00000000000c')), 'd et c ne sont pas liés');
+select pg_temp.expect_true((select status = 'self' from relationship_with(auth.uid())), 'soi-même');
+select pg_temp.expect_true((select count(*) = 0 from my_tribe()), 'd n''a personne dans sa tribu');
+select pg_temp.as_user('a');
+select pg_temp.expect_true((select status = 'request_received' from relationship_with('00000000-0000-0000-0000-00000000000d')), 'a a reçu la demande de d');
+select pg_temp.expect_true((select status = 'linked' from relationship_with('00000000-0000-0000-0000-00000000000c')), 'a et c sont liés');
+select pg_temp.expect_true((select status = 'blocked' from relationship_with('00000000-0000-0000-0000-00000000000b')), 'a a bloqué b');
+select pg_temp.expect_true((select count(*) = 1 and bool_and(username = 'carol.ok') from my_tribe()), 'la tribu de a ne contient que c');
+select pg_temp.expect_true((select count(*) = 0 from profiles where id = '00000000-0000-0000-0000-00000000000b'), 'a ne voit plus le profil de b');
+select pg_temp.expect_true((select count(*) = 1 and bool_and(id = '00000000-0000-0000-0000-00000000000b' and username is not null) from my_blocked()), 'a retrouve b dans ses personnes bloquées');
+select pg_temp.as_user('b');
+select pg_temp.expect_true((select status = 'none' from relationship_with('00000000-0000-0000-0000-00000000000a')), 'b ne sait pas que a l''a bloqué');
+select pg_temp.expect_true((select count(*) = 0 from my_blocked()), 'b ne voit pas les blocages des autres');
 -- suppression de compte : seulement le sien, et tout part avec lui
 select pg_temp.as_user('c');
 select delete_account();
@@ -107,6 +132,9 @@ select pg_temp.expect_true((select count(*) = 3 from auth.users where id::text l
 set role anon;
 select pg_temp.expect_error($$select delete_account()$$,'permission denied');
 select pg_temp.expect_error($$select is_username_available('x')$$,'permission denied');
+select pg_temp.expect_error($$select * from search_profiles('dan')$$,'permission denied');
+select pg_temp.expect_error($$select * from my_tribe()$$,'permission denied');
+select pg_temp.expect_error($$select * from my_blocked()$$,'permission denied');
 select pg_temp.expect_error($$select * from posts$$,'permission denied');
 select 'TOUS LES TESTS PASSENT' as resultat;
 rollback;
