@@ -92,10 +92,19 @@ Reste à faire :
 - Rappel périodique qui propose de libérer une place : à faire avec les notifications push.
 
 ### 9. Préparer le lancement
-- Mode sombre, animations, états vides, messages d'erreur en français.
-- Politique de confidentialité et conditions d'utilisation (règle anti-IA écrite clairement).
-- Comptes développeur Apple et Google, fiches des stores, TestFlight et test interne Android.
-- Suivi des erreurs, sauvegardes de la base.
+Fait :
+- Mode sombre vérifié sur tous les écrans, états vides et messages d'erreur en français.
+- Politique de confidentialité et conditions d'utilisation lisibles dans l'app (accueil et Réglages), sans réseau. Elles sont générées depuis `docs/legal/` (`npm run legal`) : corriger le texte là, l'app suit.
+- Écran de secours en français si l'app plante.
+- Profils de build `app/eas.json` (développement, aperçu interne, production).
+
+Reste à faire, avec JC :
+- Faire valider les textes légaux et remplir les informations `[ENTRE CROCHETS]` (voir `docs/legal/README.md`).
+- Compte Expo (EAS) relié au compte Apple Developer : premier build, essais sur téléphone, TestFlight ; compte Google Play pour le test interne Android.
+- Clé Resend dans Supabase pour les courriels de connexion, puis connexion avec Apple.
+- Suivi des erreurs (un compte Sentry ou équivalent) et sauvegardes de la base (le plan gratuit de Supabase n'en fait pas).
+- Nom de domaine : liens d'invitation universels, page web de la politique et de suppression de compte.
+- Renommage « Tribu », animations, raffinements sur téléphone (appareil photo intégré, compression vidéo, notifications push).
 
 ## Plus tard
 - Mécanisme anti-IA.

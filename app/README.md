@@ -26,6 +26,7 @@ npm run check             # marque, format, lint, types et tests : la CI lance l
 | `npm run typecheck` | Vérifie les types TypeScript                                       |
 | `npm test`          | Lance les tests                                                    |
 | `npm run brand`     | Régénère les couleurs, icônes et logos à partir de `design/brand/` |
+| `npm run legal`     | Régénère les textes légaux de l'app à partir de `docs/legal/`      |
 
 ## Organisation
 
