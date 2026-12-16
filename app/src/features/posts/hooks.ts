@@ -12,6 +12,7 @@ import { useSession } from '@/auth/SessionProvider';
 
 import {
   addComment,
+  countPosts,
   createPost,
   deleteComment,
   deletePost,
@@ -35,6 +36,7 @@ import type { DraftMedia } from './rules';
 const postsRoot = ['posts'] as const;
 const listRoot = [...postsRoot, 'list'] as const;
 const oneRoot = [...postsRoot, 'one'] as const;
+const countKey = (authorId: string | undefined) => [...postsRoot, 'count', authorId] as const;
 const commentsKey = (postId: string | undefined) => [...postsRoot, 'comments', postId] as const;
 
 function usePostList(scope: string, authorId: string | undefined, enabled: boolean) {
@@ -58,6 +60,15 @@ export function usePostsBy(authorId: string | undefined, enabled = true) {
 }
 
 export type PostListQuery = ReturnType<typeof useFeed>;
+
+/** Le nombre de publications d'une personne. */
+export function usePostCount(authorId: string | undefined) {
+  return useQuery({
+    queryKey: countKey(authorId),
+    queryFn: () => countPosts(authorId as string),
+    enabled: authorId !== undefined,
+  });
+}
 
 /** Une publication seule, d'abord prise dans les listes déjà chargées. */
 export function usePost(postId: string | undefined) {
@@ -122,7 +133,10 @@ export function useDeletePost() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (post: Post) => deletePost(post),
-    onSuccess: (_result, post) => patchPost(queryClient, post.id, () => null),
+    onSuccess: (_result, post) => {
+      patchPost(queryClient, post.id, () => null);
+      void queryClient.invalidateQueries({ queryKey: countKey(post.author.id) });
+    },
   });
 }
 

@@ -40,6 +40,7 @@ export default function SettingsScreen() {
         loading={leave.isPending}
         onPress={() => leave.mutate()}
       />
+      <Button label={fr.profile.edit} variant="secondary" onPress={() => router.push('/modifier-profil')} />
       <ErrorText message={leave.isError ? errorMessage(leave.error) : null} />
 
       <Text variant="heading">{fr.legal.section}</Text>

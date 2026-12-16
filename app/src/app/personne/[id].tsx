@@ -10,7 +10,7 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
-import { PostList } from '@/components/PostList';
+import { PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
 import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
@@ -179,9 +179,12 @@ export default function PersonScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <PostList
+      <PostGrid
         query={posts}
         errorMessage={fr.post.loadError}
+        onOpen={(post) =>
+          router.push({ pathname: '/publications/[auteur]', params: { auteur: profile.id, depuis: post.id } })
+        }
         onRefresh={() => void relationship.refetch()}
         header={
           <View>
