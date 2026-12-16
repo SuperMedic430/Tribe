@@ -22,6 +22,7 @@ const BUSINESS_ERRORS: Record<string, string> = {
   too_many_media: fr.post.errors.tooManyMedia,
   media_missing: fr.post.errors.mediaMissing,
   media_invalid: fr.post.errors.mediaInvalid,
+  content_not_found: fr.post.goneBody,
 };
 
 function asErrorLike(error: unknown): ErrorLike {

@@ -7,7 +7,7 @@ import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
 import type { Post } from '@/features/posts/api';
 import { formatPostDate, mediaAspectRatio } from '@/features/posts/display';
-import { useDeletePost, useMediaUrls, useToggleLike } from '@/features/posts/hooks';
+import { useDeletePost, useMediaUrls, useReportPost, useToggleLike } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
@@ -23,7 +23,7 @@ type PostCardProps = {
   post: Post;
   /** Sur l'écran de la publication elle-même, le bouton « Commenter » n'ouvre rien de plus. */
   standalone?: boolean;
-  /** Appelé après la suppression de la publication. */
+  /** Appelé quand la publication n'est plus là pour moi : supprimée, ou signalée. */
   onDeleted?: () => void;
 };
 
@@ -37,7 +37,9 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
   const urls = useMediaUrls(post.media.map((item) => item.path));
   const like = useToggleLike();
   const remove = useDeletePost();
+  const report = useReportPost();
   const [confirming, setConfirming] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [width, setWidth] = useState(0);
 
   const name = post.author.displayName || post.author.username;
@@ -152,6 +154,18 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
             </Text>
           </Pressable>
         ) : null}
+        {!mine && !reporting ? (
+          <Pressable
+            onPress={() => setReporting(true)}
+            accessibilityRole="button"
+            accessibilityLabel={fr.post.reportLabel(name)}
+            hitSlop={6}
+            style={styles.action}>
+            <Text variant="caption" tone="muted">
+              {fr.post.report}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <ErrorText message={like.isError ? errorMessage(like.error) : null} />
@@ -172,6 +186,26 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
             variant="ghost"
             disabled={remove.isPending}
             onPress={() => setConfirming(false)}
+          />
+        </View>
+      ) : null}
+
+      {reporting ? (
+        <View style={[styles.confirm, { borderColor: colors.accent }]}>
+          <Text variant="bodyStrong">{fr.post.reportTitle}</Text>
+          <Text>{fr.post.reportBody}</Text>
+          <ErrorText message={report.isError ? errorMessage(report.error) : null} />
+          <Button
+            label={fr.post.reportConfirm}
+            variant="accent"
+            loading={report.isPending}
+            onPress={() => report.mutate(post.id, { onSuccess: onDeleted })}
+          />
+          <Button
+            label={fr.common.cancel}
+            variant="ghost"
+            disabled={report.isPending}
+            onPress={() => setReporting(false)}
           />
         </View>
       ) : null}

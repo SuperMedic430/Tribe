@@ -11,11 +11,17 @@ import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
 import { PersonRow } from '@/components/PersonRow';
 import { Text } from '@/components/Text';
-import { useIncomingRequests, useMaxLinks, useMyTribe, usePersonAction } from '@/features/tribe/hooks';
+import {
+  useIncomingRequests,
+  useMaxLinks,
+  useMyTribe,
+  usePersonAction,
+  useQuietMembers,
+} from '@/features/tribe/hooks';
 import { spotsLeft } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 export default function MyTribeScreen() {
   const router = useRouter();
@@ -24,6 +30,7 @@ export default function MyTribeScreen() {
   const members = useMyTribe();
   const requests = useIncomingRequests();
   const max = useMaxLinks();
+  const quiet = useQuietMembers();
   const act = usePersonAction();
   const [answering, setAnswering] = useState<string | null>(null);
 
@@ -101,6 +108,18 @@ export default function MyTribeScreen() {
         </View>
       ) : null}
 
+      {quiet.length > 0 ? (
+        <View style={[styles.health, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text variant="heading" accessibilityRole="header">
+            {fr.tribe.healthTitle}
+          </Text>
+          <Text tone="muted">{fr.tribe.healthBody}</Text>
+          {quiet.map((member) => (
+            <PersonRow key={member.id} person={member} onPress={() => open(member.id)} />
+          ))}
+        </View>
+      ) : null}
+
       {count > 0 ? (
         <View style={styles.section}>
           <Text variant="heading" accessibilityRole="header">
@@ -125,6 +144,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: space[5], paddingTop: space[3], gap: space[6] },
   summary: { gap: space[1] },
   section: { gap: space[2] },
+  health: { gap: space[2], padding: space[4], borderRadius: radius.lg, borderWidth: 1 },
   answer: { flex: 1 },
   empty: { flex: 1, minHeight: 320, gap: space[5], paddingBottom: space[6] },
 });

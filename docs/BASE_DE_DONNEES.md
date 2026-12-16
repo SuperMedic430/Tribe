@@ -48,7 +48,8 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `remove_link(p_other)` | Retirer quelqu'un de sa tribu. |
 | `block_user(p_other)`, `unblock_user(p_other)` | Bloquer, débloquer. |
 | `mark_notifications_read()` | Marque toutes mes notifications comme vues (éteint la pastille de l'onglet). |
-| `report_content(p_target_type, p_target_id, p_reason)` | Signaler une publication ou un commentaire. |
+| `report_content(p_target_type, p_target_id, p_reason)` | Signaler une publication ou un commentaire (pas le sien). Le contenu est aussitôt caché à la personne qui signale ; au seuil, il est retiré pour tous. |
+| `reported_by_me(p_target_type, p_target_id)` | Sert aux règles de lecture : vrai si j'ai signalé ce contenu. |
 | `tribe_health(p_days)` | Santé de la tribu : les membres avec qui on échange le moins, sur 90 jours par défaut. Sert à l'ordre et aux notifications, pas à afficher des chiffres. |
 
 Les erreurs métier ont un message court à traduire dans l'app : `tribe_full`, `already_linked`, `request_already_pending`, `request_not_found`, `user_not_found`, `not_linked`, `content_not_found`, `not_authenticated`, `username_invalid`, `username_reserved`, `username_taken`, `display_name_invalid`, `profile_not_found`. L'app les traduit dans `app/src/lib/errors.ts`.

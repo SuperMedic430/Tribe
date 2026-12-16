@@ -67,6 +67,12 @@ export const fr = {
     deleteBody:
       'Elle disparaît pour toute ta tribu, avec ses J’aime et ses commentaires. On ne peut pas revenir en arrière.',
     deleteConfirm: 'Oui, supprimer',
+    report: 'Signaler',
+    reportLabel: (name: string) => `Signaler la publication de ${name}`,
+    reportTitle: 'Signaler cette publication ?',
+    reportBody:
+      'Elle disparaît pour toi tout de suite. Si plusieurs personnes la signalent, elle est retirée pour tout le monde. Son auteur ne saura pas qui l’a signalée.',
+    reportConfirm: 'Oui, signaler',
     loadingMore: 'Chargement…',
     title: 'Publication',
     goneTitle: 'Publication introuvable',
@@ -106,6 +112,9 @@ export const fr = {
     full: 'Ta tribu est pleine. Retire quelqu’un pour faire de la place.',
     requestsTitle: 'Demandes reçues',
     membersTitle: 'Membres',
+    healthTitle: 'Santé de la tribu',
+    healthBody:
+      'Vous n’avez pas échangé depuis trois mois. Tu peux reprendre contact, ou libérer une place en ouvrant leur profil.',
     emptyTitle: 'Ta tribu commence ici',
     emptyBody: 'Va dans Découverte pour trouver les gens que tu connais vraiment.',
     findPeople: 'Trouver des gens',
@@ -163,6 +172,9 @@ export const fr = {
     send: 'Envoyer',
     delete: 'Supprimer',
     deleteLabel: (name: string) => `Supprimer le commentaire de ${name}`,
+    report: 'Signaler',
+    reportConfirm: 'Confirmer le signalement',
+    reportLabel: (name: string) => `Signaler le commentaire de ${name}`,
     loadError: 'Impossible de charger les commentaires.',
   },
   invite: {

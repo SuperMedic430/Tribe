@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { useSession } from '@/auth/SessionProvider';
-import { fetchProfile } from '@/features/profile/api';
+import { fetchProfile, type Profile } from '@/features/profile/api';
 
 import {
   blockUser,
@@ -12,6 +12,7 @@ import {
   fetchIncomingRequests,
   fetchMaxLinks,
   fetchMyTribe,
+  fetchTribeHealth,
   fetchRelationship,
   removeLink,
   respondToLinkRequest,
@@ -19,6 +20,7 @@ import {
   sendLinkRequest,
   unblockUser,
 } from './api';
+import { quietMemberIds } from './health';
 import { canSearch, cleanSearch, type PersonAction } from './relationship';
 
 const SEARCH_DEBOUNCE_MS = 350;
@@ -67,6 +69,16 @@ export function useRelationship(id: string | undefined) {
 
 export function useMyTribe() {
   return useQuery({ queryKey: [...tribeRoot, 'members'], queryFn: fetchMyTribe });
+}
+
+/** Les membres avec qui je n'échange plus, du plus ancien lien au plus récent. */
+export function useQuietMembers(): Profile[] {
+  const members = useMyTribe();
+  const health = useQuery({ queryKey: [...tribeRoot, 'health'], queryFn: fetchTribeHealth });
+  if (!members.data || !health.data) return [];
+  const ids = quietMemberIds(health.data, new Date());
+  const byId = new Map(members.data.map((member) => [member.id, member]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 export function useIncomingRequests() {

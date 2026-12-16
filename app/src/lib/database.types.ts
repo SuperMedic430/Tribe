@@ -376,6 +376,9 @@ isOneToOne: false
 "report_content":
 { Args: { "p_reason"?: string,"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
                            },
+"reported_by_me":
+{ Args: { "p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: boolean
+                           },
 "respond_to_link_request":
 { Args: { "p_accept": boolean,"p_request_id": string }; Returns: {
               "addressee_id": string,

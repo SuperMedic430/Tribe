@@ -16,7 +16,13 @@ import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import type { Comment } from '@/features/posts/api';
 import { formatPostDate } from '@/features/posts/display';
-import { useAddComment, useComments, useDeleteComment, usePost } from '@/features/posts/hooks';
+import {
+  useAddComment,
+  useComments,
+  useDeleteComment,
+  usePost,
+  useReportComment,
+} from '@/features/posts/hooks';
 import { canComment, MAX_COMMENT_LENGTH } from '@/features/posts/rules';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
@@ -31,10 +37,25 @@ type CommentRowProps = {
   canDelete: boolean;
   deleting: boolean;
   onDelete: () => void;
+  /** On peut signaler le commentaire de quelqu'un d'autre. */
+  canReport: boolean;
+  reporting: boolean;
+  onReport: () => void;
   onOpenAuthor: () => void;
 };
 
-function CommentRow({ comment, canDelete, deleting, onDelete, onOpenAuthor }: CommentRowProps) {
+function CommentRow({
+  comment,
+  canDelete,
+  deleting,
+  onDelete,
+  canReport,
+  reporting,
+  onReport,
+  onOpenAuthor,
+}: CommentRowProps) {
+  // Deux touchers pour signaler : le premier demande confirmation.
+  const [confirming, setConfirming] = useState(false);
   const avatar = useAvatarUrl(comment.author.avatarPath);
   const name = comment.author.displayName || comment.author.username;
   return (
@@ -62,6 +83,19 @@ function CommentRow({ comment, canDelete, deleting, onDelete, onOpenAuthor }: Co
               </Text>
             </Pressable>
           ) : null}
+          {canReport ? (
+            <Pressable
+              onPress={() => (confirming ? onReport() : setConfirming(true))}
+              disabled={reporting}
+              accessibilityRole="button"
+              accessibilityLabel={confirming ? fr.comments.reportConfirm : fr.comments.reportLabel(name)}
+              hitSlop={8}
+              style={styles.commentDelete}>
+              <Text variant="caption" tone={confirming ? 'accent' : 'muted'}>
+                {confirming ? fr.comments.reportConfirm : fr.comments.report}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </View>
@@ -82,6 +116,7 @@ export default function PostScreen() {
   const comments = useComments(id);
   const add = useAddComment(id ?? '');
   const remove = useDeleteComment(id ?? '');
+  const report = useReportComment(id ?? '');
   const [draft, setDraft] = useState('');
 
   const frame = (children: ReactNode) => (
@@ -131,11 +166,15 @@ export default function PostScreen() {
             canDelete={mine || comment.author.id === me}
             deleting={remove.isPending}
             onDelete={() => remove.mutate(comment.id)}
+            canReport={comment.author.id !== me}
+            reporting={report.isPending}
+            onReport={() => report.mutate(comment.id)}
             onOpenAuthor={() => openAuthor(comment.author.id)}
           />
         ))
       )}
       <ErrorText message={remove.isError ? errorMessage(remove.error) : null} />
+      <ErrorText message={report.isError ? errorMessage(report.error) : null} />
 
       <TextField
         label={fr.comments.label}

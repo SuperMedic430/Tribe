@@ -19,6 +19,7 @@ import {
   fetchComments,
   fetchPost,
   fetchPosts,
+  reportContent,
   setLike,
   signedMediaUrls,
   uploadMedia,
@@ -122,6 +123,28 @@ export function useDeletePost() {
   return useMutation({
     mutationFn: (post: Post) => deletePost(post),
     onSuccess: (_result, post) => patchPost(queryClient, post.id, () => null),
+  });
+}
+
+/** Signaler une publication : elle sort aussitôt de mes listes. */
+export function useReportPost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: string) => reportContent('post', postId),
+    onSuccess: (_result, postId) => patchPost(queryClient, postId, () => null),
+  });
+}
+
+/** Signaler un commentaire : il sort aussitôt de la liste. */
+export function useReportComment(postId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: string) => reportContent('comment', commentId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+      const left = queryClient.getQueryData<unknown[]>(commentsKey(postId));
+      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: (left?.length ?? 0) > 0 }));
+    },
   });
 }
 

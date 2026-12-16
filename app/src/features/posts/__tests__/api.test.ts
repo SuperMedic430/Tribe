@@ -7,6 +7,7 @@ import {
   fetchComments,
   fetchPost,
   fetchPosts,
+  reportContent,
   setLike,
   signedMediaUrls,
   uploadMedia,
@@ -136,6 +137,14 @@ describe('createPost', () => {
     const media = [{ kind: 'image' as const, path: 'moi/post/0.jpg', width: 1, height: 1 }];
     await createPost('post', '  Salut  ', media);
     expect(rpcArgs).toEqual({ p_id: 'post', p_body: 'Salut', p_media: media });
+  });
+});
+
+describe('reportContent', () => {
+  it('signale par la fonction de la base, sans envoyer autre chose que la cible', async () => {
+    await reportContent('comment', 'c1');
+    expect(calls).toEqual(['rpc report_content']);
+    expect(rpcArgs).toEqual({ p_target_type: 'comment', p_target_id: 'c1' });
   });
 });
 
