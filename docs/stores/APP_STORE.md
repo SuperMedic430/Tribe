@@ -165,7 +165,7 @@ Générées par Claude à partir de l'app (données de démonstration), fichiers
 
 Ordre et titres :
 
-1. **Ta tribu. 200 personnes, pas une de plus.** (le fil)
+1. **Ta tribu. 200 personnes, pas plus.** (le fil)
 2. **Un profil simple. Tes publications d'abord.** (Mon profil)
 3. **Photo, vidéo ou texte. En deux touches.** (menu de publication)
 4. **Prends soin des liens qui comptent.** (Ma tribu et santé de la tribu)
