@@ -24,6 +24,8 @@
   const antre = grotte.querySelector('.c-antre');
   const mont = grotte.querySelector('.c-mont');
   const avant = grotte.querySelector('.c-avant');
+  const rocheG = grotte.querySelector('.roche-g');
+  const rocheD = grotte.querySelector('.roche-d');
   const ancre = grotte.querySelector('.ancre-tel');
   const tel = grotte.querySelector('.tel-hero');
   const acte1 = grotte.querySelector('.acte-1');
@@ -50,6 +52,11 @@
     ciel.style.transform = volLoin.style.transform = `${glisse(5)} scale(${(1 + ouvre * 0.1).toFixed(4)})`;
     antre.style.transform = mont.style.transform = `${glisse(14)} scale(${zm.toFixed(4)})`;
 
+    // Les roches posées devant le cellulaire se tassent sur les côtés : la scène s'ouvre.
+    const tasse = entreSort(etape(p, 0, 0.34));
+    rocheG.style.transform = `${glisse(22)} translate3d(${(-tasse * 0.34 * decor.offsetWidth).toFixed(1)}px, ${(tasse * 0.05 * h).toFixed(1)}px, 0) rotate(${(-tasse * 7).toFixed(2)}deg) scale(${(1 + tasse * 0.25).toFixed(3)})`;
+    rocheD.style.transform = `${glisse(22)} translate3d(${(tasse * 0.34 * decor.offsetWidth).toFixed(1)}px, ${(tasse * 0.05 * h).toFixed(1)}px, 0) rotate(${(tasse * 7).toFixed(2)}deg) scale(${(1 + tasse * 0.25).toFixed(3)})`;
+
     // L'avant-plan sort par le bas.
     const ecart = entreSort(etape(p, 0, 0.5));
     avant.style.transform = `${glisse(34)} translate3d(0, ${(ecart * 0.42 * h).toFixed(1)}px, 0) scale(${(1 + ecart * 0.5).toFixed(3)})`;
@@ -58,7 +65,7 @@
     const telH = tel.offsetHeight || 600;
     const petit = (DANS_LA_GROTTE * h) / telH;
     const grand = Math.min((H * (portrait.matches ? 0.6 : 0.78)) / telH, (L * (portrait.matches ? 0.74 : 0.4)) / (tel.offsetWidth || 300));
-    const sorti = entreSort(etape(p, 0.18, 0.58));
+    const sorti = entreSort(etape(p, 0.24, 0.54));
     const x0 = decor.offsetLeft + ancre.offsetLeft;
     const y0 = decor.offsetTop + ancre.offsetTop;
     const x1 = L * (portrait.matches ? 0.5 : 0.71);
@@ -66,7 +73,7 @@
     const dx = melange(0, x1 - x0, sorti) - sx * melange(14, 24, sorti);
     const dy = melange(0, y1 - y0, sorti) - sy * melange(8, 14, sorti);
     ancre.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${melange(petit, Math.max(petit, grand), sorti).toFixed(4)})`;
-    ancre.classList.toggle('devant', p > 0.2);
+    ancre.classList.toggle('devant', p > 0.24);
     if (!anime) return;
 
     // Le premier texte s'efface.

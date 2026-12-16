@@ -59,14 +59,14 @@
 .c-mont { z-index: 5; }
 .c-avant { z-index: 6; }
 .ancre-tel.devant { z-index: 7; }
-.c-vol-pres { z-index: 8; }
+.c-vol-pres { z-index: 9; }
 
-.c-ciel img { animation: respire 22s ease-in-out infinite alternate; transform-origin: 20% 47%; }
+.c-ciel img { transform-origin: 20% 47%; }
 @keyframes respire { to { transform: scale(1.05); } }
 .soleil {
   position: absolute; left: 20.2%; top: 47%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 244, 214, 0.85) 0%, rgba(255, 226, 160, 0.35) 28%, rgba(255, 226, 160, 0) 68%);
-  animation: luit 5.5s ease-in-out infinite alternate;
+  animation: luit 9s ease-in-out infinite alternate;
 }
 @keyframes luit { from { transform: scale(0.86); opacity: 0.6; } to { transform: scale(1.12); opacity: 1; } }
 .brume {
@@ -79,8 +79,8 @@
 /* Les oiseaux : une volée lointaine derrière la montagne, une autre qui passe devant tout. */
 .vol { position: absolute; left: 0; width: 100%; }
 .vol-loin { top: 17%; height: 9%; opacity: 0.6; color: #6B4A38; animation: traverse-g 52s linear -14s infinite; }
-.vol-pres { top: 12%; height: 15%; color: #2B2522; animation: traverse-d 21s linear 1.5s infinite backwards; }
-@keyframes traverse-d { from { transform: translate3d(-34%, 9%, 0); } to { transform: translate3d(108%, -4%, 0); } }
+.vol-pres { top: 12%; height: 15%; color: #2B2522; animation: traverse-d 34s linear 2s infinite backwards; }
+@keyframes traverse-d { from { transform: translate3d(-34%, 9%, 0); } 55%, to { transform: translate3d(108%, -4%, 0); } }
 @keyframes traverse-g { from { transform: translate3d(104%, 0, 0); } to { transform: translate3d(-60%, 5%, 0); } }
 .oiseau { position: absolute; overflow: visible; width: calc(var(--t) * 3.6%); animation: plane 2.6s ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
 .vol-loin .oiseau { width: calc(var(--t) * 1.25%); }
@@ -110,7 +110,7 @@
 .ancre-tel .tel-hero {
   --fond: #F3EBDD; --surface: #FFFBF4; --bordure: #D9CCB6; --texte: #1F1A17; --texte-doux: #4A3D33; --accent: #A0452E; --sur-accent: #FFF8EE; --tel: #1F1A17;
   position: absolute; left: 0; top: 0; width: 300px; color: var(--texte);
-  transform: translate(-50%, -50%); animation: flotte 5s ease-in-out infinite alternate;
+  transform: translate(-50%, -50%);
   box-shadow: 0 0 60px 6px rgba(240, 150, 84, 0.42), 0 30px 40px -20px rgba(11, 8, 7, 0.9);
   transition: box-shadow 0.6s var(--doux);
 }
@@ -118,7 +118,7 @@
 @keyframes flotte { from { transform: translate(-50%, -51.2%) rotate(-1.2deg); } to { transform: translate(-50%, -48.8%) rotate(1.2deg); } }
 .tel-entete { padding: 16px 0 2px; }
 .tel-entete .mot-tribu { width: 86px; margin: 0 auto; }
-.tel-hero .fil { animation: fil-hero 14s ease-in-out 2.5s infinite; padding-top: 10px; }
+.tel-hero .fil { animation: none; padding-top: 10px; }
 @keyframes fil-hero { 0%, 18% { transform: none; } 42%, 62% { transform: translateY(-150px); } 86%, 100% { transform: none; } }
 
 /* Les peintures de la paroi bougent : on danse, des bêtes passent, les mains battent. */
@@ -127,22 +127,26 @@
 .peintures path.plein { fill: #9A3B25; stroke-width: 3; }
 .peintures circle, .peintures ellipse { stroke: none; }
 .peintures * { transform-box: fill-box; }
-.p-danse { transform-origin: 50% 100%; animation: danse 1.5s ease-in-out calc(var(--i) * -0.42s) infinite alternate; }
-@keyframes danse { from { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(0deg) translateY(-5px); } to { transform: rotate(7deg) translateY(0); } }
-.p-main { transform-origin: 50% 70%; animation: bat-main 3.2s ease-in-out calc(var(--i) * -1.1s) infinite; }
+.p-danse { transform-origin: 50% 100%; animation: danse 2.6s ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
+@keyframes danse { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.p-main { opacity: 0.9; }
 @keyframes bat-main { 0%, 70%, 100% { transform: none; opacity: 0.9; } 80% { transform: scale(1.16) rotate(-6deg); opacity: 1; } 90% { transform: scale(0.96) rotate(4deg); } }
-.p-point { animation: p-clignote 2.4s ease-in-out calc(var(--i) * -0.4s) infinite; }
+.p-point { opacity: 0.8; }
 @keyframes p-clignote { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.p-soleil { transform-origin: center; animation: tourne 26s linear infinite; }
+.p-soleil { transform-origin: center; }
 @keyframes tourne { to { transform: rotate(360deg); } }
-.p-harde { animation: passe 13s linear calc(var(--i) * -6.5s) infinite; }
-@keyframes passe { 0% { transform: translateX(-70px); opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateX(120px); opacity: 0; } }
+.p-harde { animation: passe 18s linear 3s infinite backwards; }
+@keyframes passe { 0% { transform: translateX(-60px); opacity: 0; } 8% { opacity: 1; } 52% { opacity: 1; } 62%, 100% { transform: translateX(110px); opacity: 0; } }
 .p-bete { transform-origin: 50% 100%; animation: galop 0.52s ease-in-out infinite alternate; }
 @keyframes galop { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-5px) rotate(2.5deg); } }
 .p-patte { transform-origin: 50% 0; animation: patte 0.52s ease-in-out infinite alternate; }
 .p-patte-b { animation-direction: alternate-reverse; }
 @keyframes patte { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 
+.roches { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.roche { position: absolute; height: auto; will-change: transform; }
+.roche-g { left: 50.6%; top: 58%; width: 21%; transform-origin: 0 100%; }
+.roche-d { left: 63.4%; top: 56%; width: 21%; transform-origin: 100% 100%; }
 .c-avant img { position: absolute; left: 0; bottom: -1%; height: auto; }
 .c-avant { transform-origin: 50% 100%; }
 
@@ -182,6 +186,8 @@
 .grotte .accroche { font-size: clamp(24px, 3.2vw, 40px); letter-spacing: -0.02em; max-width: 15ch; }
 .grotte .sous-titre { margin: 12px 0 28px; max-width: 30ch; color: var(--texte-doux); }
 .grotte .boutons { justify-content: flex-start; pointer-events: auto; }
+.grotte .bouton:not(.bouton-second) { background: #1F1A17; border-color: #1F1A17; color: #F6EFE3; opacity: 1; }
+.grotte .bouton-second { background: rgba(243, 235, 221, 0.6); }
 .grotte .petit { margin: 16px 0 0; color: var(--texte-doux); }
 .grotte .surtitre { color: #A0452E; margin-bottom: 14px; }
 .acte-2 h2 { font: 400 clamp(46px, 6.2vw, 92px)/0.94 "Caveat Brush", cursive; margin: 0; max-width: 9ch; }
@@ -249,13 +255,14 @@ a.bouton:active { transform: scale(0.98); }
 .ico .plein-jaune { fill: #C8963E; stroke: none; }
 
 /* 01 : les 200 */
-.scene-200 svg { width: min(100%, 470px); height: auto; color: var(--texte); overflow: visible; }
-.scene-200 circle { transform-box: fill-box; transform-origin: center; }
-.p-rouge { fill: #A0452E; } .p-jaune { fill: #C8963E; } .p-sienne { fill: #8A5A3C; } .p-braise { fill: #E07A4A; }
-.p-charbon { fill: var(--texte); }
-.js .scene-200:not(.vu) circle:not(.h-tete) { opacity: 0; }
-.scene-200.vu circle:not(.h-tete) { animation: eclot 0.55s var(--ressort) calc(var(--i) * 13ms) backwards; }
-.scene-200.vu circle.echange { animation: eclot 0.55s var(--ressort) calc(var(--i) * 13ms) backwards, echange 7s ease-in-out 4.2s infinite; }
+.scene-200 svg { height: auto; color: var(--texte); overflow: visible; }
+.scene-200 .pers { transform-box: fill-box; transform-origin: center; }
+.t-braise { --h-tete: #E07A4A; } .t-jaune { --h-tete: #E8B05C; } .t-ocre { --h-tete: #C8963E; }
+.t-kaolin { --h-tete: #F6EFE3; --h-corps: #BFB29E; } .t-rouge { --h-tete: #C0553A; --h-corps: #8F8375; }
+.scene-200 .moi { --h-tete: #E07A4A; }
+.js .scene-200:not(.vu) .pers { opacity: 0; }
+.scene-200.vu .pers { animation: eclot 0.55s var(--ressort) calc(var(--i) * 13ms) backwards; }
+.scene-200.vu .pers.echange { animation: eclot 0.55s var(--ressort) calc(var(--i) * 13ms) backwards, echange 7s ease-in-out 4.2s infinite; }
 @keyframes eclot { from { opacity: 0; transform: scale(0); } }
 @keyframes echange {
   0%, 12% { opacity: 1; transform: none; }
@@ -263,12 +270,6 @@ a.bouton:active { transform: scale(0.98); }
   44% { opacity: 0; transform: translate(40px, -50px) scale(0.4); }
   58%, 100% { opacity: 1; transform: none; }
 }
-.compteur {
-  position: absolute; right: 4%; bottom: 2%; margin: 0; display: flex; align-items: baseline; gap: 8px;
-  font: 800 clamp(64px, 9vw, 112px)/0.9 "Bricolage Grotesque", sans-serif; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
-}
-.compteur small { font: 400 30px/1 "Caveat Brush", cursive; letter-spacing: 0; color: var(--accent); }
-
 /* Le téléphone */
 .tel {
   width: min(300px, 76vw); aspect-ratio: 1 / 2; border: 10px solid var(--tel); border-radius: 46px;
@@ -439,42 +440,59 @@ a.bouton:active { transform: scale(0.98); }
 
 /* ---------- Petits écrans ---------- */
 
-/* ---------- Pourquoi 200 ---------- */
+/* ---------- Pourquoi 200 : le panneau sombre, les 200 petites personnes ---------- */
 
-.pourquoi { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 8vh, 90px) 24px clamp(56px, 10vh, 110px); display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 6vw, 90px); align-items: center; }
-.pourquoi h2 { font-size: clamp(36px, 5.4vw, 68px); letter-spacing: -0.035em; line-height: 1; margin: 0 0 22px; }
-.pourquoi-texte > p { font-size: 19px; color: var(--texte-doux); max-width: 46ch; margin: 0 0 16px; }
+.pourquoi { padding: clamp(20px, 5vh, 60px) clamp(12px, 2.4vw, 36px) clamp(56px, 10vh, 110px); }
+.pourquoi-cadre {
+  --texte: #F6EFE3; --texte-doux: #D9CCB8; --ocre: #E8B05C; --accent: #E07A4A; --h-corps: #F6EFE3;
+  max-width: 1320px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(22px, 5vw, 80px);
+  display: grid; grid-template-columns: 9fr 11fr; gap: clamp(28px, 4vw, 64px); align-items: center;
+  background: #1F1A17; color: var(--texte); border-radius: clamp(28px, 4vw, 56px); border: 1px solid rgba(246, 239, 227, 0.08);
+  box-shadow: 0 50px 80px -50px rgba(43, 26, 16, 0.6);
+}
+.pourquoi .surtitre { color: var(--ocre); font-size: 34px; }
+.pourquoi h2 { font-size: clamp(42px, 6.2vw, 84px); letter-spacing: -0.04em; line-height: 0.96; margin: 0 0 14px; color: var(--texte); }
+.pourquoi .chapeau { font: 400 clamp(28px, 3vw, 40px)/1.05 "Caveat Brush", cursive; color: var(--accent); margin: 0 0 22px; }
+.pourquoi-texte > p:not(.surtitre):not(.chapeau) { font-size: 19px; color: var(--texte-doux); max-width: 46ch; margin: 0 0 16px; }
 .pourquoi-texte > p strong { color: var(--texte); }
-.cercles { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin: 0 auto; min-height: 0; display: block; }
-.cercles svg { width: 100%; height: 100%; overflow: visible; color: var(--texte); }
-.anneau { fill: none; stroke: var(--ocre); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; transform-origin: 200px 200px; }
-.anneau.limite { stroke: var(--accent); stroke-width: 5; }
-.js .cercles:not(.vu) .anneau { stroke-dashoffset: 1; }
-.cercles.vu .anneau { animation: trace 1.1s var(--doux) calc(var(--i) * 0.38s) backwards; }
-@keyframes trace { from { stroke-dashoffset: 1; } }
-.cercles.vu .anneau.limite { animation: trace 1.1s var(--doux) calc(var(--i) * 0.38s) backwards, bat-limite 4s ease-in-out 3.4s infinite; }
-@keyframes bat-limite { 50% { transform: scale(1.025); } }
-.palier { font: 700 15px/1.15 Inter, system-ui, sans-serif; fill: var(--texte); paint-order: stroke; stroke: var(--fond-page); stroke-width: 7px; stroke-linejoin: round; }
-.palier tspan { font-weight: 400; fill: var(--texte-doux); }
-.palier .chiffre { font: 400 30px/1 "Caveat Brush", cursive; fill: var(--accent); }
-.js .cercles:not(.vu) .palier { opacity: 0; }
-.cercles.vu .palier { animation: monte-peu 0.7s var(--doux) calc(var(--i) * 0.38s + 0.35s) backwards; }
-@keyframes monte-peu { from { opacity: 0; transform: translateY(8px); } }
+.pourquoi .scene-200 { min-height: 0; display: block; }
+.pourquoi .scene-200 svg { display: block; width: min(100%, 680px); margin: 0 auto; }
+.paliers { list-style: none; margin: 18px auto 0; padding: 0; display: flex; justify-content: space-between; gap: 8px; max-width: 620px; }
+.paliers li { display: grid; gap: 2px; text-align: center; font-size: 14px; color: var(--texte-doux); }
+.paliers strong { font: 400 clamp(30px, 3.4vw, 46px)/1 "Caveat Brush", cursive; color: var(--ocre); }
+.paliers li:last-child strong { color: var(--accent); font-size: clamp(38px, 4.4vw, 60px); margin-top: -8px; }
+.js .scene-200:not(.vu) .paliers li { opacity: 0; }
+.scene-200.vu .paliers li { animation: monte-peu 0.7s var(--doux) calc(var(--i) * 0.45s + 0.3s) backwards; }
+@keyframes monte-peu { from { opacity: 0; transform: translateY(12px); } }
 
-.concret { max-width: 1180px; margin: 0 auto; padding: 0 24px clamp(40px, 8vh, 90px); display: grid; grid-template-columns: 4fr 7fr; gap: clamp(28px, 5vw, 80px); }
-.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.concret h3 { font: 400 clamp(30px, 3.6vw, 44px)/1 "Caveat Brush", cursive; color: var(--ocre); margin: 6px 0 0; }
-.concret ul { list-style: none; margin: 0; padding: 0; }
-.concret li { display: grid; grid-template-columns: 34px 1fr; gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--bordure); font-size: 18px; color: var(--texte-doux); }
-.concret li:last-child { border-bottom: 1px solid var(--bordure); }
-.concret li strong { color: var(--texte); }
-.concret li svg { width: 30px; height: 30px; color: var(--accent); margin-top: -2px; }
-.js .concret li { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--doux) calc(var(--i) * 90ms), transform 0.7s var(--doux) calc(var(--i) * 90ms); }
-.js .concret.vu li { opacity: 1; transform: none; }
+/* ---------- Dans l'app : les tuiles ---------- */
+
+.dans-lapp { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 10vh, 110px) 24px clamp(40px, 8vh, 90px); }
+.dans-lapp-tete h2 { font-size: clamp(34px, 4.8vw, 60px); letter-spacing: -0.035em; line-height: 1; margin: 0 0 clamp(28px, 4vw, 48px); max-width: 14ch; }
+.tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.tuile { grid-column: span 2; padding: 28px 26px 30px; border-radius: 30px; background: var(--surface); border: 1px solid var(--bordure); }
+.tuile.large { grid-column: span 3; }
+.tuile:nth-child(2) { grid-column: span 3; }
+.tuile:nth-child(3), .tuile:nth-child(4) { grid-column: span 3; }
+.tuile:nth-child(5) { grid-column: span 6; display: grid; grid-template-columns: auto 1fr 1.4fr; gap: 6px 26px; align-items: center; }
+.tuile h3 { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.02em; margin: 18px 0 8px; }
+.tuile p { margin: 0; color: var(--texte-doux); font-size: 17px; max-width: 40ch; }
+.tuile:nth-child(5) h3 { margin: 0; }
+.tuile-ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: rgba(160, 69, 46, 0.12); color: var(--accent); }
+.tuile-ico .ico { width: 28px; height: 28px; }
+.tuile.sombre { background: #1F1A17; border-color: #1F1A17; color: #F6EFE3; }
+.tuile.sombre p { color: #D9CCB8; }
+.tuile.sombre .tuile-ico { background: rgba(232, 176, 92, 0.16); color: #E8B05C; }
+.js .tuile { opacity: 0; transform: translateY(26px); transition: opacity 0.8s var(--doux) calc(var(--i) * 80ms), transform 0.8s var(--doux) calc(var(--i) * 80ms); }
+.js .dans-lapp.vu .tuile { opacity: 1; transform: none; }
+.tuile-ico { transition: transform 0.5s var(--ressort); }
+.tuile:hover .tuile-ico { transform: scale(1.12) rotate(-6deg); }
 
 @media (max-width: 800px) {
-  .pourquoi, .concret { grid-template-columns: 1fr; }
-  .pourquoi .cercles { order: 2; }
+  .pourquoi-cadre { grid-template-columns: 1fr; }
+  .tuile, .tuile.large, .tuile:nth-child(n) { grid-column: span 6; }
+  .tuile:nth-child(5) { display: block; }
+  .tuile:nth-child(5) h3 { margin: 18px 0 8px; }
   .trait-app, .trait-app.droite { grid-template-columns: 1fr; gap: 36px; }
   .trait-app.droite .trait-texte { order: 0; }
   .scene { min-height: 0; }

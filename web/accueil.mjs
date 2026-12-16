@@ -35,31 +35,6 @@ const icone = (nom, classe = '') => `<svg class="ico ${classe}" viewBox="0 0 64 
 
 const FLAMME = 'M32 6 C44 20 50 32 44 46 C40 56 24 56 20 46 C14 32 22 22 32 6 Z';
 
-function sceneDeuxCents() {
-  const alea = hasard(200);
-  const anneaux = [[20, 62], [32, 92], [42, 122], [50, 152], [56, 182]];
-  const teintes = ['p-rouge', 'p-jaune', 'p-sienne', 'p-charbon', 'p-rouge', 'p-jaune', 'p-braise'];
-  let i = 0;
-  let points = '';
-  for (const [nombre, rayon] of anneaux) {
-    const decalage = alea() * Math.PI;
-    for (let k = 0; k < nombre; k++) {
-      const angle = decalage + (k / nombre) * Math.PI * 2;
-      const r = rayon + (alea() - 0.5) * 7;
-      const x = 200 + Math.cos(angle) * r;
-      const y = 200 + Math.sin(angle) * r;
-      const taille = 4.6 + alea() * 2.4;
-      const classe = teintes[Math.floor(alea() * teintes.length)];
-      points += `<circle class="${classe}${i === 171 ? ' echange' : ''}" style="--i:${i}" cx="${f(x)}" cy="${f(y)}" r="${f(taille)}"/>`;
-      i++;
-    }
-  }
-  return `<div class="scene scene-200" data-scene>
-  <svg viewBox="0 0 400 400" aria-hidden="true">${points}${humain(200, 200, 70)}</svg>
-  <p class="compteur" aria-hidden="true"><span data-compte="200">200</span><small>liens</small></p>
-</div>`;
-}
-
 const avatar = (initiales, teinte) => `<span class="avatar ${teinte}" aria-hidden="true">${initiales}</span>`;
 
 function publication({ initiales, teinte, nom, quand, texte = '', image = '' }) {
@@ -135,9 +110,7 @@ function peintures() {
       ${[0, 1, 2, 3].map((i) => humain(672 + i * 40, 520 + (i % 2) * 4, i)).join('')}
       ${main(700, 395, -14, 0)}${main(778, 362, 8, 1)}
       ${points(820, 430)}
-      <g class="p-harde" style="--i:0">${bete(1300, 500)}</g>
-      <g class="p-harde" style="--i:1"><g transform="translate(1290 548) scale(0.72)">${bete(0, 0)}</g></g>
-      <g class="p-harde p-harde-g" style="--i:0.5"><g transform="translate(730 640) scale(0.8)">${bete(0, 0)}</g></g>
+      <g class="p-harde">${bete(1300, 500)}</g>
       ${main(1300, 395, 12, 2)}
       ${soleil(1352, 610)}
       ${humain(1262, 628, 4)}${humain(1302, 632, 5)}
@@ -269,48 +242,71 @@ function bande() {
   return `<div class="bande" aria-label="${SANS.join(', ')}"><div class="bande-piste" aria-hidden="true">${serie}${serie}</div></div>`;
 }
 
-/** Pourquoi 200 : les cercles de Dunbar, du plus intime à la limite de Tribu. */
-function scenePourquoi() {
-  const paliers = [
-    { n: 5, r: 34, nom: 'tes intimes', quoi: 'ceux que tu appelles à 3 h du matin' },
-    { n: 15, r: 70, nom: 'tes proches', quoi: 'tu sais comment ils vont sans demander' },
-    { n: 50, r: 110, nom: 'tes amis', quoi: 'ceux que tu invites à ta fête' },
-    { n: 150, r: 154, nom: 'ta tribu', quoi: 'tu connais leur prénom et leur histoire' },
-    { n: 200, r: 186, nom: 'la limite de Tribu', quoi: '150, plus une marge pour la famille et les nouveaux' },
+/** Pourquoi 200 : 200 petites personnes rangées dans les cercles de Dunbar, autour de toi. */
+function sceneDeuxCents() {
+  const alea = hasard(200);
+  // Cinq cercles de petites personnes : 5 intimes, 15 proches, 50 amis, 150 = ta tribu, 200 = la limite de Tribu.
+  const cercles = [
+    { rangs: [[5, 50]], taille: 34, cumul: 5, nom: 'intimes', teinte: 't-braise' },
+    { rangs: [[10, 88]], taille: 30, cumul: 15, nom: 'proches', teinte: 't-jaune' },
+    { rangs: [[35, 126]], taille: 25, cumul: 50, nom: 'amis', teinte: 't-ocre' },
+    { rangs: [[50, 164], [50, 195]], taille: 23, cumul: 150, nom: 'ta tribu', teinte: 't-kaolin' },
+    { rangs: [[50, 235]], taille: 25, cumul: 200, nom: 'la limite', teinte: 't-rouge' },
   ];
-  const anneaux = paliers
-    .map(({ r, n }, i) => `<circle class="anneau${n === 200 ? ' limite' : ''}" style="--i:${i}" cx="200" cy="200" r="${r}" pathLength="1"/>`)
+  let i = 0;
+  let gens = '';
+  cercles.forEach(({ rangs, taille, teinte }) => {
+    rangs.forEach(([combien, rayon], rang) => {
+      const decalage = alea() * Math.PI + (rang * Math.PI) / combien;
+      for (let k = 0; k < combien; k++) {
+        const angle = decalage + (k / combien) * Math.PI * 2;
+        const r = rayon + (alea() - 0.5) * 5;
+        const t = taille * (0.92 + alea() * 0.16);
+        gens += `<g class="pers ${teinte}${i === 171 ? ' echange' : ''}" style="--i:${i}">${humain(260 + Math.cos(angle) * r, 260 + Math.sin(angle) * r, t)}</g>`;
+        i++;
+      }
+    });
+  });
+  const paliers = cercles
+    .map(({ cumul, nom }, c) => `<li style="--i:${c}"><strong>${cumul}</strong><span>${nom}</span></li>`)
     .join('');
-  const textes = paliers
-    .map(({ n, r, nom }, i) => `<text class="palier" style="--i:${i}" x="200" y="${200 - r + (n === 5 ? 92 : 24)}" text-anchor="middle"><tspan class="chiffre">${n}</tspan> <tspan>${nom}</tspan></text>`)
-    .join('');
-  const liste = paliers.map(({ n, nom, quoi }) => `<li><strong>${n}</strong> : ${nom}, ${quoi}.</li>`).join('');
-  return `<div class="scene cercles" data-scene>
-  <svg viewBox="0 0 400 400" role="img" aria-label="Les cercles de relations, de 5 intimes à la limite de 200.">${anneaux}${humain(200, 197, 34)}${textes}</svg>
-  <ul class="lecteur">${liste}</ul>
+  return `<div class="scene scene-200" data-scene>
+  <svg viewBox="0 0 520 520" aria-hidden="true">${gens}<g class="moi">${humain(260, 260, 52)}</g></svg>
+  <ol class="paliers" aria-label="Les cercles de relations">${paliers}</ol>
 </div>`;
 }
 
 function pourquoi() {
   return `<section class="pourquoi" id="pourquoi">
-  <div class="pourquoi-texte" data-apparait>
-    <p class="surtitre">Pourquoi 200</p>
-    <h2>Parce que ta tête s’arrête là.</h2>
-    <p>Le chiffre ne sort pas d’un chapeau. L’anthropologue Robin Dunbar a montré qu’un humain entretient environ <strong>150 relations stables</strong> : des gens dont il connaît le prénom, l’histoire et les nouvelles. C’était la taille d’un village, d’un clan. C’est encore celle de ta vraie vie.</p>
-    <p>Au-delà, on ne suit plus des personnes, on fait défiler des inconnus. Alors Tribu s’arrête à <strong>200</strong> : tes 150, plus une marge pour la famille élargie et les nouveaux arrivés.</p>
-    <p>Avec 200 personnes, pas besoin d’algorithme pour trier : <strong>tu vois tout</strong>, dans l’ordre. Et comme tu sais exactement qui te lit, tu publies sans te censurer.</p>
+  <div class="pourquoi-cadre">
+    <div class="pourquoi-texte" data-apparait>
+      <p class="surtitre">Pourquoi 200</p>
+      <h2>200 liens, pas un de plus.</h2>
+      <p class="chapeau">Parce que ta tête s’arrête là.</p>
+      <p>L’anthropologue Robin Dunbar a montré qu’un humain entretient environ <strong>150 relations stables</strong> : des gens dont il connaît le prénom, l’histoire et les nouvelles. C’était la taille d’un village. C’est encore celle de ta vraie vie.</p>
+      <p>Tribu s’arrête donc à <strong>200</strong> : tes 150, plus une marge pour la famille élargie et les nouveaux arrivés. Un lien, c’est une amitié réciproque. Quand ta tribu est pleine, tu fais de la place avant d’ajouter quelqu’un.</p>
+      <p>Avec 200 personnes, pas besoin d’algorithme pour trier : <strong>tu vois tout</strong>, dans l’ordre, et tu sais exactement qui te lit.</p>
+    </div>
+    ${sceneDeuxCents()}
   </div>
-  ${scenePourquoi()}
-</section>
+</section>`;
+}
 
-<section class="concret" data-scene>
-  <h3>Concrètement, dans l’app, tu peux</h3>
-  <ul>
-    <li style="--i:0">${icone('decouverte')}<span><strong>Retrouver tes proches</strong> par leur nom d’utilisateur, un lien d’invitation, un code QR ou ton carnet de contacts.</span></li>
-    <li style="--i:1">${icone('creer')}<span><strong>Publier une photo, une vidéo de 60 secondes ou un texte</strong>, que seule ta tribu verra.</span></li>
-    <li style="--i:2">${icone('accueil')}<span><strong>Lire le fil de ta tribu</strong>, du plus récent au plus ancien, jusqu’au bout.</span></li>
-    <li style="--i:3">${icone('jaime')}<span><strong>Aimer et commenter</strong>, sans compteur ni classement.</span></li>
-    <li style="--i:4">${icone('moi')}<span><strong>Faire de la place</strong> : quand ta tribu est pleine, tu retires quelqu’un pour en ajouter un autre, et Tribu te montre les liens qui s’éteignent.</span></li>
+/** Ce qu'on fait dans l'app, en tuiles, juste avant l'appel à télécharger. */
+function dansLApp() {
+  const tuile = (classe, ico, titre, texte, i) =>
+    `<li class="tuile ${classe}" style="--i:${i}"><span class="tuile-ico">${icone(ico)}</span><h3>${titre}</h3><p>${texte}</p></li>`;
+  return `<section class="dans-lapp" data-scene>
+  <div class="dans-lapp-tete">
+    <p class="surtitre">Dans l’app</p>
+    <h2>Tout ce que tu fais dans Tribu.</h2>
+  </div>
+  <ul class="tuiles">
+    ${tuile('large', 'decouverte', 'Retrouver tes proches', 'Par leur nom d’utilisateur, un lien d’invitation, un code QR ou ton carnet de contacts.', 0)}
+    ${tuile('', 'creer', 'Publier', 'Une photo, une vidéo de 60 secondes ou un texte, que seule ta tribu verra.', 1)}
+    ${tuile('', 'accueil', 'Lire ton fil', 'Du plus récent au plus ancien, jusqu’au bout.', 2)}
+    ${tuile('', 'jaime', 'Aimer et commenter', 'Sans compteur ni classement.', 3)}
+    ${tuile('large sombre', 'moi', 'Faire de la place', 'Quand ta tribu est pleine, tu retires quelqu’un pour en ajouter un autre. Tribu te montre les liens qui s’éteignent.', 4)}
   </ul>
 </section>`;
 }
@@ -335,7 +331,7 @@ export const teteAccueil = `<link rel="stylesheet" href="/accueil.css">
 export function corpsAccueil({ boutons }) {
   const poussiere = (() => {
     const alea = hasard(77);
-    return Array.from({ length: 16 }, (_, i) => `<i style="--i:${i};--x:${Math.round((alea() - 0.5) * 34)}vw;--y:${Math.round(-12 - alea() * 34)}vh;--t:${f(5 + alea() * 6)}s;--d:${f(2 + alea() * 4)}px"></i>`).join('');
+    return Array.from({ length: 7 }, (_, i) => `<i style="--i:${i};--x:${Math.round((alea() - 0.5) * 34)}vw;--y:${Math.round(-12 - alea() * 34)}vh;--t:${f(5 + alea() * 6)}s;--d:${f(2 + alea() * 4)}px"></i>`).join('');
   })();
 
   return `<svg class="reserve" width="0" height="0" aria-hidden="true"><symbol id="humain" viewBox="20 0 160 200"><circle class="h-tete" cx="100" cy="40" r="17"/><path class="h-corps" d="M42 82 C78 72 122 72 158 80 M100 84 C97 112 103 140 100 170"/></symbol></svg>
@@ -348,7 +344,7 @@ export function corpsAccueil({ boutons }) {
         <i class="soleil"></i>
         <i class="brume"></i>
       </div>
-      <div class="couche c-vol-loin">${vol('loin', 5)}</div>
+      <div class="couche c-vol-loin">${vol('loin', 4)}</div>
       <div class="couche c-antre"><i class="noir"></i><i class="feu"></i><div class="poussiere">${poussiere}</div></div>
       <div class="ancre-tel">${telephoneFil()}</div>
       <div class="couche c-mont">
@@ -357,6 +353,10 @@ export function corpsAccueil({ boutons }) {
           <img src="/grotte/montagne.webp" alt="" width="2688" height="1512">
         </picture>
         ${peintures()}
+      </div>
+      <div class="roches">
+        <img class="roche roche-g" src="/grotte/roche-g.webp" alt="" width="1000" height="753">
+        <img class="roche roche-d" src="/grotte/roche-d.webp" alt="" width="1000" height="867">
       </div>
       <div class="couche c-avant"><img src="/grotte/avant.webp" alt="" width="2016" height="749"></div>
       <div class="couche c-vol-pres">${vol('pres', 3)}</div>
@@ -389,34 +389,27 @@ ${pourquoi()}
 
 ${trait({
   numero: '01',
-  titre: '200 liens, pas un de plus.',
-  texte: 'Un lien, c’est une amitié réciproque. Quand ta tribu est pleine, tu fais de la place avant d’ajouter quelqu’un. Tu choisis qui compte.',
-  scene: sceneDeuxCents(),
-  sens: 'gauche',
-})}
-${trait({
-  numero: '02',
   titre: 'Un fil qui a une fin.',
   texte: 'Seulement les publications de ta tribu, de la plus récente à la plus ancienne. Aucune recommandation, aucun algorithme. Quand tu as tout vu, on te le dit.',
   scene: sceneFil(),
   sens: 'droite',
 })}
 ${trait({
-  numero: '03',
+  numero: '02',
   titre: 'Photo, vidéo, texte. Du vrai.',
   texte: 'Un seul bouton pour publier. Des vidéos de 60 secondes, filmées comme elles viennent. Le contenu généré par IA est interdit.',
   scene: sceneCreer(),
   sens: 'gauche',
 })}
 ${trait({
-  numero: '04',
+  numero: '03',
   titre: 'Un J’aime, un commentaire.',
   texte: 'Pas de compteurs, pas de course aux chiffres. Les comptes sont tous privés : ce que tu publies reste entre toi et ta tribu.',
   scene: sceneJaime(),
   sens: 'droite',
 })}
 ${trait({
-  numero: '05',
+  numero: '04',
   titre: 'La santé de ta tribu.',
   texte: 'Tribu te montre les liens qui s’éteignent, ceux avec qui tu n’échanges plus. À toi de raviver la braise ou de laisser la place à quelqu’un d’autre.',
   scene: sceneSante(),
@@ -424,6 +417,8 @@ ${trait({
 })}
 
 ${bande()}
+
+${dansLApp()}
 
 <section class="veillee">
   ${feuDeCamp()}
