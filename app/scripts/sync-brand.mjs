@@ -106,12 +106,12 @@ emit('src/brand/generated/icons.tsx', icons);
 
 const images = [
   'app-icon.png',
-  'tribe-logo.png',
-  'tribe-logo@2x.png',
-  'tribe-logo@3x.png',
-  'tribe-logo-clair.png',
-  'tribe-logo-clair@2x.png',
-  'tribe-logo-clair@3x.png',
+  'tribu-logo.png',
+  'tribu-logo@2x.png',
+  'tribu-logo@3x.png',
+  'tribu-logo-clair.png',
+  'tribu-logo-clair@2x.png',
+  'tribu-logo-clair@3x.png',
   'tribe-symbole.png',
   'tribe-symbole@2x.png',
   'tribe-symbole@3x.png',
