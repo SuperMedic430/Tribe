@@ -301,7 +301,12 @@ describe('affichage', () => {
   it('garde les proportions d’un média entre paysage et portrait', () => {
     expect(mediaAspectRatio({ width: 1200, height: 1200 })).toBe(1);
     expect(mediaAspectRatio({ width: 3000, height: 1000 })).toBe(1.91);
-    expect(mediaAspectRatio({ width: 1000, height: 3000 })).toBe(0.8);
+    expect(mediaAspectRatio({ width: 1000, height: 3000 })).toBe(9 / 16);
+    // Une photo d'iPhone tenue debout (3:4) et une vidéo verticale (9:16) gardent leur forme.
+    expect(mediaAspectRatio({ width: 1536, height: 2048 })).toBe(0.75);
+    expect(mediaAspectRatio({ width: 720, height: 1280 })).toBe(9 / 16);
+    expect(mediaAspectRatio({ width: 1280, height: 720 })).toBeCloseTo(16 / 9);
+    expect(mediaAspectRatio({ width: null, height: null }, 3 / 4)).toBe(3 / 4);
     expect(mediaAspectRatio({ width: null, height: null })).toBe(1);
   });
 });

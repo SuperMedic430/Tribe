@@ -97,7 +97,9 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
                   key={item.id}
                   source={urls.data?.[item.path] ? { uri: urls.data[item.path] } : null}
                   style={{ width, height: width / ratio }}
-                  contentFit="cover"
+                  // Dans un carrousel, une photo d'une autre orientation que la première est montrée
+                  // en entier plutôt que recadrée.
+                  contentFit={Math.abs(mediaAspectRatio(item) - ratio) < 0.02 ? 'cover' : 'contain'}
                   transition={150}
                   cachePolicy="memory"
                   accessibilityLabel={fr.post.photo(index + 1, post.media.length)}

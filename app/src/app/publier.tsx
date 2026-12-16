@@ -10,6 +10,7 @@ import { FormScreen } from '@/components/FormScreen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { VideoPlayer } from '@/components/VideoPlayer';
+import { mediaAspectRatio } from '@/features/posts/display';
 import { usePublish } from '@/features/posts/hooks';
 import { MediaPermissionError, pickPhotos, pickVideo, type MediaSource } from '@/features/posts/media';
 import {
@@ -151,6 +152,8 @@ export default function ComposeScreen() {
             <VideoPlayer
               key={media[0].uri}
               uri={media[0].uri}
+              // L'aperçu a la forme de la vidéo : debout si elle a été filmée debout.
+              style={{ aspectRatio: mediaAspectRatio(media[0]) }}
               // Certains appareils ne donnent pas la durée : on prend celle que le lecteur mesure.
               onDuration={(seconds) =>
                 setMedia((current) =>
