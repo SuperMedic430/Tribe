@@ -283,9 +283,8 @@ function pourquoi() {
       <p class="surtitre">Pourquoi 200</p>
       <h2>200 liens, pas un de plus.</h2>
       <p class="chapeau">Parce que ta tête s’arrête là.</p>
-      <p>L’anthropologue Robin Dunbar a montré qu’un humain entretient environ <strong>150 relations stables</strong> : des gens dont il connaît le prénom, l’histoire et les nouvelles. C’était la taille d’un village. C’est encore celle de ta vraie vie.</p>
-      <p>Tribu s’arrête donc à <strong>200</strong> : tes 150, plus une marge pour la famille élargie et les nouveaux arrivés. Un lien, c’est une amitié réciproque. Quand ta tribu est pleine, tu fais de la place avant d’ajouter quelqu’un.</p>
-      <p>Avec 200 personnes, pas besoin d’algorithme pour trier : <strong>tu vois tout</strong>, dans l’ordre, et tu sais exactement qui te lit.</p>
+      <p>Un humain entretient environ <strong>150 relations stables</strong>. Tribu en permet 200 : ta vraie vie, plus une petite marge.</p>
+      <p>À 200, <strong>tu vois tout</strong>, dans l’ordre. Pas besoin d’algorithme.</p>
     </div>
     ${sceneDeuxCents()}
   </div>
