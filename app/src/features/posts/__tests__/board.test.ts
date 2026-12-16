@@ -12,14 +12,19 @@ function image(width: number | null, height: number | null): Post['media'][numbe
 describe('boardTile', () => {
   it('garde la forme de la photo, entre deux limites', () => {
     expect(boardTile(post('1', '', [image(1600, 1200)]), 200)).toMatchObject({ kind: 'photo', height: 150 });
-    expect(boardTile(post('2', '', [image(1000, 4000)]), 200)).toMatchObject({ kind: 'photo', height: 300 });
-    expect(boardTile(post('3', '', [image(4000, 1000)]), 200)).toMatchObject({ kind: 'photo', height: 133 });
+    expect(boardTile(post('2', '', [image(1000, 4000)]), 200)).toMatchObject({ kind: 'photo', height: 356 });
+    expect(boardTile(post('5', '', [image(1536, 2048)]), 200)).toMatchObject({ kind: 'photo', height: 267 });
+    expect(boardTile(post('3', '', [image(4000, 1000)]), 200)).toMatchObject({ kind: 'photo', height: 105 });
     expect(boardTile(post('4', '', [image(null, null)]), 200)).toMatchObject({ kind: 'photo', height: 250 });
   });
 
-  it('fait une vidéo haute', () => {
+  it('donne à la vidéo sa propre orientation', () => {
     const video = { ...image(1080, 1920), kind: 'video' as const };
-    expect(boardTile(post('1', 'Léo', [video]), 300)).toMatchObject({ kind: 'video', height: 400 });
+    expect(boardTile(post('1', 'Léo', [video]), 300)).toMatchObject({ kind: 'video', height: 533 });
+    const wide = { ...image(1280, 720), kind: 'video' as const };
+    expect(boardTile(post('2', 'Léo', [wide]), 320)).toMatchObject({ kind: 'video', height: 180 });
+    const unknown = { ...image(null, null), kind: 'video' as const };
+    expect(boardTile(post('3', 'Léo', [unknown]), 300)).toMatchObject({ kind: 'video', height: 400 });
   });
 
   it('écrit gros les quelques mots, et commence la lecture des longs textes', () => {

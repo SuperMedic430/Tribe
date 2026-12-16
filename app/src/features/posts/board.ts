@@ -1,4 +1,5 @@
 import type { Post } from './api';
+import { mediaAspectRatio } from './display';
 
 /** Le genre de tuile : chaque type de publication a sa forme sur le « board ». */
 export type BoardTile =
@@ -10,10 +11,9 @@ export type BoardTile =
   | { kind: 'page'; post: Post; height: number };
 
 const QUOTE_MAX = 70;
-/** Une photo garde sa forme, sans devenir un ruban ni une tour. */
-const MIN_RATIO = 2 / 3;
-const MAX_RATIO = 3 / 2;
-const VIDEO_RATIO = 3 / 4;
+/** Sans dimensions connues : une photo en 4:5, une vidéo en 3:4. */
+const PHOTO_FALLBACK = 4 / 5;
+const VIDEO_FALLBACK = 3 / 4;
 
 function stableNumber(id: string): number {
   let sum = 0;
@@ -25,11 +25,12 @@ function stableNumber(id: string): number {
 export function boardTile(post: Post, width: number): BoardTile {
   const first = post.media[0];
   if (first?.kind === 'image') {
-    const natural = first.width && first.height ? first.width / first.height : 4 / 5;
-    const ratio = Math.min(MAX_RATIO, Math.max(MIN_RATIO, natural));
-    return { kind: 'photo', post, height: Math.round(width / ratio) };
+    // Une photo garde son orientation : verticale ou horizontale, comme elle a été prise.
+    return { kind: 'photo', post, height: Math.round(width / mediaAspectRatio(first, PHOTO_FALLBACK)) };
   }
-  if (first?.kind === 'video') return { kind: 'video', post, height: Math.round(width / VIDEO_RATIO) };
+  if (first?.kind === 'video') {
+    return { kind: 'video', post, height: Math.round(width / mediaAspectRatio(first, VIDEO_FALLBACK)) };
+  }
 
   const length = post.body.trim().length;
   if (length <= QUOTE_MAX) {

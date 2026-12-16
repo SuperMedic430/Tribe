@@ -1,4 +1,4 @@
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { fitWithin, MAX_IMAGE_EDGE, MAX_VIDEO_SECONDS, type DraftMedia } from './rules';
@@ -25,19 +25,23 @@ async function allow(source: MediaSource): Promise<void> {
  * Réduit une photo à 2048 px au plus et la ré-encode en JPEG.
  * Ré-encoder retire aussi les métadonnées (lieu, appareil, date) : la position GPS
  * d'une photo ne quitte jamais le téléphone.
+ *
+ * L'orientation : la photo est d'abord rendue « à l'endroit » (la rotation notée par l'appareil est
+ * appliquée aux pixels), et c'est sur cette image qu'on mesure largeur et hauteur. On ne se fie pas aux
+ * dimensions annoncées par le sélecteur, qui peuvent être celles du capteur, donc couchées.
  */
 async function preparePhoto(asset: ImagePicker.ImagePickerAsset): Promise<Omit<DraftMedia, 'slot'>> {
-  const target = fitWithin(asset.width, asset.height, MAX_IMAGE_EDGE);
-  const resized = await manipulateAsync(
-    asset.uri,
-    target.width === asset.width ? [] : [{ resize: { width: target.width, height: target.height } }],
-    { compress: 0.82, format: SaveFormat.JPEG },
-  );
+  let image = await ImageManipulator.manipulate(asset.uri).renderAsync();
+  const target = fitWithin(image.width, image.height, MAX_IMAGE_EDGE);
+  if (target.width !== image.width || target.height !== image.height) {
+    image = await ImageManipulator.manipulate(image).resize(target).renderAsync();
+  }
+  const saved = await image.saveAsync({ compress: 0.82, format: SaveFormat.JPEG });
   return {
     kind: 'image',
-    uri: resized.uri,
-    width: resized.width,
-    height: resized.height,
+    uri: saved.uri,
+    width: saved.width,
+    height: saved.height,
     mimeType: 'image/jpeg',
   };
 }
