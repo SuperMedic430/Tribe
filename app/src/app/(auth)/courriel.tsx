@@ -7,6 +7,7 @@ import { ErrorText } from '@/components/ErrorText';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { sendEmailCode } from '@/features/auth/api';
+import { isDemoEmail } from '@/features/auth/demo';
 import { validateEmail } from '@/features/auth/validation';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
@@ -28,6 +29,11 @@ export default function EmailScreen() {
       return;
     }
     setFieldError(null);
+    // Le compte de démonstration se connecte par mot de passe : aucun courriel n'est envoyé.
+    if (isDemoEmail(checked.value)) {
+      router.push({ pathname: '/code', params: { email: checked.value } });
+      return;
+    }
     send.mutate(checked.value);
   };
 

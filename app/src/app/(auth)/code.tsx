@@ -7,7 +7,8 @@ import { ErrorText } from '@/components/ErrorText';
 import { FormScreen } from '@/components/FormScreen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
-import { sendEmailCode, verifyEmailCode } from '@/features/auth/api';
+import { sendEmailCode, signInDemo, verifyEmailCode } from '@/features/auth/api';
+import { isDemoEmail } from '@/features/auth/demo';
 import { cleanCode, OTP_LENGTH, validateCode, validateEmail } from '@/features/auth/validation';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
@@ -18,6 +19,7 @@ export default function CodeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
   const email = validateEmail(params.email ?? '');
+  const demo = email.ok && isDemoEmail(email.value);
 
   const [code, setCode] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -31,7 +33,8 @@ export default function CodeScreen() {
 
   // Une fois le code accepté, la session change et l'app passe d'elle-même à l'écran suivant.
   const verify = useMutation({
-    mutationFn: ({ to, token }: { to: string; token: string }) => verifyEmailCode(to, token),
+    mutationFn: ({ to, token }: { to: string; token: string }) =>
+      demo ? signInDemo(to, token) : verifyEmailCode(to, token),
     onError: () => setCode(''),
   });
   const resend = useMutation({ mutationFn: sendEmailCode, onSuccess: () => setWait(RESEND_DELAY_SECONDS) });
@@ -39,6 +42,15 @@ export default function CodeScreen() {
   if (!email.ok) return <Redirect href="/courriel" />;
 
   const submit = (input: string) => {
+    if (demo) {
+      if (input.length === 0) {
+        setFieldError(fr.signIn.demoMissing);
+        return;
+      }
+      setFieldError(null);
+      verify.mutate({ to: email.value, token: input });
+      return;
+    }
     const checked = validateCode(input);
     if (!checked.ok) {
       setFieldError(checked.message);
@@ -55,6 +67,31 @@ export default function CodeScreen() {
     // Dès que les 6 chiffres sont là (saisis ou collés), on vérifie sans autre geste.
     if (next.length === OTP_LENGTH && !verify.isPending) submit(next);
   };
+
+  if (demo) {
+    return (
+      <FormScreen title={fr.signIn.demoTitle} body={fr.signIn.demoBody} onBack={() => router.back()}>
+        <TextField
+          label={fr.signIn.demoLabel}
+          value={code}
+          onChangeText={(input) => {
+            setCode(input);
+            setFieldError(null);
+          }}
+          error={fieldError}
+          autoFocus
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          returnKeyType="done"
+          onSubmitEditing={() => submit(code)}
+        />
+        <ErrorText message={verify.isError ? errorMessage(verify.error) : null} />
+        <Button label={fr.signIn.verify} onPress={() => submit(code)} loading={verify.isPending} />
+      </FormScreen>
+    );
+  }
 
   const failure = verify.isError ? verify.error : resend.isError ? resend.error : null;
 
