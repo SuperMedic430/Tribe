@@ -29,20 +29,24 @@ npm run check             # marque, format, lint, types et tests : la CI lance l
 
 ## Organisation
 
-| Dossier                | Contenu                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `src/app/`             | Les écrans. Chaque fichier est une page (Expo Router). `(tabs)/` contient les quatre onglets. |
-| `src/components/`      | Les morceaux d'interface réutilisables (`Text`, `Screen`, `TabBar`, `CreateMenu`…).           |
-| `src/theme/`           | Le thème clair et sombre, lu dans les tokens du kit de marque.                                |
-| `src/brand/generated/` | **Généré** à partir de `design/brand/`. Ne pas modifier à la main.                            |
-| `src/i18n/fr.ts`       | Tous les textes de l'app.                                                                     |
-| `src/lib/`             | Configuration, client Supabase, stockage sécurisé de la session, types de la base.            |
-| `src/auth/`            | Suivi de la session de la personne connectée.                                                 |
+| Dossier                | Contenu                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/app/`             | Les écrans. Chaque fichier est une page (Expo Router). `(auth)/` : connexion. `(tabs)/` : les onglets. |
+| `src/components/`      | Les morceaux d'interface réutilisables (`Text`, `Screen`, `TabBar`, `CreateMenu`…).                    |
+| `src/theme/`           | Le thème clair et sombre, lu dans les tokens du kit de marque.                                         |
+| `src/brand/generated/` | **Généré** à partir de `design/brand/`. Ne pas modifier à la main.                                     |
+| `src/i18n/fr.ts`       | Tous les textes de l'app.                                                                              |
+| `src/lib/`             | Configuration, client Supabase, stockage sécurisé de la session, types de la base.                     |
+| `src/auth/`            | Suivi de la session de la personne connectée.                                                          |
+| `src/features/`        | Par sujet (`auth`, `profile`) : appels à Supabase, validation des saisies, hooks de données.           |
 
 ## Règles de la maison
 
 - **Aucune valeur de design en dur.** Couleurs, tailles et polices viennent de `@/theme` ; les textes viennent de `src/i18n/fr.ts`.
 - **Un seul client Supabase** : `getSupabase()` dans `src/lib/supabase.ts`. Il n'utilise que la clé « publishable ».
+- **Les écrans n'appellent jamais Supabase directement** : ils passent par `src/features/<sujet>/api.ts` et ses hooks (TanStack Query).
+- **Jamais de message d'erreur brut à l'écran** : `errorMessage()` dans `src/lib/errors.ts` choisit un texte français.
+- **Qui voit quoi** se décide dans `src/app/_layout.tsx` (`Stack.Protected`) : déconnecté, profil à créer, ou l'app.
 - **Pas de `console.log`** : les journaux peuvent contenir des données personnelles.
 - **Ajouter une dépendance** : `npx expo install <paquet>`, qui choisit la version compatible avec le SDK. Le moins de dépendances possible.
 - Les règles de sécurité complètes sont dans [docs/SECURITE.md](../docs/SECURITE.md).

@@ -31,6 +31,10 @@ Tribe garde des photos, des vidéos et des liens entre des personnes réelles, d
 - La CI refuse une clé secrète Supabase ou un fichier `.env` commité, et toute dépendance avec une faille connue grave.
 - Les secrets de déploiement vivent dans l'environnement GitHub `production`, saisis par un propriétaire du dépôt.
 
+## Réglages à faire dans Supabase (propriétaire du projet)
+
+Voir « Connexion » dans [BASE_DE_DONNEES.md](BASE_DE_DONNEES.md) : modèle de courriel avec le code, expiration courte, service d'envoi propre à Tribe.
+
 ## Réglages à faire dans GitHub (propriétaire du dépôt)
 
 Ces réglages ne se font pas par une PR :

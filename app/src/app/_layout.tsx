@@ -4,6 +4,7 @@ import {
 } from '@expo-google-fonts/bricolage-grotesque';
 import { CaveatBrush_400Regular } from '@expo-google-fonts/caveat-brush';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,8 +12,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { SessionProvider } from '@/auth/SessionProvider';
+import { SessionProvider, useSession } from '@/auth/SessionProvider';
 import { ConfigError } from '@/components/ConfigError';
+import { LoadError } from '@/components/LoadError';
+import { useMyProfile } from '@/features/profile/hooks';
+import { fr } from '@/i18n/fr';
 import { EnvError, readEnv } from '@/lib/env';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -28,8 +32,54 @@ function configProblem(): string | null {
   }
 }
 
+// Une seule mémoire des données pour toute l'app, vidée à la déconnexion.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 }, mutations: { retry: 0 } },
+});
+
+/** Décide quels écrans sont accessibles : connexion, création du profil, ou l'app. */
+function Navigation() {
+  const { colors } = useTheme();
+  const { session, loading } = useSession();
+  const profile = useMyProfile();
+  const signedIn = session !== null;
+
+  // À la déconnexion, on efface tout ce que l'app gardait en mémoire sur la personne.
+  useEffect(() => {
+    if (!loading && !signedIn) queryClient.clear();
+  }, [loading, signedIn]);
+
+  const waiting = loading || (signedIn && profile.isPending);
+  useEffect(() => {
+    if (!waiting) void SplashScreen.hideAsync();
+  }, [waiting]);
+  if (waiting) return null;
+
+  if (signedIn && profile.isError) {
+    return <LoadError message={fr.profile.loadError} onRetry={() => void profile.refetch()} />;
+  }
+
+  const onboarded = signedIn && profile.data?.onboarded_at != null;
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Screen name="creer-profil" />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="modifier-profil" />
+        <Stack.Screen name="reglages" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 function Root() {
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
   const problem = configProblem();
 
   return (
@@ -38,11 +88,11 @@ function Root() {
       {problem ? (
         <ConfigError message={problem} />
       ) : (
-        <SessionProvider>
-          <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-          />
-        </SessionProvider>
+        <QueryClientProvider client={queryClient}>
+          <SessionProvider>
+            <Navigation />
+          </SessionProvider>
+        </QueryClientProvider>
       )}
     </>
   );
@@ -59,8 +109,9 @@ export default function RootLayout() {
   });
   const ready = loaded || error !== null;
 
+  // L'écran de démarrage reste affiché jusqu'à ce qu'on sache quoi montrer (voir Navigation).
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
+    if (ready && configProblem()) void SplashScreen.hideAsync();
   }, [ready]);
 
   if (!ready) return null;

@@ -27,10 +27,10 @@ L'ordre vise une app utilisable entre nous le plus vite possible (s'inscrire, s'
 - CI sur chaque PR : lint, types, tests, audit des dépendances, recherche de secrets.
 
 ### 2. Inscription et profil
-- Écran de bienvenue, connexion (méthode à choisir, voir les questions ouvertes de la vision).
+- Écran de bienvenue, connexion sans mot de passe : code à 6 chiffres reçu par courriel (fait), puis Apple. Google viendra plus tard.
 - Choix du nom d'utilisateur, nom affiché, photo, bio.
 - Mon profil, modifier, se déconnecter.
-- Supprimer son compte depuis l'app (exigé par l'App Store) : fonction à ajouter dans la base.
+- Supprimer son compte depuis l'app (exigé par l'App Store) : fonction `delete_account` dans la base.
 
 ### 3. Ma tribu
 - Découverte, version 1 : recherche par nom d'utilisateur.
@@ -40,7 +40,7 @@ L'ordre vise une app utilisable entre nous le plus vite possible (s'inscrire, s'
 ### 4. Publier
 - Menu du + en verre translucide : « Photo », « Vidéo », « Texte ».
 - Photo : appareil dans l'app, glisser vers le haut pour la galerie, jusqu'à 10 par publication.
-- Vidéo : durée maximale à fixer, compression avant l'envoi.
+- Vidéo : 60 secondes au maximum, filmée dans l'app ou importée, sans montage. Compression avant l'envoi.
 - Envoi avec progression et reprise après une coupure.
 
 ### 5. Le fil

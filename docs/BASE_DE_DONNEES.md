@@ -6,7 +6,7 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 
 | Table | Rôle |
 |---|---|
-| `profiles` | Profil minimal : nom d'utilisateur, nom affiché, bio, photo. Créé automatiquement à l'inscription. |
+| `profiles` | Profil minimal : nom d'utilisateur, nom affiché, bio, photo. Créé automatiquement à l'inscription avec un nom provisoire (`user_…`) ; `onboarded_at` est rempli quand la personne a choisi son nom. |
 | `links` | La tribu : un lien mutuel par paire (`user_a < user_b`). |
 | `link_requests` | Demandes de lien : en attente, acceptée, refusée, annulée. |
 | `blocks` | Blocages. |
@@ -23,12 +23,18 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 - **Compteurs cachés** : on voit ses propres J'aime, et l'auteur voit ceux reçus sur ses publications. Personne ne peut compter les J'aime des autres.
 - **Signalements** : au-delà du seuil, le contenu est retiré automatiquement (`removed_at`).
 - **Blocage** : coupe le lien, annule les demandes, et les deux comptes deviennent invisibles l'un pour l'autre.
+- **Profil non terminé = invisible** : tant que `onboarded_at` est vide, seule la personne voit son profil.
+- **Noms d'utilisateur** : toujours en minuscules, uniques, 3 à 30 caractères (lettres, chiffres, point, tiret bas). Une liste de noms est réservée (`admin`, `tribe`, `support`…) et le préfixe `user_` est gardé pour les noms provisoires.
+- **Photo de profil** : `avatar_path` doit pointer dans le dossier de la personne (`<son id>/…`).
 - Les visiteurs non connectés n'ont accès à rien.
 
 ## Fonctions à appeler depuis l'app (RPC)
 
 | Fonction | Usage |
 |---|---|
+| `is_username_available(p_username)` | Dit si un nom d'utilisateur est libre (ni pris, ni réservé, ni mal formé). |
+| `complete_profile(p_username, p_display_name)` | Termine l'inscription : choisit le nom d'utilisateur et le nom affiché, puis rend le profil visible. Sert aussi à les modifier ensuite. |
+| `delete_account()` | Supprime le compte de la personne connectée et tout son contenu (cascade). L'app efface d'abord ses fichiers dans le stockage. |
 | `send_link_request(p_addressee)` | Envoie une demande. Si l'autre personne nous avait déjà fait une demande, le lien est créé directement. |
 | `respond_to_link_request(p_request_id, p_accept)` | Accepter ou refuser une demande reçue. |
 | `cancel_link_request(p_request_id)` | Annuler une demande envoyée. |
@@ -37,9 +43,18 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `report_content(p_target_type, p_target_id, p_reason)` | Signaler une publication ou un commentaire. |
 | `tribe_health(p_days)` | Santé de la tribu : les membres avec qui on échange le moins, sur 90 jours par défaut. Sert à l'ordre et aux notifications, pas à afficher des chiffres. |
 
-Les erreurs métier ont un message court à traduire dans l'app : `tribe_full`, `already_linked`, `request_already_pending`, `request_not_found`, `user_not_found`, `not_linked`, `content_not_found`.
+Les erreurs métier ont un message court à traduire dans l'app : `tribe_full`, `already_linked`, `request_already_pending`, `request_not_found`, `user_not_found`, `not_linked`, `content_not_found`, `not_authenticated`, `username_invalid`, `username_reserved`, `username_taken`, `display_name_invalid`, `profile_not_found`. L'app les traduit dans `app/src/lib/errors.ts`.
 
 Le fil se lit directement : `select * from posts order by created_at desc`. La sécurité ne renvoie que les publications de la tribu.
+
+## Connexion
+
+Sans mot de passe : la personne reçoit un code à 6 chiffres par courriel (`signInWithOtp`, puis `verifyOtp`). La même étape crée le compte ou reconnecte. Apple viendra s'ajouter (obligatoire sur l'App Store dès qu'on offre Google), Google plus tard.
+
+Réglages à faire dans le tableau de bord Supabase (ils ne passent pas par une migration) :
+- Authentication > Emails : les modèles « Magic Link » et « Confirm signup » doivent afficher le code `{{ .Token }}` et non un lien.
+- Authentication > Sign In / Providers > Email : longueur du code à 6 chiffres, expiration courte (10 minutes).
+- Authentication > Emails > SMTP : brancher un service d'envoi propre à Tribe. Le service inclus par Supabase est limité à quelques courriels par heure et ne convient pas à une bêta.
 
 ## Stockage des médias
 
