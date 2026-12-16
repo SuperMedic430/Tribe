@@ -10,6 +10,10 @@ on:
       - "supabase/migrations/**"
   workflow_dispatch:
 
+# Le jeton GitHub de ce flux ne peut que lire le dépôt.
+permissions:
+  contents: read
+
 jobs:
   # Sur chaque PR : démarre Supabase en local, applique les migrations
   # et rejoue les scénarios de sécurité.
@@ -17,8 +21,8 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.6.0
       - name: Démarrer Supabase en local et appliquer les migrations
@@ -35,13 +39,17 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
+    # Un seul déploiement à la fois, jamais interrompu en cours de route.
+    concurrency:
+      group: supabase-production
+      cancel-in-progress: false
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.6.0
       - name: Lier le projet

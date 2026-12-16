@@ -7,8 +7,19 @@ Un réseau social à échelle humaine. Ta tribu, c'est 200 personnes au maximum.
 - Comptes privés, compteurs cachés, aucun contenu généré par IA.
 - Mobile d'abord (iOS et Android).
 
-La vision complète, les fonctions du MVP et les questions ouvertes sont dans [docs/VISION.md](docs/VISION.md). La base de données est décrite dans [docs/BASE_DE_DONNEES.md](docs/BASE_DE_DONNEES.md).
+## S'y retrouver
+
+| Dossier | Contenu |
+| --- | --- |
+| [`docs/VISION.md`](docs/VISION.md) | La vision, les règles du produit, les questions ouvertes |
+| [`docs/FEUILLE_DE_ROUTE.md`](docs/FEUILLE_DE_ROUTE.md) | Le plan de développement, étape par étape |
+| [`docs/SECURITE.md`](docs/SECURITE.md) | Les règles de sécurité que chaque PR respecte |
+| [`docs/BASE_DE_DONNEES.md`](docs/BASE_DE_DONNEES.md) | Les tables, les règles et les fonctions de la base |
+| [`design/`](design/README.md) | Logo, icônes, couleurs, typos, maquettes et prototype |
+| [`supabase/`](supabase/) | Migrations et tests de sécurité de la base |
+
+L'app mobile (Expo) arrive dans `app/` à l'étape 1 de la feuille de route.
 
 ## Contribuer
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille : [SECURITY.md](SECURITY.md).

@@ -55,11 +55,11 @@ Toutes sont gratuites sur Google Fonts et disponibles dans Expo via `@expo-googl
 
 18 icônes peintes, grille 64 × 64, trait de 5,5 (environ 2 px à 24 px). La forme utilise `currentColor` : elle prend la couleur du texte, claire ou foncée. L'accent ocre est fixe.
 
-Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `import Accueil from '@/design/brand/icons/tribe-accueil.svg'` et `<Accueil width={24} height={24} color={colors.text} />`.
+Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `import Accueil from '@brand/icons/tribe-accueil.svg'` et `<Accueil width={24} height={24} color={colors.text} />`.
 
 | Fichier | Nom | Usage |
 | --- | --- | --- |
-| `tribe-decouverte.svg` | Découverte | Trouver des gens |
+| `tribe-decouverte.svg` | Découverte | Onglet pour trouver des gens |
 | `tribe-commenter.svg` | Commenter | Répondre |
 | `tribe-tribu.svg` | Ma tribu | Tes liens |
 | `tribe-inviter.svg` | Inviter | Ajouter un lien |
@@ -71,14 +71,14 @@ Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `i
 | `tribe-signaler.svg` | Signaler | La tribu s’autogère |
 | `tribe-accueil.svg` | Accueil | La grotte, le fil |
 | `tribe-creer.svg` | Créer | Photo, vidéo ou texte |
-| `tribe-moi.svg` | Ma paroi | Toi, en personne |
-| `tribe-jaime.svg` | J’aime | Réagir |
+| `tribe-moi.svg` | Mon profil | Toi, en personne |
+| `tribe-jaime.svg` | J’aime, Notifications | Réagir ; sert aussi d'onglet Notifications |
 | `tribe-jaime-plein.svg` | J’aime (actif) | Réaction posée |
 | `tribe-video.svg` | Vidéo | Publier une vidéo |
 | `tribe-texte.svg` | Texte | Écrire un texte |
 | `tribe-retour.svg` | Retour | Revenir |
 
-Navigation : trois onglets seulement, Accueil (la grotte), Créer (le + peint, qui ouvre photo, vidéo ou texte) et Ma paroi. La recherche est en haut à droite. Pas de stories, pas de messages privés, pas de groupes.
+Navigation : cinq onglets dans la barre du bas, Accueil (la grotte), Découverte, Créer (le + peint, qui ouvre « Photo », « Vidéo », « Texte »), Notifications et Mon profil. Pas de loupe en haut. Pas de stories, pas de messages privés, pas de groupes.
 
 Onglet actif : souligner l'icône d'un petit coup de pinceau ocre rouge, plutôt que de la remplir.
 
