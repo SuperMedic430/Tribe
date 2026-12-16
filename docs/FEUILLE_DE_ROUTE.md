@@ -106,6 +106,12 @@ Reste à faire, avec JC :
 - Nom de domaine : liens d'invitation universels, page web de la politique et de suppression de compte.
 - Renommage « Tribu », animations, raffinements sur téléphone (appareil photo intégré, compression vidéo, notifications push).
 
+## Après la soumission à l'App Store
+Demandes de Jean-Christophe après son essai sur iPhone (2026-12-16) :
+- Respecter l'orientation des photos et des vidéos, verticale ou horizontale ([#24](https://github.com/SuperMedic430/Tribe/issues/24)).
+- Animation du menu de publication plus fluide, style « liquid glass » ([#25](https://github.com/SuperMedic430/Tribe/issues/25)).
+- Profil en grille de 3 publications, puis ouverture et défilement ([#26](https://github.com/SuperMedic430/Tribe/issues/26)).
+
 ## Plus tard
 - Mécanisme anti-IA.
 - Vérification d'identité, version web, service vidéo spécialisé, modèle d'affaires.
