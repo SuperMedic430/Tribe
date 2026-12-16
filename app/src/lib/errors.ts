@@ -1,0 +1,43 @@
+import { fr } from '@/i18n/fr';
+
+// Traduit une erreur technique en un message clair, en français.
+// On n'affiche jamais le message brut : il peut être en anglais ou révéler un détail interne.
+
+type ErrorLike = { message?: unknown; code?: unknown; status?: unknown; name?: unknown };
+
+const BUSINESS_ERRORS: Record<string, string> = {
+  username_invalid: fr.validation.usernameInvalid,
+  username_reserved: fr.validation.usernameReserved,
+  username_taken: fr.validation.usernameTaken,
+  display_name_invalid: fr.validation.displayNameRequired,
+};
+
+function asErrorLike(error: unknown): ErrorLike {
+  return typeof error === 'object' && error !== null ? (error as ErrorLike) : {};
+}
+
+export function errorMessage(error: unknown): string {
+  const { message, code, status, name } = asErrorLike(error);
+  const text = typeof message === 'string' ? message : '';
+  const errorCode = typeof code === 'string' ? code : '';
+
+  for (const [key, translated] of Object.entries(BUSINESS_ERRORS)) {
+    if (text.includes(key)) return translated;
+  }
+  // 23505 : une valeur unique existe déjà (ici, le nom d'utilisateur).
+  if (errorCode === '23505') return fr.validation.usernameTaken;
+
+  if (status === 429 || errorCode.includes('rate_limit')) return fr.errors.rateLimited;
+  if (
+    errorCode === 'otp_expired' ||
+    errorCode === 'invalid_credentials' ||
+    /token has expired or is invalid/i.test(text)
+  ) {
+    return fr.errors.codeWrong;
+  }
+  if (errorCode === 'signup_disabled' || errorCode === 'otp_disabled') return fr.errors.signupsClosed;
+  if (name === 'AuthRetryableFetchError' || /network request failed|failed to fetch/i.test(text)) {
+    return fr.errors.network;
+  }
+  return fr.errors.generic;
+}

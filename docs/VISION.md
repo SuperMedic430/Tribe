@@ -81,6 +81,6 @@ Le plan de développement, étape par étape, est dans [FEUILLE_DE_ROUTE.md](FEU
 3. **Signalements** : le seuil est de 5 pour l'instant. Seuil absolu ou proportion de la tribu ? Possibilité d'appel ?
 4. **Santé de la tribu** : mesurée sur 90 jours pour l'instant. À quelle fréquence notifie-t-on ?
 5. **Vidéo** : 60 secondes au maximum, filmée dans l'app ou importée (décidé le 2026-12-16).
-6. **Connexion** : quelle méthode (Apple, Google, code par courriel, SMS) ?
+6. **Connexion** : code par courriel sans mot de passe et Apple ; Google plus tard (décidé le 2026-12-16).
 7. **Contacts** : comment protéger la vie privée lors de l'import du carnet (hachage des numéros, consentement) ?
 8. **Nom** : l'app s'appellera « Tribu » (décidé le 2026-12-16) ; voir [stores/NOM.md](stores/NOM.md).

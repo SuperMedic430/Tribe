@@ -16,6 +16,8 @@ create function pg_temp.as_user(u text) returns void language sql as $$ select s
 create function pg_temp.expect_error(sql text, msg text) returns void language plpgsql as $$
 begin execute sql; raise exception 'ATTENDU erreur % pour: %', msg, sql;
 exception when others then if sqlerrm not like '%'||msg||'%' then raise exception 'mauvaise erreur: % (attendu %)', sqlerrm, msg; end if; end $$;
+create function pg_temp.expect_true(ok boolean, msg text) returns void language plpgsql as $$
+begin if ok is not true then raise exception 'ATTENDU vrai : %', msg; end if; end $$;
 grant execute on all functions in schema pg_temp to authenticated;
 set role authenticated;
 select pg_temp.as_user('a');
@@ -68,8 +70,43 @@ insert into storage.objects (bucket_id, name) values ('posts', '00000000-0000-00
 select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('posts', '00000000-0000-0000-0000-00000000000c/p.jpg')$$,'row-level security');
 select pg_temp.as_user('c'); select count(*) as c_voit_media_a from storage.objects;
 select pg_temp.as_user('d'); select count(*) as d_voit_media_a_doit_etre_0 from storage.objects;
+-- profil : un profil provisoire est invisible, complete_profile le crée
+select pg_temp.as_user('d');
+select pg_temp.expect_true((select count(*) = 1 from profiles), 'd ne voit que son propre profil tant que les autres sont provisoires');
+select pg_temp.expect_true(is_username_available('Dan.Nouveau'), 'nom libre');
+select pg_temp.expect_true(not is_username_available('admin'), 'nom réservé indisponible');
+select pg_temp.expect_true(not is_username_available('carol'), 'nom déjà pris indisponible');
+select pg_temp.expect_true(not is_username_available('user_abc'), 'préfixe provisoire indisponible');
+select pg_temp.expect_error($$select complete_profile('ab', 'Dan')$$,'username_invalid');
+select pg_temp.expect_error($$select complete_profile('dan nouveau', 'Dan')$$,'username_invalid');
+select pg_temp.expect_error($$select complete_profile('Tribe', 'Dan')$$,'username_reserved');
+select pg_temp.expect_error($$select complete_profile('user_dan', 'Dan')$$,'username_reserved');
+select pg_temp.expect_error($$select complete_profile('carol', 'Dan')$$,'username_taken');
+select pg_temp.expect_error($$select complete_profile('dan.nouveau', '   ')$$,'display_name_invalid');
+select pg_temp.expect_true((select (complete_profile('  Dan.Nouveau ', ' Dan ')).username = 'dan.nouveau'), 'nom normalisé en minuscules');
+select pg_temp.expect_true((select onboarded_at is not null and display_name = 'Dan' from profiles where id = auth.uid()), 'profil créé');
+select pg_temp.as_user('c');
+select pg_temp.expect_true((select count(*) = 1 from profiles where username = 'dan.nouveau'), 'un profil créé devient visible');
+-- profil : on ne modifie que le sien, et seulement les colonnes permises
+update profiles set bio = 'piraté' where username = 'dan.nouveau';
+select pg_temp.as_user('d');
+select pg_temp.expect_true((select bio = '' from profiles where id = auth.uid()), 'c ne peut pas modifier le profil de d');
+select pg_temp.expect_error($$update profiles set onboarded_at = null$$,'permission denied');
+select pg_temp.expect_error($$update profiles set created_at = now()$$,'permission denied');
+select pg_temp.expect_error($$update profiles set username = 'Support'$$,'username_reserved');
+select pg_temp.expect_error($$update profiles set avatar_path = '00000000-0000-0000-0000-00000000000c/a.jpg'$$,'profiles_avatar_in_own_folder');
+update profiles set avatar_path = '00000000-0000-0000-0000-00000000000d/a.jpg', bio = 'Bonjour' where id = auth.uid();
+-- suppression de compte : seulement le sien, et tout part avec lui
+select pg_temp.as_user('c');
+select delete_account();
 reset role;
+select pg_temp.expect_true((select count(*) = 0 from auth.users where id = '00000000-0000-0000-0000-00000000000c'), 'compte de c supprimé');
+select pg_temp.expect_true((select count(*) = 0 from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), 'profil de c supprimé');
+select pg_temp.expect_true((select count(*) = 0 from public.links where '00000000-0000-0000-0000-00000000000c' in (user_a, user_b)), 'liens de c supprimés');
+select pg_temp.expect_true((select count(*) = 3 from auth.users where id::text like '00000000-0000-0000-0000-00000000000%'), 'les autres comptes sont intacts');
 set role anon;
+select pg_temp.expect_error($$select delete_account()$$,'permission denied');
+select pg_temp.expect_error($$select is_username_available('x')$$,'permission denied');
 select pg_temp.expect_error($$select * from posts$$,'permission denied');
 select 'TOUS LES TESTS PASSENT' as resultat;
 rollback;

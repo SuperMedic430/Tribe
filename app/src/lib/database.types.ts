@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"updated_at": string,"username": string
+                    "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"onboarded_at": string | null,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id": string,"updated_at"?: string,"username": string
+                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id": string,"onboarded_at"?: string | null,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"updated_at"?: string,"username"?: string
+                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"onboarded_at"?: string | null,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     
@@ -241,11 +241,37 @@ isOneToOne: false
 "cancel_link_request":
 { Args: { "p_request_id": string }; Returns: undefined
                            },
+"complete_profile":
+{ Args: { "p_display_name": string,"p_username": string }; Returns: {
+              "avatar_path": string | null,
+"bio": string,
+"created_at": string,
+"display_name": string,
+"id": string,
+"onboarded_at": string | null,
+"updated_at": string,
+"username": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "is_blocked_between":
 { Args: { "a": string,"b": string }; Returns: boolean
                            },
 "is_linked":
 { Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"is_reserved_username":
+{ Args: { "p_username": string }; Returns: boolean
+                           },
+"is_username_available":
+{ Args: { "p_username": string }; Returns: boolean
                            },
 "link_count":
 { Args: { "p_user": string }; Returns: number
