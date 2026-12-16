@@ -6,6 +6,7 @@ import {
   fetchIncomingRequests,
   fetchMaxLinks,
   fetchRelationship,
+  fetchTribeHealth,
   removeLink,
   respondToLinkRequest,
   searchProfiles,
@@ -55,6 +56,19 @@ beforeEach(() => {
   filters.length = 0;
   rpcResult = { data: null, error: null };
   tables = {};
+});
+
+describe('fetchTribeHealth', () => {
+  it('rend l’activité de chaque membre', async () => {
+    rpcResult = {
+      data: [{ member_id: 'm1', interactions: 0, linked_since: '2026-01-01T00:00:00Z' }],
+      error: null,
+    };
+    expect(await fetchTribeHealth()).toEqual([
+      { memberId: 'm1', interactions: 0, linkedSince: '2026-01-01T00:00:00Z' },
+    ]);
+    expect(rpcCalls[0]?.[0]).toBe('tribe_health');
+  });
 });
 
 describe('actions sur un lien', () => {

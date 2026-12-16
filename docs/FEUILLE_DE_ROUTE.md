@@ -83,9 +83,13 @@ Reste à faire :
 - Carnet de contacts : numéros hachés sur le téléphone, consentement explicite. Peut passer après le lancement.
 
 ### 8. Santé de la tribu et sécurité
-- Section Santé de la tribu (fonction `tribe_health` déjà dans la base), sans chiffres.
-- Notification périodique qui propose de libérer une place.
-- Signaler une publication ou un commentaire, voir et gérer ses blocages.
+Fait :
+- Signaler une publication ou un commentaire. Le contenu disparaît tout de suite pour la personne qui signale ; au seuil de signalements, il est retiré pour tout le monde. L'auteur ne sait pas qui a signalé.
+- Santé de la tribu, dans Ma tribu : les membres avec qui on n'a eu aucun échange depuis trois mois (liens de plus de trois mois seulement), sans aucun chiffre.
+- Voir et gérer ses blocages (fait à l'étape 3, dans Réglages).
+
+Reste à faire :
+- Rappel périodique qui propose de libérer une place : à faire avec les notifications push.
 
 ### 9. Préparer le lancement
 - Mode sombre, animations, états vides, messages d'erreur en français.

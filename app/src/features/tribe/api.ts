@@ -44,6 +44,19 @@ export async function fetchMyTribe(): Promise<Profile[]> {
   return data ?? [];
 }
 
+export type MemberActivity = { memberId: string; interactions: number; linkedSince: string };
+
+/** Pour chaque membre de ma tribu : nos échanges des 90 derniers jours (J'aime et commentaires, dans les deux sens). */
+export async function fetchTribeHealth(): Promise<MemberActivity[]> {
+  const { data, error } = await getSupabase().rpc('tribe_health');
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    memberId: row.member_id,
+    interactions: row.interactions,
+    linkedSince: row.linked_since,
+  }));
+}
+
 /** Les demandes de lien reçues et encore en attente, avec le profil de la personne. */
 export async function fetchIncomingRequests(userId: string): Promise<IncomingRequest[]> {
   const supabase = getSupabase();

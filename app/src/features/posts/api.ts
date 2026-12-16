@@ -166,6 +166,12 @@ export async function deletePost(post: Pick<Post, 'id' | 'media'>): Promise<void
   await discardUploads(post.media.map((item) => item.path));
 }
 
+/** Signale une publication ou un commentaire. La base le cache aussitôt à la personne qui signale. */
+export async function reportContent(target: 'post' | 'comment', id: string): Promise<void> {
+  const { error } = await getSupabase().rpc('report_content', { p_target_type: target, p_target_id: id });
+  if (error) throw error;
+}
+
 export async function setLike(postId: string, userId: string, liked: boolean): Promise<void> {
   const likes = getSupabase().from('likes');
   const { error } = liked

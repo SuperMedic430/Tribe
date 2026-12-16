@@ -64,8 +64,29 @@ update posts set body = 'modifié', edited_at = now();
 -- santé
 select pg_temp.as_user('a'); select username, interactions from tribe_health() h join profiles p on p.id=h.member_id;
 -- signalements : seuil 2
-select pg_temp.as_user('b'); select report_content('post', (select id from posts limit 1), 'test');
-select pg_temp.as_user('c'); select report_content('post', (select id from posts limit 1), 'test');
+-- on ne signale pas son propre contenu ; un commentaire signalé disparaît pour celui qui signale seulement
+select pg_temp.as_user('a');
+select pg_temp.expect_error($$select report_content('post', '10000000-0000-0000-0000-000000000001')$$,'cannot_report_own');
+select pg_temp.expect_true((select count(*) = 1 from comments), 'a voit le commentaire de b');
+select report_content('comment', (select id from comments limit 1), 'test');
+select pg_temp.expect_true((select count(*) = 0 from comments), 'le commentaire signalé disparaît pour a');
+select pg_temp.expect_true((select count(*) = 1 from reports), 'a voit son signalement');
+select pg_temp.as_user('b');
+select pg_temp.expect_true((select count(*) = 1 from comments), 'b voit toujours son commentaire');
+select pg_temp.expect_true((select count(*) = 0 from reports), 'b ne voit pas les signalements des autres');
+select pg_temp.expect_error($$select report_content('comment', (select id from comments limit 1))$$,'cannot_report_own');
+select pg_temp.expect_error($$select report_content('post', gen_random_uuid())$$,'content_not_found');
+select pg_temp.expect_error($$insert into reports (reporter_id, target_type, target_id) values (auth.uid(), 'post', '10000000-0000-0000-0000-000000000001')$$,'permission denied');
+select pg_temp.as_user('d');
+select pg_temp.expect_error($$select report_content('post', '10000000-0000-0000-0000-000000000001')$$,'content_not_found');
+-- une publication signalée disparaît tout de suite pour celui qui signale, pas pour les autres
+select pg_temp.as_user('b'); select report_content('post', '10000000-0000-0000-0000-000000000001', 'test');
+select pg_temp.expect_true((select count(*) = 0 from posts), 'la publication signalée disparaît pour b');
+select pg_temp.expect_true((select count(*) = 0 from list_posts()), 'et de son fil');
+select report_content('post', '10000000-0000-0000-0000-000000000001', 'encore');
+select pg_temp.as_user('c');
+select pg_temp.expect_true((select count(*) = 1 from posts), 'c la voit encore : un seul signalement ne la retire pas');
+select report_content('post', '10000000-0000-0000-0000-000000000001', 'test');
 select pg_temp.as_user('a'); select count(*) as posts_apres_retrait_doit_etre_0 from posts;
 -- les stories n'existent plus
 select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('stories', '00000000-0000-0000-0000-00000000000a/s.jpg')$$,'row-level security');
@@ -222,6 +243,8 @@ select pg_temp.expect_error($$select create_post(gen_random_uuid(), 'anonyme')$$
 select pg_temp.expect_error($$select * from list_posts()$$,'permission denied');
 select pg_temp.expect_error($$select * from notifications$$,'permission denied');
 select pg_temp.expect_error($$select mark_notifications_read()$$,'permission denied');
+select pg_temp.expect_error($$select report_content('post', gen_random_uuid())$$,'permission denied');
+select pg_temp.expect_error($$select reported_by_me('post', gen_random_uuid())$$,'permission denied');
 select pg_temp.expect_error($$select * from posts$$,'permission denied');
 select 'TOUS LES TESTS PASSENT' as resultat;
 rollback;
