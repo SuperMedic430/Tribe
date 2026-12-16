@@ -1,18 +1,18 @@
 # Politique de confidentialité de Tribu
 
-> **Brouillon à faire valider par un juriste au Québec.** Les passages marqués ⚖️ et les informations `[ENTRE CROCHETS]` sont à compléter ou à confirmer. Voir [README.md](README.md).
+> **Brouillon à faire valider par un juriste au Québec.** Les passages marqués ⚖️ sont à confirmer. Voir [README.md](README.md).
 
-**Entrée en vigueur : [DATE]**
+**Entrée en vigueur : 16 décembre 2026**
 
-Tribu est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre.
+Tribu est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne les loue pas, on ne les exploite pas commercialement, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre.
 
 Cette politique explique quels renseignements personnels on collecte, pourquoi, où ils sont gardés, combien de temps, et comment exercer tes droits. Elle s'applique à l'application mobile Tribu et aux pages web qui s'y rattachent.
 
 ## 1. Qui est responsable de tes renseignements
 
-Tribu est exploitée par **[ENTITÉ RESPONSABLE]**, [ADRESSE POSTALE] (« Tribu », « nous »).
+Tribu est un projet personnel et non commercial, exploité par **Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec)** (« Tribu », « nous »).
 
-**Responsable de la protection des renseignements personnels** : [NOM DU RESPONSABLE], [TITRE], [COURRIEL VIE PRIVÉE].
+**Responsable de la protection des renseignements personnels** : Jean-Christophe, fondateur, confidentialite@matribuapp.com.
 
 Pour toute question sur cette politique ou sur tes renseignements, écris à cette adresse.
 
@@ -39,7 +39,7 @@ On ne collecte que ce dont une fonction de l'app a besoin. Tout est utilisé pou
 
 **Photos.** Avant l'envoi, l'app retire des photos les métadonnées de localisation (coordonnées GPS).
 
-**Mineurs.** Tribu est réservée aux personnes de **16 ans et plus**. ⚖️ *Âge à confirmer.* On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 16 ans, on le supprime.
+**Mineurs.** Tribu est réservée aux personnes de **18 ans et plus**. On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 18 ans, on le supprime.
 
 ## 3. Qui voit quoi dans l'app
 
@@ -60,7 +60,9 @@ Si tu l'autorises, les numéros et courriels de ton carnet sont transformés sur
 
 ## 5. Avec qui on partage tes renseignements
 
-**On ne vend ni ne loue tes renseignements, et on ne les partage pas à des fins publicitaires.**
+**On ne vend, ne loue ni n'exploite tes renseignements. On ne les partage pas à des fins publicitaires et on ne s'en sert pas pour entraîner des modèles d'intelligence artificielle.**
+
+En créant un compte, tu autorises Tribu à conserver ce que tu publies (textes, photos, vidéos, commentaires) le temps nécessaire pour le montrer à ta tribu, jusqu'à ce que tu le supprimes ou que tu supprimes ton compte.
 
 On fait appel à quelques fournisseurs pour faire fonctionner Tribu. Ils agissent pour notre compte, n'ont accès qu'à ce dont ils ont besoin et sont liés par contrat à une protection équivalente à celle décrite ici.
 
@@ -91,7 +93,7 @@ Quelques renseignements sortent du Québec parce que le service en a besoin : to
 | Journaux techniques du serveur | Au plus 90 jours ⚖️ *(à vérifier selon le forfait Supabase)* |
 | Copies de sauvegarde | Effacées automatiquement en au plus 30 jours ⚖️ *(à vérifier selon le forfait Supabase)* |
 
-**Supprimer ton compte.** Dans l'app : **Mon profil > Réglages > Supprimer mon compte**. La suppression est définitive : ton profil, tes liens, tes publications, tes photos et vidéos, tes J'aime, tes commentaires et tes signalements sont effacés de nos systèmes actifs, et disparaissent des copies de sauvegarde dans le délai indiqué ci-dessus. Tu peux aussi le demander sans l'app sur [URL]/supprimer-mon-compte ou en écrivant à [COURRIEL VIE PRIVÉE].
+**Supprimer ton compte.** Dans l'app : **Mon profil > Réglages > Supprimer mon compte**. La suppression est définitive : ton profil, tes liens, tes publications, tes photos et vidéos, tes J'aime, tes commentaires et tes signalements sont effacés de nos systèmes actifs, et disparaissent des copies de sauvegarde dans le délai indiqué ci-dessus. Tu peux aussi le demander sans l'app sur matribuapp.com/supprimer-compte ou en écrivant à soutien@matribuapp.com.
 
 ## 8. Comment on protège tes renseignements
 
@@ -113,7 +115,7 @@ Tu peux en tout temps :
 - obtenir une **copie** de tes renseignements dans un format technologique structuré et couramment utilisé (portabilité) ;
 - demander qu'on cesse de **diffuser** un renseignement te concernant ou qu'on désindexe un hyperlien, dans les cas prévus par la loi.
 
-Écris à [COURRIEL VIE PRIVÉE]. On peut te demander de confirmer ton identité. On répond dans les **30 jours**.
+Écris à confidentialite@matribuapp.com. On peut te demander de confirmer ton identité. On répond dans les **30 jours**.
 
 Si tu n'es pas satisfait de notre réponse, tu peux porter plainte auprès de la **Commission d'accès à l'information du Québec** (cai.gouv.qc.ca) ou, si tu habites ailleurs au Canada, du **Commissariat à la protection de la vie privée du Canada** (priv.gc.ca).
 
@@ -129,7 +131,8 @@ Si on modifie cette politique de façon importante, on t'en avise dans l'app ava
 
 ## 12. Nous joindre
 
-[ENTITÉ RESPONSABLE]
-Responsable de la protection des renseignements personnels : [NOM DU RESPONSABLE]
-[COURRIEL VIE PRIVÉE]
-[ADRESSE POSTALE]
+Jean-Christophe, fondateur de Tribu
+Responsable de la protection des renseignements personnels
+confidentialite@matribuapp.com
+Soutien : soutien@matribuapp.com
+Site : matribuapp.com

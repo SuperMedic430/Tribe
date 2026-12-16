@@ -1,10 +1,10 @@
 # Conditions d'utilisation de Tribu
 
-> **Brouillon à faire valider par un juriste au Québec.** Les passages marqués ⚖️ et les informations `[ENTRE CROCHETS]` sont à compléter ou à confirmer. Voir [README.md](README.md).
+> **Brouillon à faire valider par un juriste au Québec.** Les passages marqués ⚖️ sont à confirmer. Voir [README.md](README.md).
 
-**Entrée en vigueur : [DATE]**
+**Entrée en vigueur : 16 décembre 2026**
 
-Bienvenue dans Tribu. Ces conditions forment une entente entre toi et **[ENTITÉ RESPONSABLE]** (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre [politique de confidentialité](POLITIQUE_DE_CONFIDENTIALITE.md). Si tu ne les acceptes pas, n'utilise pas Tribu.
+Bienvenue dans Tribu. Ces conditions forment une entente entre toi et **Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec)**, qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre [politique de confidentialité](POLITIQUE_DE_CONFIDENTIALITE.md). Si tu ne les acceptes pas, n'utilise pas Tribu.
 
 ## 1. L'esprit de Tribu
 
@@ -12,7 +12,7 @@ Tribu est un réseau social à échelle humaine : des liens réels, entre de vra
 
 ## 2. Qui peut utiliser Tribu
 
-- Tu dois avoir **16 ans ou plus**. ⚖️ *Âge à confirmer.*
+- Tu dois avoir **18 ans ou plus**.
 - Tu dois être une personne réelle. Un compte par personne. Pas de compte d'entreprise, de marque, de robot ou de personnage.
 - Tu ne dois pas te faire passer pour quelqu'un d'autre.
 - Tu ne peux pas utiliser Tribu si on a déjà fermé ton compte pour un manquement grave à ces conditions.
@@ -37,7 +37,7 @@ Les membres de ta tribu peuvent voir, et techniquement capturer, ce que tu parta
 
 **Formats.** Une publication contient du texte, des photos ou des vidéos (10 au maximum). Chaque vidéo dure **60 secondes au maximum**, qu'elle soit filmée dans l'app ou importée de ta galerie.
 
-**Tes droits.** Tu restes propriétaire de ce que tu publies. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu **dans le but unique de le montrer aux personnes que tu as choisies** (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle.
+**Tes droits.** Tu restes propriétaire de ce que tu publies. En publiant, tu autorises Tribu à le conserver et à l'afficher à ta tribu, comme décrit ci-dessous. Tribu ne vend pas, ne loue pas et n'exploite pas commercialement ton contenu ni tes renseignements. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu **dans le but unique de le montrer aux personnes que tu as choisies** (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle.
 
 **Tes responsabilités.** Tu dois avoir le droit de publier ce que tu publies, y compris l'accord des personnes reconnaissables sur tes photos et vidéos lorsque la loi l'exige.
 
@@ -74,14 +74,14 @@ La tribu s'autogère.
 - **Signaler.** Tu peux signaler une publication ou un commentaire que tu vois. Ton signalement reste confidentiel.
 - **Retrait automatique.** Quand un contenu reçoit un certain nombre de signalements de personnes différentes, il est **retiré automatiquement**, sans examen préalable. Le seuil est fixé par Tribu et peut changer.
 - **Bloquer.** Tu peux bloquer une personne : le lien est coupé et vous ne vous voyez plus.
-- **Cas graves.** Pour un contenu illégal, l'exploitation d'un enfant, une image intime partagée sans consentement ou une menace, écris aussi à [COURRIEL SOUTIEN]. On traite ces demandes **rapidement** et on peut retirer le contenu et fermer le compte sans attendre le seuil de signalements. Si une personne est en danger immédiat, appelle le 911.
-- **Appel.** Si ton contenu a été retiré et que tu crois que c'est une erreur, écris à [COURRIEL SOUTIEN] dans les 90 jours. ⚖️ *Délai de réponse à préciser.*
+- **Cas graves.** Pour un contenu illégal, l'exploitation d'un enfant, une image intime partagée sans consentement ou une menace, écris aussi à soutien@matribuapp.com. On traite ces demandes **rapidement** et on peut retirer le contenu et fermer le compte sans attendre le seuil de signalements. Si une personne est en danger immédiat, appelle le 911.
+- **Appel.** Si ton contenu a été retiré et que tu crois que c'est une erreur, écris à soutien@matribuapp.com dans les 90 jours. ⚖️ *Délai de réponse à préciser.*
 
 Signaler de mauvaise foi, en groupe, pour faire taire quelqu'un est un manquement à ces conditions.
 
 ## 9. Suspension et fermeture de compte
 
-On peut retirer un contenu, suspendre ou fermer un compte qui ne respecte pas ces conditions ou la loi, ou qui met en danger d'autres personnes ou Tribu. Sauf urgence ou interdiction légale, on t'explique pourquoi. Tu peux contester par courriel à [COURRIEL SOUTIEN].
+On peut retirer un contenu, suspendre ou fermer un compte qui ne respecte pas ces conditions ou la loi, ou qui met en danger d'autres personnes ou Tribu. Sauf urgence ou interdiction légale, on t'explique pourquoi. Tu peux contester par courriel à soutien@matribuapp.com.
 
 ## 10. Le service
 
@@ -91,12 +91,26 @@ On peut retirer un contenu, suspendre ou fermer un compte qui ne respecte pas ce
 
 ## 11. Responsabilité
 
-⚖️ *Section à faire rédiger ou valider par un juriste : au Québec, la Loi sur la protection du consommateur et le Code civil limitent fortement les exclusions de responsabilité envers un consommateur. Le texte ci-dessous est volontairement modeste.*
+⚖️ *Section rédigée pour limiter la responsabilité autant que le droit québécois le permet. À faire valider par un juriste.*
 
-Dans la mesure permise par la loi :
-- chaque membre est responsable du contenu qu'il publie ; Tribu n'examine pas le contenu avant sa publication ;
-- Tribu n'est pas responsable des dommages indirects découlant de l'utilisation de l'app ou de l'impossibilité de l'utiliser ;
-- rien dans ces conditions ne limite les droits que la loi te garantit et auxquels on ne peut pas renoncer, notamment ceux de la Loi sur la protection du consommateur.
+**Un service gratuit, offert tel quel.** Tribu est un projet personnel, gratuit et en développement. Dans toute la mesure permise par la loi, l'app est fournie « telle quelle » et « selon sa disponibilité », sans garantie d'aucune sorte : ni qu'elle fonctionnera sans interruption ou sans erreur, ni que ton contenu sera conservé sans perte. Garde une copie de ce qui compte pour toi.
+
+**Ton contenu et celui des autres.** Chaque membre est seul responsable de ce qu'il publie. Tribu n'examine pas le contenu avant sa publication et n'est pas responsable du contenu, des propos ou du comportement des membres, en ligne ou hors ligne.
+
+**Limites.** Dans toute la mesure permise par la loi, Tribu et son exploitant ne sont pas responsables :
+- des dommages indirects, accessoires ou consécutifs (par exemple une perte de données, de revenus ou d'occasions) ;
+- d'un préjudice causé par un autre membre, par un fournisseur (hébergement, courriel, notifications) ou par un événement hors de notre contrôle (panne, attaque informatique, force majeure).
+
+Dans les autres cas, la responsabilité totale de Tribu envers toi, pour toute cause, est limitée à **50 $**.
+
+**Ce que ces limites ne peuvent pas exclure.** La loi québécoise interdit d'exclure ou de limiter la responsabilité :
+- pour un préjudice corporel ou moral causé à une personne ;
+- pour un préjudice matériel causé par une faute intentionnelle ou une faute lourde ;
+- pour les droits que la Loi sur la protection du consommateur accorde, lorsqu'elle s'applique.
+
+Ces limites ne s'appliquent donc jamais dans ces cas.
+
+**Ta responsabilité.** Si tu enfreins ces conditions ou la loi, par exemple en publiant le contenu d'une autre personne sans son accord, tu es responsable des conséquences et tu acceptes d'indemniser Tribu et son exploitant des réclamations de tiers qui en découlent, dans la mesure permise par la loi.
 
 ## 12. Apple et Google
 
@@ -116,7 +130,7 @@ Ces conditions sont rédigées en français.
 
 ## 15. Nous joindre
 
-[ENTITÉ RESPONSABLE]
-Soutien : [COURRIEL SOUTIEN]
-Vie privée : [COURRIEL VIE PRIVÉE]
-[ADRESSE POSTALE]
+Jean-Christophe, fondateur de Tribu
+Soutien : soutien@matribuapp.com
+Vie privée : confidentialite@matribuapp.com
+Site : matribuapp.com
