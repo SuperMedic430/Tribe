@@ -1,26 +1,163 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
 import { useSession } from '@/auth/SessionProvider';
 
 import {
+  addComment,
   createPost,
+  deleteComment,
+  deletePost,
   discardUploads,
-  fetchPostsBy,
+  fetchComments,
+  fetchPost,
+  fetchPosts,
+  setLike,
   signedMediaUrls,
   uploadMedia,
+  type Post,
+  type PostCursor,
+  type PostPage,
   type UploadedMedia,
 } from './api';
 import type { DraftMedia } from './rules';
 
+// Toutes les listes de publications partagent la racine « posts » :
+// un J'aime ou une suppression se répercute partout d'un seul geste.
 const postsRoot = ['posts'] as const;
+const listRoot = [...postsRoot, 'list'] as const;
+const oneRoot = [...postsRoot, 'one'] as const;
+const commentsKey = (postId: string | undefined) => [...postsRoot, 'comments', postId] as const;
+
+function usePostList(scope: string, authorId: string | undefined, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: [...listRoot, scope, authorId ?? null],
+    queryFn: ({ pageParam }) => fetchPosts({ ...(authorId ? { authorId } : {}), cursor: pageParam }),
+    initialPageParam: null as PostCursor | null,
+    getNextPageParam: (last) => last.next,
+    enabled,
+  });
+}
+
+/** Le fil d'accueil : mes publications et celles de ma tribu. */
+export function useFeed() {
+  return usePostList('feed', undefined, true);
+}
 
 /** Les publications d'une personne. Vide si elles ne me sont pas visibles. */
-export function usePostsBy(authorId: string | undefined) {
+export function usePostsBy(authorId: string | undefined, enabled = true) {
+  return usePostList('by', authorId, enabled && authorId !== undefined);
+}
+
+export type PostListQuery = ReturnType<typeof useFeed>;
+
+/** Une publication seule, d'abord prise dans les listes déjà chargées. */
+export function usePost(postId: string | undefined) {
+  const queryClient = useQueryClient();
   return useQuery({
-    queryKey: [...postsRoot, 'by', authorId],
-    queryFn: () => fetchPostsBy(authorId as string),
-    enabled: authorId !== undefined,
+    queryKey: [...oneRoot, postId],
+    queryFn: () => fetchPost(postId as string),
+    enabled: postId !== undefined,
+    initialData: () => {
+      for (const [, data] of queryClient.getQueriesData<InfiniteData<PostPage>>({ queryKey: listRoot })) {
+        const found = data?.pages.flatMap((page) => page.posts).find((post) => post.id === postId);
+        if (found) return found;
+      }
+      return undefined;
+    },
+    initialDataUpdatedAt: 0,
+  });
+}
+
+/** Applique un changement à une publication partout où elle est déjà affichée. */
+function patchPost(queryClient: QueryClient, postId: string, change: (post: Post) => Post | null) {
+  queryClient.setQueriesData<InfiniteData<PostPage>>({ queryKey: listRoot }, (data) =>
+    data
+      ? {
+          ...data,
+          pages: data.pages.map((page) => ({
+            ...page,
+            posts: page.posts.flatMap((post) => {
+              if (post.id !== postId) return [post];
+              const changed = change(post);
+              return changed ? [changed] : [];
+            }),
+          })),
+        }
+      : data,
+  );
+  queryClient.setQueriesData<Post | null>({ queryKey: [...oneRoot, postId] }, (post) =>
+    post ? change(post) : post,
+  );
+}
+
+/** J'aime ou je n'aime plus. L'écran change tout de suite ; il revient en arrière si la base refuse. */
+export function useToggleLike() {
+  const queryClient = useQueryClient();
+  const { session } = useSession();
+  const userId = session?.user.id;
+  return useMutation({
+    mutationFn: ({ postId, liked }: { postId: string; liked: boolean }) => {
+      if (!userId) throw new Error('not_authenticated');
+      return setLike(postId, userId, liked);
+    },
+    onMutate: ({ postId, liked }) => {
+      patchPost(queryClient, postId, (post) => ({ ...post, likedByMe: liked }));
+    },
+    onError: (_error, { postId, liked }) => {
+      patchPost(queryClient, postId, (post) => ({ ...post, likedByMe: !liked }));
+    },
+  });
+}
+
+export function useDeletePost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (post: Post) => deletePost(post),
+    onSuccess: (_result, post) => patchPost(queryClient, post.id, () => null),
+  });
+}
+
+export function useComments(postId: string | undefined) {
+  return useQuery({
+    queryKey: commentsKey(postId),
+    queryFn: () => fetchComments(postId as string),
+    enabled: postId !== undefined,
+  });
+}
+
+export function useAddComment(postId: string) {
+  const queryClient = useQueryClient();
+  const { session } = useSession();
+  const userId = session?.user.id;
+  return useMutation({
+    mutationFn: (body: string) => {
+      if (!userId) throw new Error('not_authenticated');
+      return addComment(postId, userId, body);
+    },
+    onSuccess: () => {
+      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: true }));
+      return queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+    },
+  });
+}
+
+export function useDeleteComment(postId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: string) => deleteComment(commentId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+      const left = queryClient.getQueryData<unknown[]>(commentsKey(postId));
+      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: (left?.length ?? 0) > 0 }));
+    },
   });
 }
 

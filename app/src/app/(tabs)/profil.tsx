@@ -1,13 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MoiIcon, ReglagesIcon } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
-import { ErrorText } from '@/components/ErrorText';
-import { PostCard } from '@/components/PostCard';
+import { PostList } from '@/components/PostList';
 import { Text } from '@/components/Text';
 import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
@@ -18,7 +16,6 @@ import { iconSize, space, touchTarget, useTheme } from '@/theme';
 export default function ProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { data: profile } = useMyProfile();
   const avatar = useAvatarUrl(profile?.avatar_path);
   const posts = usePostsBy(profile?.id);
@@ -30,10 +27,8 @@ export default function ProfileScreen() {
 
   if (!profile) return <View style={[styles.root, { backgroundColor: colors.background }]} />;
 
-  return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + space[2] }]}>
+  const header = (
+    <View style={styles.header}>
       <View style={styles.bar}>
         <View style={styles.barSide} />
         <Text variant="display" align="center" accessibilityRole="header" style={styles.barTitle}>
@@ -61,7 +56,7 @@ export default function ProfileScreen() {
         label={pending > 0 ? fr.tribe.openWithRequests(count, max, pending) : fr.tribe.open(count, max)}
         variant={pending > 0 ? 'accent' : 'primary'}
         onPress={() => router.push('/ma-tribu')}
-        style={styles.edit}
+        style={styles.first}
       />
       <Button
         label={fr.profile.edit}
@@ -69,34 +64,37 @@ export default function ProfileScreen() {
         onPress={() => router.push('/modifier-profil')}
         style={styles.second}
       />
+    </View>
+  );
 
-      {posts.isError ? (
-        <View style={styles.posts}>
-          <ErrorText message={fr.post.loadError} />
+  return (
+    <PostList
+      query={posts}
+      header={header}
+      errorMessage={fr.post.loadError}
+      onRefresh={() => {
+        void members.refetch();
+        void requests.refetch();
+      }}
+      empty={
+        <View style={styles.empty}>
+          <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
         </View>
-      ) : posts.data && posts.data.length > 0 ? (
-        <View style={styles.posts}>
-          {posts.data.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </View>
-      ) : posts.isPending ? null : (
-        <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
-      )}
-    </ScrollView>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: space[5] },
+  header: { paddingHorizontal: space[1], paddingBottom: space[6] },
   bar: { flexDirection: 'row', alignItems: 'center', paddingBottom: space[4] },
   barSide: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   barTitle: { flex: 1 },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   names: { flex: 1, gap: 2 },
   bio: { marginTop: space[4] },
-  edit: { marginTop: space[5] },
+  first: { marginTop: space[5] },
   second: { marginTop: space[3] },
-  posts: { gap: space[4], paddingTop: space[6], paddingBottom: space[8] },
+  empty: { flex: 1, minHeight: 320 },
 });

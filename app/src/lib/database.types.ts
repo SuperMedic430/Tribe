@@ -291,6 +291,11 @@ isOneToOne: false
 "link_count":
 { Args: { "p_user": string }; Returns: number
                            },
+"list_posts":
+{ Args: { "p_author"?: string,"p_before"?: string,"p_before_id"?: string,"p_limit"?: number,"p_post"?: string }; Returns: {
+              "author_avatar_path": string,"author_display_name": string,"author_id": string,"author_username": string,"body": string,"created_at": string,"has_comments": boolean,"id": string,"liked_by_me": boolean,"media": Json
+            }[]
+                           },
 "my_blocked":
 { Args: Record<PropertyKey, never>; Returns: {
               "blocked_at": string,"display_name": string,"id": string,"username": string

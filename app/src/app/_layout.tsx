@@ -76,6 +76,7 @@ function Navigation() {
         <Stack.Screen name="publier" />
         <Stack.Screen name="ma-tribu" />
         <Stack.Screen name="personne/[id]" />
+        <Stack.Screen name="publication/[id]" />
       </Stack.Protected>
     </Stack>
   );

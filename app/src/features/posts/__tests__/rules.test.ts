@@ -1,5 +1,6 @@
 import {
   bodyLength,
+  canComment,
   draftProblem,
   fitWithin,
   freeSlot,
@@ -124,5 +125,15 @@ describe('isComposeKind', () => {
     expect(isComposeKind('text')).toBe(true);
     expect(isComposeKind('story')).toBe(false);
     expect(isComposeKind(undefined)).toBe(false);
+  });
+});
+
+describe('canComment', () => {
+  it('demande un vrai texte de 1000 caractères au plus', () => {
+    expect(canComment('')).toBe(false);
+    expect(canComment('   ')).toBe(false);
+    expect(canComment('Beau !')).toBe(true);
+    expect(canComment('a'.repeat(1000))).toBe(true);
+    expect(canComment('a'.repeat(1001))).toBe(false);
   });
 });

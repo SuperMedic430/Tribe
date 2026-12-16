@@ -10,7 +10,9 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
+import { PostList } from '@/components/PostList';
 import { Text } from '@/components/Text';
+import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/hooks';
 import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
@@ -42,6 +44,9 @@ export default function PersonScreen() {
   const relationship = useRelationship(id);
   const act = usePersonAction();
   const avatar = useAvatarUrl(person.data?.avatar_path);
+  // Les publications ne sont visibles (et demandées) que pour un membre de ma tribu.
+  const linked = relationship.data?.status === 'linked';
+  const posts = usePostsBy(id, linked);
   const [confirming, setConfirming] = useState<'remove' | 'block' | null>(null);
 
   const frame = (children: ReactNode) => (
@@ -83,7 +88,7 @@ export default function PersonScreen() {
   // Une personne bloquée m'est invisible : on ne montre que de quoi la débloquer.
   if (status === 'blocked') {
     return frame(
-      <View style={styles.content}>
+      <View style={[styles.content, styles.page]}>
         <Text variant="title" align="center">
           {fr.person.status.blocked}
         </Text>
@@ -109,8 +114,8 @@ export default function PersonScreen() {
   const name = profile.display_name || profile.username;
   const statusLine = status === 'none' ? null : fr.person.status[status];
 
-  return frame(
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }]}>
+  const header = (
+    <View style={styles.content}>
       <View style={styles.identity}>
         <Avatar uri={avatar.data} name={name} />
         <Text variant="title" align="center">
@@ -167,13 +172,41 @@ export default function PersonScreen() {
           </Text>
         </View>
       )}
-    </ScrollView>,
+    </View>
+  );
+
+  if (!linked) return frame(<ScrollView contentContainerStyle={styles.page}>{header}</ScrollView>);
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <PostList
+        query={posts}
+        errorMessage={fr.post.loadError}
+        onRefresh={() => void relationship.refetch()}
+        header={
+          <View>
+            <View style={styles.back}>
+              <BackHeader onBack={() => router.back()} />
+            </View>
+            {header}
+          </View>
+        }
+        empty={
+          <View style={styles.empty}>
+            <EmptyState icon={MoiIcon} title={fr.person.noPostTitle} body={fr.person.noPostBody} />
+          </View>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: space[6], paddingTop: space[4], gap: space[5] },
+  content: { paddingHorizontal: space[2], paddingTop: space[4], paddingBottom: space[6], gap: space[5] },
+  page: { paddingHorizontal: space[5] },
+  back: { marginHorizontal: -space[4] },
+  empty: { minHeight: 260 },
   identity: { alignItems: 'center', gap: space[2] },
   actions: { gap: space[3] },
   confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },

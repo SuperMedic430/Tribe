@@ -1,10 +1,23 @@
-import { createPost, discardUploads, fetchPostsBy, signedMediaUrls, uploadMedia } from '../api';
+import {
+  addComment,
+  createPost,
+  deleteComment,
+  deletePost,
+  discardUploads,
+  fetchComments,
+  fetchPost,
+  fetchPosts,
+  setLike,
+  signedMediaUrls,
+  uploadMedia,
+} from '../api';
 import { formatPostDate, mediaAspectRatio } from '../display';
 import type { DraftMedia } from '../rules';
 
 const calls: string[] = [];
 let rpcArgs: unknown = null;
 let rows: unknown[] = [];
+let rpcResult: unknown = null;
 let signed: { path: string | null; signedUrl: string }[] = [];
 let uploadError: unknown = null;
 
@@ -30,11 +43,26 @@ const mockSupabase = {
   rpc: async (name: string, args: unknown) => {
     calls.push(`rpc ${name}`);
     rpcArgs = args;
-    return { data: null, error: null };
+    return { data: rpcResult, error: null };
   },
   from: (table: string) => {
+    const result = { data: rows, error: null };
     const chain = {
       select: () => chain,
+      insert: (values: unknown) => {
+        calls.push(`${table} insert ${JSON.stringify(values)}`);
+        return Promise.resolve(result);
+      },
+      upsert: (values: unknown, options: { ignoreDuplicates: boolean }) => {
+        calls.push(
+          `${table} upsert ${JSON.stringify(values)} ignoreDuplicates=${String(options.ignoreDuplicates)}`,
+        );
+        return Promise.resolve(result);
+      },
+      delete: () => {
+        calls.push(`${table} delete`);
+        return chain;
+      },
       eq: (column: string, value: string) => {
         calls.push(`${table} ${column}=${value}`);
         return chain;
@@ -43,7 +71,8 @@ const mockSupabase = {
         calls.push(`ordre ${column} ${options.ascending ? 'croissant' : 'décroissant'}`);
         return chain;
       },
-      limit: async () => ({ data: rows, error: null }),
+      limit: async () => result,
+      then: (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve),
     };
     return chain;
   },
@@ -66,6 +95,7 @@ beforeEach(() => {
   calls.length = 0;
   rpcArgs = null;
   rows = [];
+  rpcResult = null;
   signed = [];
   uploadError = null;
   global.fetch = jest.fn(async () => ({
@@ -118,40 +148,122 @@ describe('discardUploads', () => {
   });
 });
 
-describe('fetchPostsBy', () => {
-  it('rend les publications récentes d’abord, médias remis dans l’ordre', async () => {
+const row = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  author_id: 'a',
+  body: 'Bonjour',
+  created_at: `2026-12-16T10:00:${id}Z`,
+  author_username: 'alice',
+  author_display_name: 'Alice',
+  author_avatar_path: null,
+  liked_by_me: false,
+  has_comments: false,
+  media: [],
+  ...extra,
+});
+
+describe('fetchPosts', () => {
+  it('demande le fil de la tribu par défaut et traduit chaque ligne', async () => {
+    rpcResult = [
+      row('01', {
+        liked_by_me: true,
+        has_comments: true,
+        media: [
+          { id: 'm1', kind: 'image', path: 'a/p/0.jpg', width: 3, height: 4, duration: null },
+          { id: 'm2', kind: 'inconnu', path: 'x' },
+          'pas un média',
+        ],
+      }),
+    ];
+    const page = await fetchPosts();
+    expect(rpcArgs).toEqual({ p_limit: 20 });
+    expect(page.posts).toEqual([
+      {
+        id: '01',
+        author: { id: 'a', username: 'alice', displayName: 'Alice', avatarPath: null },
+        body: 'Bonjour',
+        createdAt: '2026-12-16T10:00:01Z',
+        media: [{ id: 'm1', kind: 'image', path: 'a/p/0.jpg', width: 3, height: 4, durationSeconds: null }],
+        likedByMe: true,
+        hasComments: true,
+      },
+    ]);
+    // Une page incomplète : il n'y a pas de suite.
+    expect(page.next).toBeNull();
+  });
+
+  it('donne de quoi demander la page suivante quand la page est pleine', async () => {
+    rpcResult = Array.from({ length: 20 }, (_, index) => row(String(index + 10)));
+    const page = await fetchPosts({ authorId: 'a' });
+    expect(rpcArgs).toEqual({ p_author: 'a', p_limit: 20 });
+    expect(page.next).toEqual({ before: '2026-12-16T10:00:29Z', beforeId: '29' });
+
+    await fetchPosts({ cursor: page.next });
+    expect(rpcArgs).toEqual({ p_before: '2026-12-16T10:00:29Z', p_before_id: '29', p_limit: 20 });
+  });
+
+  it('rend `null` pour une publication introuvable ou invisible', async () => {
+    rpcResult = [];
+    expect(await fetchPost('p9')).toBeNull();
+    expect(rpcArgs).toEqual({ p_post: 'p9', p_limit: 20 });
+  });
+});
+
+describe('J’aime', () => {
+  it('ajoute mon J’aime sans erreur s’il existe déjà, et le retire', async () => {
+    await setLike('p1', 'moi', true);
+    await setLike('p1', 'moi', false);
+    expect(calls).toEqual([
+      'likes upsert {"post_id":"p1","user_id":"moi"} ignoreDuplicates=true',
+      'likes delete',
+      'likes post_id=p1',
+      'likes user_id=moi',
+    ]);
+  });
+});
+
+describe('commentaires', () => {
+  it('envoie un commentaire nettoyé, sous mon nom', async () => {
+    await addComment('p1', 'moi', '  Beau !  ');
+    expect(calls).toEqual(['comments insert {"post_id":"p1","author_id":"moi","body":"Beau !"}']);
+  });
+
+  it('supprime un commentaire par son identifiant', async () => {
+    await deleteComment('c1');
+    expect(calls).toEqual(['comments delete', 'comments id=c1']);
+  });
+
+  it('cache un commentaire dont l’auteur n’est plus visible', async () => {
     rows = [
       {
-        id: 'p1',
-        author_id: 'moi',
-        body: 'Bonjour',
+        id: 'c1',
+        body: 'Salut',
         created_at: '2026-12-16T10:00:00Z',
-        post_media: [
-          {
-            id: 'm2',
-            kind: 'image',
-            storage_path: 'b',
-            position: 1,
-            width: 1,
-            height: 2,
-            duration_seconds: null,
-          },
-          {
-            id: 'm1',
-            kind: 'image',
-            storage_path: 'a',
-            position: 0,
-            width: 3,
-            height: 4,
-            duration_seconds: null,
-          },
-        ],
+        author_id: 'b',
+        profiles: { username: 'bob', display_name: 'Bob', avatar_path: null },
       },
+      { id: 'c2', body: 'Fantôme', created_at: '2026-12-16T10:01:00Z', author_id: 'x', profiles: null },
     ];
-    const posts = await fetchPostsBy('moi');
-    expect(calls).toEqual(['posts author_id=moi', 'ordre created_at décroissant']);
-    expect(posts[0]?.media.map((item) => item.path)).toEqual(['a', 'b']);
-    expect(posts[0]).toMatchObject({ id: 'p1', authorId: 'moi', body: 'Bonjour' });
+    const comments = await fetchComments('p1');
+    expect(comments).toEqual([
+      {
+        id: 'c1',
+        body: 'Salut',
+        createdAt: '2026-12-16T10:00:00Z',
+        author: { id: 'b', username: 'bob', displayName: 'Bob', avatarPath: null },
+      },
+    ]);
+    expect(calls).toEqual(['comments post_id=p1', 'ordre created_at croissant']);
+  });
+});
+
+describe('deletePost', () => {
+  it('supprime la publication, puis ses fichiers', async () => {
+    await deletePost({
+      id: 'p1',
+      media: [{ id: 'm', kind: 'image', path: 'moi/p1/0.jpg', width: 1, height: 1, durationSeconds: null }],
+    });
+    expect(calls).toEqual(['posts delete', 'posts id=p1', 'remove posts moi/p1/0.jpg']);
   });
 });
 
