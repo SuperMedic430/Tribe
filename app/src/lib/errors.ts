@@ -16,6 +16,12 @@ const BUSINESS_ERRORS: Record<string, string> = {
   request_not_found: fr.tribe.errors.requestGone,
   user_not_found: fr.tribe.errors.personGone,
   not_linked: fr.tribe.errors.notLinked,
+  post_empty: fr.post.errors.empty,
+  post_too_long: fr.compose.problems.tooLong,
+  video_too_long: fr.compose.problems.videoTooLong,
+  too_many_media: fr.post.errors.tooManyMedia,
+  media_missing: fr.post.errors.mediaMissing,
+  media_invalid: fr.post.errors.mediaInvalid,
 };
 
 function asErrorLike(error: unknown): ErrorLike {

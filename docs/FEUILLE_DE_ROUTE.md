@@ -40,10 +40,17 @@ Fait :
 - Liste des personnes bloquées dans Réglages, pour pouvoir débloquer (prévue à l'étape 8, avancée ici : sans elle un blocage ne pouvait plus être annulé).
 
 ### 4. Publier
-- Menu du + en verre translucide : « Photo », « Vidéo », « Texte ».
-- Photo : appareil dans l'app, glisser vers le haut pour la galerie, jusqu'à 10 par publication.
-- Vidéo : 60 secondes au maximum, filmée dans l'app ou importée, sans montage. Compression avant l'envoi.
-- Envoi avec progression et reprise après une coupure.
+Fait :
+- Menu du + : « Photo », « Vidéo », « Texte ».
+- Texte : 2000 caractères au plus.
+- Photo : prise avec l'appareil du téléphone ou choisie dans la galerie, jusqu'à 10 par publication, réduite à 2048 px et sans métadonnées (pas de position GPS).
+- Vidéo : 60 secondes au maximum, filmée ou importée, sans montage.
+- Envoi fichier par fichier avec progression ; après un échec, « Réessayer » ne renvoie que ce qui manque.
+- Mes publications apparaissent sur Mon profil.
+
+À raffiner une fois l'app essayée sur un vrai téléphone :
+- Appareil photo intégré à l'app façon Instagram (glisser vers le haut pour la galerie). Pour l'instant, l'app ouvre l'appareil photo du téléphone.
+- Compression des vidéos plus poussée et envoi qui reprend au milieu d'un gros fichier.
 
 ### 5. Le fil
 - Fil chronologique de la tribu, défilement infini, tirer pour rafraîchir.

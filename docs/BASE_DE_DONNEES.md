@@ -35,6 +35,7 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `is_username_available(p_username)` | Dit si un nom d'utilisateur est libre (ni pris, ni réservé, ni mal formé). |
 | `complete_profile(p_username, p_display_name)` | Termine l'inscription : choisit le nom d'utilisateur et le nom affiché, puis rend le profil visible. Sert aussi à les modifier ensuite. |
 | `delete_account()` | Supprime le compte de la personne connectée et tout son contenu (cascade). L'app efface d'abord ses fichiers dans le stockage. |
+| `create_post(p_id, p_body, p_media)` | Publie : crée la publication et ses médias d'un seul geste. Refuse une publication vide, plus de 2000 caractères, plus de 10 photos, plus d'une vidéo, une vidéo de plus de 60 s, ou un fichier qui n'est pas dans `posts/<moi>/<p_id>/`. Rappelée avec le même `p_id`, elle rend la publication déjà créée. C'est la seule façon de publier : l'écriture directe dans `posts` et `post_media` est fermée. |
 | `search_profiles(p_query)` | Cherche des personnes par début de nom d'utilisateur ou par nom affiché (2 caractères au moins, 20 résultats au plus). Ne rend ni soi-même, ni les profils non terminés, ni les personnes bloquées. |
 | `relationship_with(p_other)` | Où on en est avec une personne : `self`, `linked`, `request_sent`, `request_received`, `blocked` (seulement si c'est moi qui ai bloqué) ou `none`, avec l'identifiant de la demande en cours. |
 | `my_tribe()` | Les profils des membres de ma tribu, par ordre alphabétique. |

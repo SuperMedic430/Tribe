@@ -73,6 +73,7 @@ function Navigation() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="modifier-profil" />
         <Stack.Screen name="reglages" />
+        <Stack.Screen name="publier" />
         <Stack.Screen name="ma-tribu" />
         <Stack.Screen name="personne/[id]" />
       </Stack.Protected>

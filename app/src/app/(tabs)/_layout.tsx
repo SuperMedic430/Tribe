@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useState } from 'react';
 
@@ -7,6 +8,7 @@ import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const router = useRouter();
   const [creating, setCreating] = useState(false);
 
   return (
@@ -19,8 +21,11 @@ export default function TabsLayout() {
         <Tabs.Screen name="notifications" />
         <Tabs.Screen name="profil" />
       </Tabs>
-      {/* Les trois choix deviennent actifs à l'étape 4 (Publier). */}
-      <CreateMenu visible={creating} onClose={() => setCreating(false)} />
+      <CreateMenu
+        visible={creating}
+        onClose={() => setCreating(false)}
+        onSelect={(kind) => router.push({ pathname: '/publier', params: { type: kind } })}
+      />
     </>
   );
 }

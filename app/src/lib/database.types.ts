@@ -258,6 +258,21 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_post":
+{ Args: { "p_body": string,"p_id": string,"p_media"?: Json }; Returns: {
+              "author_id": string,
+"body": string,
+"created_at": string,
+"edited_at": string | null,
+"id": string,
+"removed_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "posts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
