@@ -3,6 +3,7 @@
 // seulement d'envoyer des fichiers pour une publication qui serait refusée.
 
 export const MAX_BODY_LENGTH = 2000;
+export const MAX_COMMENT_LENGTH = 1000;
 export const MAX_PHOTOS = 10;
 export const MAX_VIDEO_SECONDS = 60;
 /** Les appareils arrondissent la durée : une vidéo de « 60 s » peut en faire 60,4. */
@@ -39,6 +40,12 @@ export function cleanBody(body: string): string {
 
 export function bodyLength(body: string): number {
   return Array.from(cleanBody(body)).length;
+}
+
+/** Un commentaire se publie s'il contient quelque chose et tient en 1000 caractères. */
+export function canComment(body: string): boolean {
+  const length = bodyLength(body);
+  return length > 0 && length <= MAX_COMMENT_LENGTH;
 }
 
 export function videoProblem(media: Pick<DraftMedia, 'durationSeconds' | 'fileSize'>): DraftProblem | null {

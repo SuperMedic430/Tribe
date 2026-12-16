@@ -57,6 +57,20 @@ export const fr = {
     photo: (position: number, total: number) => `Photo ${position} sur ${total}`,
     photos: (count: number) => `${count} photos`,
     mediaError: 'Impossible d’afficher ce média.',
+    like: 'J’aime',
+    unlike: 'Je n’aime plus',
+    comment: 'Commenter',
+    seeComments: 'Voir les commentaires',
+    delete: 'Supprimer',
+    deleteTitle: 'Supprimer cette publication ?',
+    deleteBody:
+      'Elle disparaît pour toute ta tribu, avec ses J’aime et ses commentaires. On ne peut pas revenir en arrière.',
+    deleteConfirm: 'Oui, supprimer',
+    loadingMore: 'Chargement…',
+    title: 'Publication',
+    goneTitle: 'Publication introuvable',
+    goneBody: 'Elle a été supprimée ou n’est pas visible pour toi.',
+    by: (name: string) => `Publication de ${name}`,
     loadError: 'Impossible de charger les publications.',
     errors: {
       empty: 'Écris quelque chose ou ajoute un média avant de publier.',
@@ -68,6 +82,7 @@ export const fr = {
   home: {
     emptyTitle: 'Ta grotte est encore calme',
     emptyBody: 'Les publications de ta tribu apparaîtront ici, de la plus récente à la plus ancienne.',
+    loadError: 'Impossible de charger ton fil.',
   },
   discover: {
     title: 'Découverte',
@@ -136,6 +151,18 @@ export const fr = {
     blockedBody: 'Vous êtes invisibles l’un pour l’autre. Débloque cette personne pour revoir son profil.',
     privateTitle: 'Compte privé',
     privateBody: 'Ses publications sont réservées à sa tribu.',
+    noPostTitle: 'Rien pour l’instant',
+    noPostBody: 'Cette personne n’a encore rien publié.',
+  },
+  comments: {
+    title: 'Commentaires',
+    empty: 'Aucun commentaire pour l’instant.',
+    label: 'Ton commentaire',
+    placeholder: 'Écris un commentaire…',
+    send: 'Envoyer',
+    delete: 'Supprimer',
+    deleteLabel: (name: string) => `Supprimer le commentaire de ${name}`,
+    loadError: 'Impossible de charger les commentaires.',
   },
   notifications: {
     title: 'Notifications',

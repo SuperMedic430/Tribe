@@ -1,30 +1,36 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { AccueilIcon } from '@/brand/generated/icons';
 import { EmptyState } from '@/components/EmptyState';
 import { Logo } from '@/components/Logo';
+import { PostList } from '@/components/PostList';
+import { useFeed } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
-import { space, useTheme } from '@/theme';
+import { space } from '@/theme';
 
 export default function HomeScreen() {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const feed = useFeed();
 
   // Le logo fait partie du contenu qui défile : il disparaît donc quand on descend dans le fil.
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + space[4] }]}>
-      <View style={styles.logo}>
-        <Logo />
-      </View>
-      <EmptyState icon={AccueilIcon} title={fr.home.emptyTitle} body={fr.home.emptyBody} />
-    </ScrollView>
+    <PostList
+      query={feed}
+      errorMessage={fr.home.loadError}
+      header={
+        <View style={styles.logo}>
+          <Logo />
+        </View>
+      }
+      empty={
+        <View style={styles.empty}>
+          <EmptyState icon={AccueilIcon} title={fr.home.emptyTitle} body={fr.home.emptyBody} />
+        </View>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1 },
-  logo: { alignItems: 'center', paddingBottom: space[4] },
+  logo: { alignItems: 'center', paddingTop: space[2], paddingBottom: space[4] },
+  empty: { flex: 1, minHeight: 420 },
 });

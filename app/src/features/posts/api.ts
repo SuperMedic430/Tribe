@@ -4,7 +4,7 @@ import { cleanBody, mediaContentType, mediaPath, type DraftMedia } from './rules
 
 const POSTS_BUCKET = 'posts';
 const SIGNED_URL_SECONDS = 60 * 60;
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 20;
 
 export type PostMedia = {
   id: string;
@@ -15,12 +15,35 @@ export type PostMedia = {
   durationSeconds: number | null;
 };
 
+export type PostAuthor = {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarPath: string | null;
+};
+
 export type Post = {
   id: string;
-  authorId: string;
+  author: PostAuthor;
   body: string;
   createdAt: string;
   media: PostMedia[];
+  /** Vrai si J'AI aimé. On ne sait jamais combien de J'aime une publication a reçus. */
+  likedByMe: boolean;
+  /** Vrai s'il y a au moins un commentaire, sans en donner le nombre. */
+  hasComments: boolean;
+};
+
+/** Où reprendre la liste : juste après la dernière publication reçue. */
+export type PostCursor = { before: string; beforeId: string };
+
+export type PostPage = { posts: Post[]; next: PostCursor | null };
+
+export type Comment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: PostAuthor;
 };
 
 /** Un fichier déjà envoyé, prêt à être rattaché à la publication. */
@@ -69,33 +92,130 @@ export async function createPost(postId: string, body: string, media: UploadedMe
   if (error) throw error;
 }
 
-/** Les publications d'une personne, de la plus récente à la plus ancienne. */
-export async function fetchPostsBy(authorId: string): Promise<Post[]> {
-  const { data, error } = await getSupabase()
-    .from('posts')
-    .select(
-      'id, author_id, body, created_at, post_media (id, kind, storage_path, position, width, height, duration_seconds)',
-    )
-    .eq('author_id', authorId)
-    .order('created_at', { ascending: false })
-    .limit(PAGE_SIZE);
-  if (error) throw error;
-  return data.map((row) => ({
-    id: row.id,
-    authorId: row.author_id,
-    body: row.body,
-    createdAt: row.created_at,
-    media: [...row.post_media]
-      .sort((first, second) => first.position - second.position)
-      .map((item) => ({
+function asMedia(value: unknown): PostMedia[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((raw: unknown) => {
+    if (typeof raw !== 'object' || raw === null) return [];
+    const item = raw as Record<string, unknown>;
+    if (typeof item.id !== 'string' || typeof item.path !== 'string') return [];
+    if (item.kind !== 'image' && item.kind !== 'video') return [];
+    const size = (side: unknown) => (typeof side === 'number' ? side : null);
+    return [
+      {
         id: item.id,
         kind: item.kind,
-        path: item.storage_path,
-        width: item.width,
-        height: item.height,
-        durationSeconds: item.duration_seconds,
-      })),
+        path: item.path,
+        width: size(item.width),
+        height: size(item.height),
+        durationSeconds: size(item.duration),
+      },
+    ];
+  });
+}
+
+type PostQuery = {
+  /** Les publications de cette personne. Sans auteur ni publication : le fil de ma tribu. */
+  authorId?: string;
+  /** Une seule publication. */
+  postId?: string;
+  cursor?: PostCursor | null;
+};
+
+/**
+ * Une page de publications, de la plus récente à la plus ancienne.
+ * La base ne rend que ce que j'ai le droit de voir (ma tribu et moi).
+ */
+export async function fetchPosts({ authorId, postId, cursor }: PostQuery = {}): Promise<PostPage> {
+  const { data, error } = await getSupabase().rpc('list_posts', {
+    ...(authorId ? { p_author: authorId } : {}),
+    ...(postId ? { p_post: postId } : {}),
+    ...(cursor ? { p_before: cursor.before, p_before_id: cursor.beforeId } : {}),
+    p_limit: PAGE_SIZE,
+  });
+  if (error) throw error;
+  const rows = data ?? [];
+  const posts = rows.map((row): Post => ({
+    id: row.id,
+    author: {
+      id: row.author_id,
+      username: row.author_username,
+      displayName: row.author_display_name,
+      avatarPath: row.author_avatar_path,
+    },
+    body: row.body,
+    createdAt: row.created_at,
+    media: asMedia(row.media),
+    likedByMe: row.liked_by_me,
+    hasComments: row.has_comments,
   }));
+  const last = rows[rows.length - 1];
+  // Une page pleine laisse penser qu'il y en a une autre.
+  const next = last && rows.length === PAGE_SIZE ? { before: last.created_at, beforeId: last.id } : null;
+  return { posts, next };
+}
+
+export async function fetchPost(postId: string): Promise<Post | null> {
+  const page = await fetchPosts({ postId });
+  return page.posts[0] ?? null;
+}
+
+/** Supprime ma publication, puis ses fichiers. La base refuse si ce n'est pas la mienne. */
+export async function deletePost(post: Pick<Post, 'id' | 'media'>): Promise<void> {
+  const { error } = await getSupabase().from('posts').delete().eq('id', post.id);
+  if (error) throw error;
+  await discardUploads(post.media.map((item) => item.path));
+}
+
+export async function setLike(postId: string, userId: string, liked: boolean): Promise<void> {
+  const likes = getSupabase().from('likes');
+  const { error } = liked
+    ? await likes.upsert(
+        { post_id: postId, user_id: userId },
+        { onConflict: 'post_id,user_id', ignoreDuplicates: true },
+      )
+    : await likes.delete().eq('post_id', postId).eq('user_id', userId);
+  if (error) throw error;
+}
+
+/** Les commentaires d'une publication, du plus ancien au plus récent. */
+export async function fetchComments(postId: string): Promise<Comment[]> {
+  const { data, error } = await getSupabase()
+    .from('comments')
+    .select('id, body, created_at, author_id, profiles (username, display_name, avatar_path)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  // Un commentaire dont l'auteur n'est plus visible (blocage) n'est pas montré.
+  return data.flatMap((row) =>
+    row.profiles
+      ? [
+          {
+            id: row.id,
+            body: row.body,
+            createdAt: row.created_at,
+            author: {
+              id: row.author_id,
+              username: row.profiles.username,
+              displayName: row.profiles.display_name,
+              avatarPath: row.profiles.avatar_path,
+            },
+          },
+        ]
+      : [],
+  );
+}
+
+export async function addComment(postId: string, userId: string, body: string): Promise<void> {
+  const { error } = await getSupabase()
+    .from('comments')
+    .insert({ post_id: postId, author_id: userId, body: cleanBody(body) });
+  if (error) throw error;
+}
+
+export async function deleteComment(commentId: string): Promise<void> {
+  const { error } = await getSupabase().from('comments').delete().eq('id', commentId);
+  if (error) throw error;
 }
 
 /** Adresses temporaires pour afficher des médias (le compartiment est privé). */

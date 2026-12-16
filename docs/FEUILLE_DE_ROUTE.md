@@ -53,9 +53,13 @@ Fait :
 - Compression des vidéos plus poussée et envoi qui reprend au milieu d'un gros fichier.
 
 ### 5. Le fil
-- Fil chronologique de la tribu, défilement infini, tirer pour rafraîchir.
-- Cartes texte, photo (carrousel) et vidéo.
-- J'aime sans compteur public, commentaires, supprimer ses propres contenus.
+Fait :
+- Accueil : fil chronologique de la tribu, défilement continu, tirer pour rafraîchir.
+- Cartes texte, photo (à faire défiler) et vidéo.
+- J'aime sans aucun compteur ; on voit seulement s'il y a des commentaires, pas combien.
+- Commentaires sur l'écran de la publication ; retirer le sien, ou n'importe lequel sous sa propre publication.
+- Publications sur Mon profil et sur le profil des membres de ma tribu.
+- Supprimer ses propres publications (avec leurs fichiers).
 
 ### 6. Notifications
 - Table `notifications` et déclencheurs dans la base (demande de lien, lien accepté, J'aime, commentaire).
