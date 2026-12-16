@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PostListQuery } from '@/features/posts/hooks';
 import { postsFrom } from '@/features/posts/postsFrom';
 import { fr } from '@/i18n/fr';
+import { useStatusCorner } from '@/lib/status-corner';
 import { space, useTheme } from '@/theme';
 
 import { Button } from './Button';
@@ -29,6 +30,9 @@ type PostListProps = {
 export function PostList({ query, header, empty, errorMessage, onRefresh, startAtId }: PostListProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // Sans en-tête, la première publication commence sous le coin d'état (iPhone Duo).
+  const corner = useStatusCorner();
+  const top = header ? insets.top + space[2] : Math.max(insets.top + space[2], corner.height);
   const all = query.data?.pages.flatMap((page) => page.posts) ?? [];
   const posts = postsFrom(all, startAtId);
 
@@ -43,7 +47,7 @@ export function PostList({ query, header, empty, errorMessage, onRefresh, startA
       keyExtractor={(post) => post.id}
       renderItem={({ item }) => <PostCard post={item} />}
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + space[2] }]}
+      contentContainerStyle={[styles.content, { paddingTop: top }]}
       ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}
       ListEmptyComponent={

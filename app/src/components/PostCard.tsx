@@ -1,7 +1,14 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 
 import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
@@ -11,6 +18,7 @@ import { useDeletePost, useMediaUrls, useReportPost, useToggleLike } from '@/fea
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
+import { maxMediaHeight } from '@/lib/status-corner';
 import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
@@ -44,7 +52,10 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
 
   const name = post.author.displayName || post.author.username;
   const first = post.media[0];
-  const ratio = first ? mediaAspectRatio(first) : 1;
+  const window = useWindowDimensions();
+  const natural = first ? mediaAspectRatio(first) : 1;
+  // Sur un écran presque carré, une image verticale est montrée en entier, mais moins haute.
+  const ratio = width > 0 ? Math.max(natural, width / maxMediaHeight(window.height)) : natural;
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
   const openAuthor = () =>
     mine

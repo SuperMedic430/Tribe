@@ -5,12 +5,12 @@ import { MoiIcon, ReglagesIcon } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/EmptyState';
 import { PostGrid } from '@/components/PostGrid';
+import { StatusCornerBand } from '@/components/StatusCornerBand';
 import { Text } from '@/components/Text';
 import { usePostCount, usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
 import { useIncomingRequests, useMaxLinks, useMyTribe } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
-import { useTopRightClearance } from '@/lib/status-corner';
 import { iconSize, space, touchTarget, useTheme } from '@/theme';
 
 const AVATAR = 52;
@@ -18,7 +18,6 @@ const AVATAR = 52;
 export default function ProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const clearance = useTopRightClearance();
   const { data: profile } = useMyProfile();
   const avatar = useAvatarUrl(profile?.avatar_path);
   const posts = usePostsBy(profile?.id);
@@ -36,8 +35,8 @@ export default function ProfileScreen() {
 
   // Tout le profil tient sur une ligne : qui je suis, mes publications, ma tribu, les réglages.
   const header = (
-    <View style={styles.header}>
-      <View style={[styles.line, { paddingRight: clearance }]}>
+    <StatusCornerBand style={styles.header}>
+      <View style={styles.line}>
         <Pressable
           onPress={() => router.push('/modifier-profil')}
           accessibilityRole="button"
@@ -96,7 +95,7 @@ export default function ProfileScreen() {
           {profile.bio}
         </Text>
       ) : null}
-    </View>
+    </StatusCornerBand>
   );
 
   return (

@@ -4,6 +4,7 @@ import { AccueilIcon } from '@/brand/generated/icons';
 import { EmptyState } from '@/components/EmptyState';
 import { Logo } from '@/components/Logo';
 import { PostList } from '@/components/PostList';
+import { StatusCornerBand } from '@/components/StatusCornerBand';
 import { useFeed } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
 import { space } from '@/theme';
@@ -17,9 +18,10 @@ export default function HomeScreen() {
       query={feed}
       errorMessage={fr.home.loadError}
       header={
-        <View style={styles.logo}>
+        // Le logo est étroit et centré : il passe à côté du coin d'état sans s'y cogner.
+        <StatusCornerBand style={styles.logo} pad={false}>
           <Logo />
-        </View>
+        </StatusCornerBand>
       }
       empty={
         <View style={styles.empty}>
