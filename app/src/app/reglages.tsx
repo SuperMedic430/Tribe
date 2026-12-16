@@ -42,6 +42,20 @@ export default function SettingsScreen() {
       />
       <ErrorText message={leave.isError ? errorMessage(leave.error) : null} />
 
+      <Text variant="heading">{fr.legal.section}</Text>
+      <Button
+        label={fr.legal.termsLink}
+        variant="ghost"
+        onPress={() => router.push({ pathname: '/legal/[document]', params: { document: 'conditions' } })}
+      />
+      <Button
+        label={fr.legal.privacyLink}
+        variant="ghost"
+        onPress={() =>
+          router.push({ pathname: '/legal/[document]', params: { document: 'confidentialite' } })
+        }
+      />
+
       <Text variant="heading">{fr.settings.blockedTitle}</Text>
       {blocked.isError ? (
         <ErrorText message={fr.settings.blockedError} />

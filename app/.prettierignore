@@ -5,3 +5,4 @@ coverage
 package-lock.json
 src/brand/generated
 src/lib/database.types.ts
+src/legal/generated.ts

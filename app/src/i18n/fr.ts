@@ -300,6 +300,19 @@ export const fr = {
     signupsClosed: 'Les inscriptions ne sont pas ouvertes pour ce courriel.',
     imageTooLarge: 'Cette image est trop lourde.',
   },
+  legal: {
+    privacy: 'Confidentialité',
+    terms: 'Conditions',
+    privacyLink: 'Politique de confidentialité',
+    termsLink: 'Conditions d’utilisation',
+    section: 'À propos',
+    accept: 'En continuant, tu acceptes les conditions d’utilisation et la politique de confidentialité.',
+  },
+  crash: {
+    title: 'Quelque chose s’est brisé',
+    body: 'L’app a rencontré un problème. Tes publications ne sont pas touchées.',
+    retry: 'Réessayer',
+  },
   notFound: {
     title: 'Cette page n’existe pas',
     back: 'Revenir à l’accueil',

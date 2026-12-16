@@ -7,7 +7,14 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    ignores: ['dist/*', '.expo/*', 'coverage/*', 'src/brand/generated/*', 'src/lib/database.types.ts'],
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      'coverage/*',
+      'src/brand/generated/*',
+      'src/lib/database.types.ts',
+      'src/legal/generated.ts',
+    ],
   },
   {
     rules: {

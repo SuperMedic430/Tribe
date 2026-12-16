@@ -7,7 +7,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-goog
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '@/auth/SessionProvider';
 import { ConfigError } from '@/components/ConfigError';
+import { CrashScreen } from '@/components/CrashScreen';
 import { LoadError } from '@/components/LoadError';
 import { parseInviteLink, rememberInvite, takePendingInvite } from '@/features/invite/link';
 import { useMyProfile } from '@/features/profile/hooks';
@@ -23,6 +24,11 @@ import { EnvError, readEnv } from '@/lib/env';
 import { ThemeProvider, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+/** Si un écran plante, on montre un message clair au lieu d'une page blanche. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <CrashScreen onRetry={() => void retry()} />;
+}
 
 function configProblem(): string | null {
   try {
@@ -96,6 +102,8 @@ function Navigation() {
         <Stack.Screen name="inviter" />
         <Stack.Screen name="u/[username]" />
       </Stack.Protected>
+      {/* Les textes légaux se lisent avec ou sans compte. */}
+      <Stack.Screen name="legal/[document]" />
     </Stack>
   );
 }
