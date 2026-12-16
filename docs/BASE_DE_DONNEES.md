@@ -1,6 +1,6 @@
 # Base de données (Supabase)
 
-Le backend de Tribe est un projet Supabase dédié, dans une organisation Supabase « Tribe » séparée de tout autre compte. Le schéma vit dans `supabase/migrations/` : on ne modifie jamais la base à la main, on ajoute une migration.
+Le backend de Tribe est un projet Supabase dédié, dans une organisation Supabase « Tribe » séparée de tout autre compte. Depuis le 2026-12-16, c'est le projet « Tribu Canada », hébergé au Canada (région Canada Central, `ca-central-1`) pour respecter la Loi 25. L'ancien projet aux États-Unis ne sert plus et sera supprimé une fois la bascule confirmée. Le schéma vit dans `supabase/migrations/` : on ne modifie jamais la base à la main, on ajoute une migration.
 
 ## Tables
 
@@ -62,7 +62,7 @@ Sans mot de passe : la personne reçoit un code à 6 chiffres par courriel (`sig
 
 Réglages à faire dans le tableau de bord Supabase (ils ne passent pas par une migration) :
 - Authentication > Emails : les modèles « Magic link or OTP » et « Confirm sign up » doivent afficher le code `{{ .Token }}` et non un lien. Supabase ne permet de modifier les modèles qu'une fois un SMTP personnalisé branché.
-- Authentication > Sign In / Providers > Email : code à 6 chiffres, valide 10 minutes (fait le 2026-12-16 ; Supabase met 8 chiffres et 1 heure par défaut).
+- Authentication > Sign In / Providers > Email : code à 6 chiffres, valide 10 minutes (fait le 2026-12-16 sur le projet au Canada ; Supabase met 8 chiffres et 1 heure par défaut).
 - Authentication > Emails > SMTP : brancher un service d'envoi propre à Tribe. Le service inclus par Supabase est limité à quelques courriels par heure et ne convient pas à une bêta.
 
 ## Stockage des médias

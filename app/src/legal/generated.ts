@@ -206,7 +206,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
       "text": "Supabase",
       "details": [
         "Rôle : Base de données, authentification, stockage des photos et vidéos",
-        "Où sont les données : États-Unis ⚖️ (région US West ; voir la section 6)"
+        "Où sont les données : Canada (région Canada Central, à Montréal ; voir la section 6)"
       ]
     },
     {
@@ -235,10 +235,10 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "row",
-      "text": "[FOURNISSEUR DE COURRIEL] ⚖️",
+      "text": "Resend",
       "details": [
-        "Rôle : Envoi des codes de connexion par courriel",
-        "Où sont les données : [À préciser]"
+        "Rôle : Envoi des codes de connexion par courriel (ton adresse courriel seulement)",
+        "Où sont les données : États-Unis"
       ]
     },
     {
@@ -251,11 +251,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tes renseignements sont hébergés à l'extérieur du Québec, aux États-Unis, chez les fournisseurs ci-dessus. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois."
+      "text": "Ton compte, ton profil, tes publications, tes photos et tes vidéos sont hébergés au Canada, dans la région de Montréal, chez Supabase."
     },
     {
       "type": "p",
-      "text": "⚖️ L'évaluation (EFVP) doit être faite avant la bêta. L'hébergement aux États-Unis est un choix confirmé (2026-12-16)."
+      "text": "Quelques renseignements sortent du Québec parce que le service en a besoin : ton adresse courriel, pour t'envoyer ton code de connexion, et l'identifiant de ton appareil, pour les notifications. Ils passent par les fournisseurs ci-dessus, aux États-Unis. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois."
+    },
+    {
+      "type": "p",
+      "text": "⚖️ L'évaluation (EFVP) reste à faire pour les fournisseurs situés aux États-Unis (courriel, notifications). La base de données est au Canada depuis le 2026-12-16."
     },
     {
       "type": "heading",
