@@ -220,11 +220,11 @@ export const fr = {
     title: 'Ta tribu, 200 personnes au plus.',
     body: 'Seulement les gens que tu connais vraiment. Pas d’algorithme, pas de compteur.',
     email: 'Continuer avec mon courriel',
-    legal: 'Aucun mot de passe : on t’envoie un code par courriel.',
+    legal: 'Sur invitation pour l’instant. Aucun mot de passe : on t’envoie un code par courriel.',
   },
   signIn: {
     emailTitle: 'Ton courriel',
-    emailBody: 'On t’envoie un code à 6 chiffres. Que tu aies déjà un compte ou non, c’est la même étape.',
+    emailBody: 'Entre le courriel qui a été invité. On t’y envoie un code à 6 chiffres.',
     emailLabel: 'Courriel',
     emailPlaceholder: 'toi@exemple.com',
     send: 'Recevoir mon code',
@@ -310,7 +310,7 @@ export const fr = {
     network: 'Pas de connexion. Vérifie ton réseau et réessaie.',
     rateLimited: 'Trop d’essais. Attends un peu avant de réessayer.',
     codeWrong: 'Ce code est incorrect ou expiré. Demande-en un nouveau.',
-    signupsClosed: 'Les inscriptions ne sont pas ouvertes pour ce courriel.',
+    signupsClosed: 'Tribu est sur invitation pour l’instant. Ce courriel n’a pas encore été invité.',
     imageTooLarge: 'Cette image est trop lourde.',
   },
   legal: {

@@ -48,7 +48,9 @@ export function errorMessage(error: unknown): string {
   ) {
     return fr.errors.codeWrong;
   }
-  if (errorCode === 'signup_disabled' || errorCode === 'otp_disabled') return fr.errors.signupsClosed;
+  if (errorCode === 'signup_disabled' || errorCode === 'otp_disabled' || /signups not allowed/i.test(text)) {
+    return fr.errors.signupsClosed;
+  }
   if (name === 'AuthRetryableFetchError' || /network request failed|failed to fetch/i.test(text)) {
     return fr.errors.network;
   }
