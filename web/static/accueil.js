@@ -1,8 +1,8 @@
 // Page d'accueil de Tribu.
-// 1. L'entrée : on traverse les couches de la grotte, le personnage sort au jour,
-//    ouvre les bras (il devient le T) et le mot « Tribu » se peint.
-// 2. Au défilement : parallaxe du paysage, manifeste mot à mot, scènes qui se lancent.
-// Sans JavaScript ou en « mouvement réduit », la page s'affiche directement dans son état final.
+// 1. La grotte : une photo en couches. En défilant, la caméra entre vers la bouche de la
+//    grotte, les rochers d'avant-plan s'écartent et le cellulaire sort du noir vers nous.
+// 2. Plus bas : manifeste mot à mot, scènes qui se lancent en entrant à l'écran.
+// Sans JavaScript ou en « mouvement réduit », le hero reste une image fixe, sans épinglage.
 
 (() => {
   const racine = document.documentElement;
@@ -13,134 +13,101 @@
   const etape = (t, debut, duree) => borne((t - debut) / duree);
   const entreSort = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const sort = (x) => 1 - Math.pow(1 - x, 3);
-  const rebond = (x) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
   const melange = (a, b, x) => a + (b - a) * x;
 
-  // ---------- L'entrée ----------
+  // ---------- La grotte : la caméra avance avec le défilement ----------
 
-  const DUREE = 6400;
-  const logo = grotte.querySelector('.logo svg');
-  const perso = document.getElementById('perso');
-  const bras = document.getElementById('bras');
-  const lettres = [...grotte.querySelectorAll('.lettre')];
-  const pointI = grotte.querySelector('.point-i');
-  const noir = grotte.querySelector('.noir');
-  const astre = grotte.querySelector('.astre');
-  const couches = [
-    // [élément, début, durée, agrandissement final] : la plus proche part en premier.
-    [document.getElementById('roche-3'), 1700, 2300, 7],
-    [document.getElementById('roche-2'), 1900, 2400, 11],
-    [document.getElementById('roche-1'), 2100, 2500, 17],
-  ];
-  // Bras le long du corps, puis bras ouverts (le T du logo).
-  const BRAS_BAS = [83, 140, 85, 90, 115, 90, 117, 140];
-  const BRAS_T = [42, 82, 78, 72, 122, 72, 158, 80];
-  // Quand chaque trait de « ribu » se peint : [début, durée].
-  const TRAITS = [[4750, 420], [5080, 260], [5300, 520], [5740, 480]];
-  let leverAstre = 0;
+  const scene = grotte.querySelector('.grotte-scene');
+  const fond = grotte.querySelector('.plan-fond');
+  const braise = grotte.querySelector('.braise-fond');
+  const acte1 = grotte.querySelector('.acte-1');
+  const acte2 = grotte.querySelector('.acte-2');
+  const sortie = grotte.querySelector('.sortie');
+  const tel = grotte.querySelector('.tel-hero');
+  const rocheG = grotte.querySelector('.roche-gauche');
+  const rocheD = grotte.querySelector('.roche-droite');
+  const fondu = grotte.querySelector('.fondu');
+  const descendre = grotte.querySelector('.descendre');
+  const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+  const anime = racine.classList.contains('defile');
+  // Où est la bouche de la grotte dans chaque photo (mêmes valeurs que --mx / --my dans le CSS).
+  const PHOTO = {
+    paysage: { ratio: 16 / 9, mx: 0.5, my: 0.57, hauteurBouche: 0.36 },
+    portrait: { ratio: 9 / 16, mx: 0.505, my: 0.59, hauteurBouche: 0.18 },
+  };
 
-  function poseBras(ouverture, balancement) {
-    const p = BRAS_BAS.map((v, i) => melange(v, BRAS_T[i], ouverture));
-    p[0] += balancement;
-    p[6] += balancement;
-    bras.setAttribute('d', `M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`);
+  /** Dessine le hero à l'avancement p (0 = devant la falaise, 1 = le cellulaire est sorti). */
+  function rendre(p) {
+    const L = scene.clientWidth;
+    const H = scene.clientHeight;
+    const photo = portrait.matches ? PHOTO.portrait : PHOTO.paysage;
+
+    // La caméra entre vers la bouche de la grotte.
+    const zoom = 1 + entreSort(etape(p, 0, 0.82)) * 1.2;
+    fond.style.transform = braise.style.transform = `scale(${zoom.toFixed(4)})`;
+
+    // Les rochers d'avant-plan s'écartent : le hero s'ouvre.
+    const ecart = entreSort(etape(p, 0, 0.46));
+    rocheG.style.transform = `translate3d(${(-ecart * 0.5 * L).toFixed(1)}px, ${(ecart * 0.2 * H).toFixed(1)}px, 0) scale(${(1 + ecart * 0.8).toFixed(3)})`;
+    rocheD.style.transform = `translate3d(${(ecart * 0.5 * L).toFixed(1)}px, ${(ecart * 0.2 * H).toFixed(1)}px, 0) scale(${(1 + ecart * 0.8).toFixed(3)})`;
+
+    // Le premier texte s'efface.
+    const part = etape(p, 0.03, 0.17);
+    acte1.style.opacity = 1 - part;
+    acte1.style.transform = `translate3d(0, ${(-part * 46).toFixed(1)}px, 0)`;
+    acte1.style.visibility = part >= 1 ? 'hidden' : '';
+    descendre.style.opacity = 1 - etape(p, 0, 0.05);
+
+    // Le cellulaire sort du noir de la grotte et vient vers nous.
+    const hauteurPhoto = L / H > photo.ratio ? L / photo.ratio : H;
+    const bouche = photo.hauteurBouche * hauteurPhoto;
+    const petit = (bouche * 0.42) / (tel.offsetHeight || 1);
+    const sorti = entreSort(etape(p, 0.17, 0.6));
+    const taille = melange(petit, 1, sorti);
+    const x = melange(photo.mx * L, sortie.offsetLeft, sorti);
+    const y = melange((photo.my + 0.03) * H, sortie.offsetTop, sorti);
+    sortie.style.opacity = etape(p, 0.13, 0.07);
+    sortie.style.transform = `translate3d(${(x - sortie.offsetLeft).toFixed(1)}px, ${(y - sortie.offsetTop).toFixed(1)}px, 0) rotate(${((1 - sorti) * -7).toFixed(2)}deg) scale(${taille.toFixed(4)})`;
+    tel.style.setProperty('--nuit', (0.9 * (1 - sort(etape(p, 0.17, 0.42)))).toFixed(3));
+
+    // Le deuxième texte arrive à côté du cellulaire.
+    const dit = sort(etape(p, 0.72, 0.16));
+    acte2.style.opacity = dit;
+    acte2.style.transform = `translate3d(0, ${((1 - dit) * 34).toFixed(1)}px, 0)`;
+    acte2.style.visibility = dit > 0 ? 'visible' : 'hidden';
+
+    // La scène se fond dans la page.
+    fondu.style.opacity = etape(p, 0.9, 0.1);
   }
 
-  /** Dessine l'entrée à l'instant t (en millisecondes). */
-  function image(t) {
-    noir.style.opacity = 1 - etape(t, 150, 900);
-
-    for (const [groupe, debut, duree, grandeur] of couches) {
-      const p = entreSort(etape(t, debut, duree));
-      const s = Math.exp(p * Math.log(grandeur));
-      groupe.setAttribute('transform', `translate(800 560) scale(${s.toFixed(4)}) translate(-800 -560)`);
-      groupe.style.opacity = 1 - etape(t, debut + duree * 0.82, duree * 0.18);
-    }
-
-    // Le personnage : de la bouche de la grotte jusqu'à sa place dans le logo.
-    const cadre = logo.getBoundingClientRect();
-    const scene = grotte.getBoundingClientRect();
-    const k = cadre.width / 500; // pixels par unité du logo
-    const finX = cadre.left + 110 * k;
-    const finY = cadre.top + 109 * k;
-    const bouche = Math.max(scene.width / 1600, scene.height / 1000); // échelle du dessin de la roche
-    const departX = scene.left + scene.width / 2;
-    const departY = scene.top + scene.height / 2 + 100 * bouche;
-    const petit = (110 * bouche) / (170 * k); // il tient debout dans la bouche du fond
-
-    const approche = sort(etape(t, 500, 1300));
-    const sortie = entreSort(etape(t, 2300, 2100));
-    const taille = melange(melange(petit * 0.5, petit, approche), 1, sortie);
-    const marche = 1 - etape(t, 4200, 300);
-    const pas = Math.sin(t / 105) * marche;
-    const x = melange(departX, finX, sortie);
-    const y = melange(departY - (1 - approche) * 26 * bouche, finY, sortie) - Math.abs(pas) * 5 * k * taille;
-    const penche = pas * 3.2;
-    perso.style.opacity = etape(t, 450, 500);
-    perso.setAttribute(
-      'transform',
-      `translate(${((x - finX) / k).toFixed(2)} ${((y - finY) / k).toFixed(2)}) translate(100 105) rotate(${penche.toFixed(2)}) scale(${taille.toFixed(4)}) translate(-100 -105)`,
-    );
-    poseBras(t >= 4250 ? rebond(etape(t, 4250, 800)) : 0, pas * 3);
-
-    TRAITS.forEach(([debut, duree], i) => {
-      const p = sort(etape(t, debut, duree));
-      lettres[i].style.opacity = t >= debut ? 1 : 0;
-      lettres[i].style.strokeDashoffset = 1 - p;
-    });
-    const point = etape(t, 5330, 320);
-    pointI.style.opacity = point > 0 ? 1 : 0;
-    pointI.style.transform = `scale(${point > 0 ? rebond(point) : 0})`;
-
-    leverAstre = (1 - sort(etape(t, 3300, 2600))) * 180;
-    parallaxe();
+  function avancement() {
+    const cadre = grotte.getBoundingClientRect();
+    const course = cadre.height - window.innerHeight;
+    return course > 0 ? borne(-cadre.top / course) : 0;
   }
 
-  function finir() {
-    if (!racine.classList.contains('intro')) return;
-    racine.classList.remove('intro');
-    racine.classList.add('pret');
-    leverAstre = 0;
-    perso.removeAttribute('transform');
-    perso.style.opacity = '';
-    poseBras(1, 0);
-    for (const el of [...lettres, pointI]) el.removeAttribute('style');
-    parallaxe();
-    for (const type of ['wheel', 'touchmove', 'keydown']) window.removeEventListener(type, finir);
+  // Le défilement donne la cible ; on la rejoint en douceur, comme une caméra sur rail.
+  let p = 0;
+  let enCours = false;
+  function suivre() {
+    const cible = avancement();
+    p += (cible - p) * 0.16;
+    if (Math.abs(cible - p) < 0.0004) p = cible;
+    rendre(p);
+    if (p !== cible) requestAnimationFrame(suivre);
+    else enCours = false;
   }
-
-  function jouer() {
-    window.scrollTo(0, 0);
-    const depart = performance.now();
-    const tic = (maintenant) => {
-      if (!racine.classList.contains('intro')) return;
-      const t = maintenant - depart;
-      image(t);
-      if (t >= DUREE) finir();
-      else requestAnimationFrame(tic);
-    };
-    image(0);
-    requestAnimationFrame(tic);
-    for (const type of ['wheel', 'touchmove', 'keydown']) window.addEventListener(type, finir, { passive: true });
-    grotte.querySelector('.passer').addEventListener('click', finir);
+  function parallaxe() {
+    if (!anime || enCours) return;
+    enCours = true;
+    requestAnimationFrame(suivre);
   }
 
   // ---------- Le défilement ----------
 
-  const plans = [...grotte.querySelectorAll('[data-par]')].map((el) => [el, Number(el.dataset.par)]);
-  const contenu = grotte.querySelector('.grotte-contenu');
   const manifeste = document.querySelector('[data-manifeste]');
   const mots = manifeste ? [...manifeste.querySelectorAll('.mot')] : [];
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function parallaxe() {
-    const y = reduit ? 0 : Math.min(window.scrollY, grotte.offsetHeight);
-    for (const [el, force] of plans) {
-      const lever = el === astre ? leverAstre : 0;
-      el.style.transform = `translate3d(0, ${(y * force + lever).toFixed(1)}px, 0)`;
-    }
-    if (!racine.classList.contains('intro')) contenu.style.transform = y ? `translate3d(0, ${(y * -0.12).toFixed(1)}px, 0)` : '';
-  }
 
   function dire() {
     if (!mots.length) return;
@@ -154,11 +121,11 @@
 
   let attendu = false;
   function auDefilement() {
+    parallaxe();
     if (attendu) return;
     attendu = true;
     requestAnimationFrame(() => {
       attendu = false;
-      parallaxe();
       dire();
     });
   }
@@ -199,9 +166,11 @@
   window.addEventListener('resize', auDefilement);
   dire();
 
-  // Pour filmer ou vérifier l'entrée image par image.
-  window.tribuEntree = { image, finir, DUREE };
+  // Pour vérifier le hero à un avancement précis, sans défiler.
+  window.tribuGrotte = { rendre };
 
-  if (racine.classList.contains('intro')) jouer();
-  else parallaxe();
+  if (anime) {
+    p = avancement();
+    rendre(p);
+  }
 })();

@@ -2,26 +2,17 @@
    (kit de marque). On n'anime que transform et opacity, sauf le tracé des traits de pinceau. */
 
 :root {
-  --ciel-haut: #F9E4BC;
-  --ciel-bas: #F6ECD8;
-  --astre: #E8B05C;
-  --colline-1: #E8D2A8;
-  --colline-2: #DCC190;
   --tete: #A0452E;
+  --fond-page: #F3EBDD;
   --tel: #1F1A17;
   --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
   --doux: cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ciel-haut: #0B0908;
-    --ciel-bas: #1B1511;
-    --astre: #F4EEE3;
-    --colline-1: #2B221C;
-    --colline-2: #201A16;
     --tel: #3D352F;
+    --fond-page: #14110F;
   }
-  .accueil .etoiles { display: block; }
 }
 
 .reserve { position: absolute; }
@@ -36,96 +27,120 @@
 .accueil .entete .marque { visibility: hidden; }
 .accueil .pied { max-width: 1180px; }
 
-/* ---------- La grotte ---------- */
+/* ---------- La grotte ----------
+   Une photo en couches : la falaise (fond), la braise et la poussière, le cellulaire,
+   les rochers d'avant-plan. accueil.js fait avancer la caméra avec le défilement. */
 
-.grotte {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: max(100dvh, 640px);
-  display: grid;
-  align-items: center;
-  background: linear-gradient(var(--ciel-haut), var(--ciel-bas) 70%);
+.grotte { position: relative; background: #14110F; }
+.defile .grotte { height: 340vh; height: 340svh; }
+.grotte-scene {
+  --mx: 50%; --my: 57%;
+  --texte: #F6EFE3; --texte-doux: #E9DCC6; --accent: #B4502F; --sur-accent: #FFF8EE; --bordure: rgba(246, 239, 227, 0.5);
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 100vh; height: 100svh; min-height: 560px;
+  color: var(--texte);
 }
-.dehors, .roche { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dehors { z-index: -1; }
-.dehors [data-par], .astre { will-change: transform; }
-.etoiles { display: none; fill: #F6EFE3; }
-.astre .disque { fill: var(--astre); }
-.astre .halo { fill: var(--astre); opacity: 0.2; }
-.c1 { fill: var(--colline-1); }
-.c2 { fill: var(--colline-2); }
-.c3 { fill: var(--fond); }
+.defile .grotte-scene { position: sticky; top: 0; }
+.plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plan-fond, .braise-fond { transform-origin: var(--mx) var(--my); will-change: transform; }
+.plan-fond img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--mx) var(--my); transform-origin: var(--mx) var(--my); animation: respire 16s ease-in-out infinite alternate; }
+@keyframes respire { to { transform: scale(1.045); } }
+.braise-fond {
+  background: radial-gradient(ellipse 9% 10% at var(--mx) calc(var(--my) + 9%), rgba(232, 135, 90, 0.75), rgba(160, 69, 46, 0.25) 55%, transparent 100%);
+  mix-blend-mode: screen; animation: vacille 1.7s ease-in-out infinite alternate;
+}
+@keyframes vacille { 0% { opacity: 0.5; } 35% { opacity: 1; } 60% { opacity: 0.65; } 100% { opacity: 0.9; } }
+.poussiere { pointer-events: none; }
+.poussiere i {
+  position: absolute; left: var(--mx); top: calc(var(--my) + 6%); width: var(--d); height: var(--d); border-radius: 50%;
+  background: #F4C98A; opacity: 0; animation: poussiere var(--t) ease-out calc(var(--i) * -0.83s) infinite;
+}
+@keyframes poussiere { 0% { opacity: 0; transform: none; } 14% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
+.voile { background: linear-gradient(90deg, rgba(20, 17, 15, 0.82) 0%, rgba(20, 17, 15, 0.5) 34%, rgba(20, 17, 15, 0) 60%), linear-gradient(180deg, rgba(20, 17, 15, 0.45), rgba(20, 17, 15, 0) 22%); }
 
 .grotte-contenu {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 104px 24px 150px;
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: start;
+  padding: 96px max(24px, calc((100vw - 1132px) / 2)) 90px;
 }
-.logo { margin: 0 0 20px -14px; line-height: 0; }
-.logo svg { display: block; width: clamp(250px, 42vw, 560px); height: auto; overflow: visible; color: var(--texte); }
+.grotte-contenu > * { max-width: 520px; }
+.acte-2 { display: none; }
+.defile .acte-2 { display: grid; opacity: 0; visibility: hidden; }
+.logo { margin: 0 0 22px -12px; line-height: 0; }
+.mot-tribu { display: block; height: auto; overflow: visible; color: var(--texte); }
+.logo .mot-tribu { width: clamp(230px, 36vw, 500px); }
 .pinceau { fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
 .pinceau.gros { stroke-width: 22; }
-.lettre { stroke-dasharray: 1; }
-.mot-tribu .tete { fill: var(--tete); }
-.mot-tribu { color: var(--texte); }
+.mot-tribu .tete { fill: var(--tete); transform-box: fill-box; transform-origin: center; }
 .point-i { fill: currentColor; transform-box: fill-box; transform-origin: center; }
-#perso { will-change: transform; }
+/* Le logo du hero se peint à l'arrivée. */
+.logo .lettre { stroke-dasharray: 1; animation: peint 0.55s var(--doux) backwards; }
+.logo .lettre:nth-of-type(1) { animation-duration: 0.7s; animation-delay: 0.25s; }
+.logo .lettre:nth-of-type(2) { animation-delay: 0.8s; }
+.logo .lettre:nth-of-type(3) { animation-delay: 1.05s; }
+.logo .lettre:nth-of-type(4) { animation-delay: 1.3s; }
+.logo .lettre:nth-of-type(5) { animation-delay: 1.65s; }
+.logo .tete { animation: eclot 0.5s var(--ressort) 0.1s backwards; }
+.logo .point-i { animation: eclot 0.4s var(--ressort) 1.25s backwards; }
+@keyframes peint { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+.acte-1 > :not(.logo) { animation: monte 0.9s var(--doux) 1.5s backwards; }
+.acte-1 > .sous-titre { animation-delay: 1.6s; }
+.acte-1 > .boutons { animation-delay: 1.7s; }
+.acte-1 > .petit { animation-delay: 1.8s; }
+.accueil .entete { animation: monte 0.9s var(--doux) 1.2s backwards; }
+.accueil .entete nav a { color: #F6EFE3; }
+@keyframes monte { from { opacity: 0; transform: translateY(22px); } }
 
-.grotte .accroche { font-size: clamp(24px, 3.4vw, 40px); letter-spacing: -0.02em; max-width: 18ch; }
-.grotte .sous-titre { margin: 12px 0 28px; max-width: 34ch; }
-.grotte .boutons { justify-content: flex-start; }
-.grotte .petit { margin: 16px 0 0; }
+.grotte .accroche { font-size: clamp(24px, 3.2vw, 40px); letter-spacing: -0.02em; max-width: 17ch; }
+.grotte .sous-titre { margin: 12px 0 28px; max-width: 32ch; color: var(--texte-doux); }
+.grotte .boutons { justify-content: flex-start; pointer-events: auto; }
+.grotte .petit { margin: 16px 0 0; color: var(--texte-doux); }
+.grotte .surtitre { color: #E8B05C; margin-bottom: 14px; }
+.acte-2 h2 { font: 400 clamp(46px, 6.2vw, 92px)/0.94 "Caveat Brush", cursive; margin: 0; max-width: 9ch; }
 .bouton { transition: transform 0.25s var(--doux); }
 a.bouton:hover { transform: translateY(-2px); }
 a.bouton:active { transform: scale(0.98); }
 
-.roche { z-index: 2; display: none; }
-.roche g { will-change: transform; }
-.p1 { fill: #6B4A35; }
-.p2 { fill: #3E2C22; }
-.p3 { fill: #211915; }
-.arete { fill: none; stroke: #E8B05C; stroke-width: 5; opacity: 0.32; }
-.peint { opacity: 0.92; }
-.peint.ocre-rouge { fill: #A0452E; }
-.peint.ocre-jaune { fill: #C8963E; }
-.trait { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
-.trait.ocre-rouge { stroke: #A0452E; }
-.trait.ocre-jaune { stroke: #C8963E; }
-.peint-humains { --h-corps: #E4D6BE; opacity: 0.9; }
-.lueur-feu { animation: vacille 1.7s ease-in-out infinite alternate; }
-@keyframes vacille { 0% { opacity: 0.55; } 35% { opacity: 1; } 60% { opacity: 0.7; } 100% { opacity: 0.95; } }
-
-.noir { position: absolute; inset: 0; z-index: 3; background: #0B0807; opacity: 0; pointer-events: none; display: none; }
-.passer {
-  position: absolute; z-index: 4; right: 20px; bottom: 20px; display: none;
-  min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
-  font: 500 14px/1 Inter, system-ui, sans-serif; color: #F6EFE3;
-  background: rgba(246, 239, 227, 0.12); border: 1px solid rgba(246, 239, 227, 0.3);
+/* Le cellulaire qui sort de la grotte. */
+.sortie { position: absolute; left: 68%; top: 53%; width: 0; height: 0; display: none; will-change: transform; }
+.defile .sortie { display: block; opacity: 0; }
+.sortie .tel-hero {
+  --fond: #F3EBDD; --surface: #FFFBF4; --bordure: #D9CCB6; --texte: #1F1A17; --texte-doux: #4A3D33; --accent: #A0452E; --sur-accent: #FFF8EE; --tel: #1F1A17;
+  position: absolute; left: 0; top: 0; width: min(310px, 37vh); color: var(--texte);
+  transform: translate(-50%, -50%); box-shadow: 0 60px 90px -30px rgba(11, 8, 7, 0.85), 0 0 0 1px rgba(246, 239, 227, 0.14);
 }
-.passer:hover { background: rgba(246, 239, 227, 0.22); }
+.tel-hero::after { content: ""; position: absolute; inset: 0; background: #0B0807; opacity: var(--nuit, 0); pointer-events: none; }
+.tel-entete { padding: 16px 0 2px; }
+.tel-entete .mot-tribu { width: 86px; margin: 0 auto; }
+.tel-hero .fil { animation: none; padding-top: 10px; }
 
+.roche { inset: auto; bottom: -5%; width: 40vw; min-width: 300px; height: auto; pointer-events: none; will-change: transform; }
+.roche-gauche { left: -7vw; transform-origin: 0 100%; }
+.roche-droite { right: -7vw; transform-origin: 100% 100%; }
+.fondu { background: linear-gradient(to top, var(--fond-page, #F3EBDD) 4%, transparent 52%); opacity: 0; pointer-events: none; }
 .descendre {
-  position: absolute; right: 32px; bottom: 30px; display: flex; align-items: center; gap: 10px;
-  font: 400 22px/1 "Caveat Brush", cursive; color: var(--texte); text-decoration: none;
+  position: absolute; left: 50%; bottom: 22px; translate: -50% 0; margin: 0; display: none; align-items: center; gap: 10px;
+  font: 400 22px/1 "Caveat Brush", cursive; color: #F6EFE3; white-space: nowrap; animation: monte 0.9s var(--doux) 2.2s backwards;
 }
-.descendre svg { width: 20px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; animation: pioche 1.8s ease-in-out infinite; }
+.defile .descendre { display: flex; }
+.descendre svg { width: 20px; height: 34px; fill: none; stroke: #E8B05C; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; animation: pioche 1.8s ease-in-out infinite; }
 @keyframes pioche { 50% { transform: translateY(7px); } }
 
-/* Pendant l'entrée : la roche couvre tout, le reste attend. */
-.intro .roche, .intro .noir, .intro .passer { display: block; }
-.intro .noir { opacity: 1; }
-.intro .apres, .intro .entete { opacity: 0; }
-.intro #perso { opacity: 0; }
-.intro .lettre, .intro .point-i { opacity: 0; }
-.pret .apres { animation: monte 0.9s var(--doux) backwards; }
-.pret .sous-titre.apres { animation-delay: 0.1s; }
-.pret div.apres { animation-delay: 0.2s; }
-.pret .petit.apres { animation-delay: 0.3s; }
-.pret .descendre.apres { animation-delay: 0.6s; }
-.pret .entete { animation: monte 0.9s var(--doux) 0.3s backwards; }
-@keyframes monte { from { opacity: 0; transform: translateY(22px); } }
+@media (max-aspect-ratio: 4/5) {
+  .grotte-scene { --mx: 50.5%; --my: 59%; }
+  .voile { background: linear-gradient(180deg, rgba(20, 17, 15, 0.86) 0%, rgba(20, 17, 15, 0.55) 34%, rgba(20, 17, 15, 0) 54%); }
+  .grotte-contenu { align-content: start; padding: 84px 24px 0; }
+  .logo { margin-left: -6px; margin-bottom: 14px; }
+  .logo .mot-tribu { width: min(58vw, 250px); }
+  .grotte .sous-titre { margin-bottom: 20px; }
+  .sortie { left: 50%; top: 71%; }
+  .sortie .tel-hero { width: min(220px, 26vh); }
+  .acte-2 h2 { max-width: 12ch; font-size: clamp(40px, 11vw, 56px); }
+  .acte-2 .sous-titre { margin-bottom: 14px; }
+  .acte-2 .bouton-second { display: none; }
+  .roche { width: 66vw; bottom: -3%; }
+  .roche-gauche { left: -22vw; }
+  .roche-droite { right: -22vw; }
+}
 
 /* ---------- Le manifeste ---------- */
 
@@ -352,9 +367,6 @@ a.bouton:active { transform: scale(0.98); }
 /* ---------- Petits écrans ---------- */
 
 @media (max-width: 800px) {
-  .grotte-contenu { padding: 96px 24px 130px; }
-  .logo { margin-left: -8px; }
-  .descendre { right: auto; left: 24px; bottom: 24px; }
   .trait-app, .trait-app.droite { grid-template-columns: 1fr; gap: 36px; }
   .trait-app.droite .trait-texte { order: 0; }
   .scene { min-height: 0; }
@@ -367,4 +379,5 @@ a.bouton:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .chrono, .declencheur { opacity: 0; }
+  .logo .lettre { stroke-dasharray: none; }
 }

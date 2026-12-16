@@ -1,7 +1,7 @@
 // Page d'accueil de Tribu : la sortie de la grotte, puis le concept en scènes animées.
 //
-// Tout est dessiné en SVG à partir du kit de marque (design/brand/) : aucune image,
-// aucune dépendance. L'animation vit dans static/accueil.js, le style dans static/accueil.css.
+// Le hero est une photo de grotte en couches (static/grotte/, générée avec Nano Banana 3) ;
+// le reste est dessiné en SVG à partir du kit de marque (design/brand/). Aucune dépendance. L'animation vit dans static/accueil.js, le style dans static/accueil.css.
 
 /** Générateur pseudo-aléatoire à graine fixe : le site se construit toujours pareil. */
 function hasard(graine) {
@@ -14,64 +14,11 @@ function hasard(graine) {
   };
 }
 
-const CX = 800;
-const CY = 560;
 const f = (n) => Math.round(n * 10) / 10;
-
-/** Bouche de grotte : une arche irrégulière autour de (CX, CY), au sol aplati. */
-function bouche(rayon, graine) {
-  const alea = hasard(graine);
-  const n = 30;
-  const points = [];
-  for (let i = 0; i < n; i++) {
-    const angle = (i / n) * Math.PI * 2;
-    const bruit = 0.86 + alea() * 0.28;
-    const x = CX + Math.cos(angle) * rayon * 0.88 * bruit;
-    let y = CY + Math.sin(angle) * rayon * 1.06 * bruit;
-    const sol = CY + rayon * (0.66 + alea() * 0.05);
-    if (y > sol) y = sol;
-    points.push([x, y]);
-  }
-  // Courbes passant par les milieux : un contour de roche, sans angles durs.
-  const milieu = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  const depart = milieu(points[n - 1], points[0]);
-  let d = `M${f(depart[0])} ${f(depart[1])}`;
-  for (let i = 0; i < n; i++) {
-    const m = milieu(points[i], points[(i + 1) % n]);
-    d += ` Q${f(points[i][0])} ${f(points[i][1])} ${f(m[0])} ${f(m[1])}`;
-  }
-  return d + ' Z';
-}
-
-const paroi = (rayon, graine) => `M-400 -400 H2000 V1400 H-400 Z ${bouche(rayon, graine)}`;
 
 /** Le T humain du logo, en petit, pour les peintures et les scènes. */
 const humain = (x, y, taille, classe = '') =>
   `<use href="#humain" x="${f(x - taille * 0.4)}" y="${f(y - taille * 0.5)}" width="${f(taille * 0.8)}" height="${taille}"${classe ? ` class="${classe}"` : ''}/>`;
-
-/** Main peinte (reprise de l'icône « Mon profil »). */
-const main = (x, y, taille, rotation) =>
-  `<g transform="translate(${x} ${y}) rotate(${rotation}) scale(${taille}) translate(-50 -62)"><rect x="26" y="52" width="48" height="50" rx="20"/><rect x="28" y="14" width="11" height="48" rx="5.5" transform="rotate(-6 33 60)"/><rect x="41" y="6" width="11" height="54" rx="5.5"/><rect x="54" y="12" width="11" height="50" rx="5.5" transform="rotate(5 59 60)"/><rect x="64" y="28" width="10" height="38" rx="5" transform="rotate(14 69 64)"/><rect x="24" y="52" width="11" height="38" rx="5.5" transform="rotate(-38 29 88)"/></g>`;
-
-function peinturesMilieu() {
-  return `<g class="peint ocre-rouge">${main(430, 330, 0.75, -14)}${main(1210, 300, 0.6, 12)}${main(1120, 800, 0.55, 150)}</g>
-<g class="peint ocre-jaune">${main(520, 250, 0.55, 8)}${main(390, 760, 0.6, -160)}</g>
-<g class="trait ocre-jaune"><path d="M1180 520 c20 -26 54 -8 44 20 c-8 22 -40 22 -44 0 c-2 -30 30 -52 62 -40 c36 14 40 62 10 84"/></g>
-<g class="trait ocre-rouge"><path d="M330 520 l22 -26 l22 26 l22 -26 l22 26 l22 -26"/></g>`;
-}
-
-function peinturesDevant() {
-  const tribu = [
-    [200, 420, 74], [262, 432, 60], [316, 424, 68], [372, 436, 50],
-    [1290, 640, 66], [1350, 652, 52], [1404, 644, 62],
-  ]
-    .map(([x, y, t], i) => humain(x, y, t, i % 3 === 1 ? 'tete-jaune' : ''))
-    .join('');
-  const points = Array.from({ length: 9 }, (_, i) => `<circle cx="${1240 + i * 26}" cy="${250 + Math.round(Math.sin(i * 0.9) * 10)}" r="7"/>`).join('');
-  return `<g class="peint-humains">${tribu}</g>
-<g class="peint ocre-rouge">${points}${main(160, 740, 0.9, -20)}</g>
-<g class="trait ocre-jaune"><path d="M1180 380 c40 -30 90 -34 132 -18 c20 8 34 26 42 46 l-12 2 c6 16 6 34 4 52 l-14 -34 c-30 8 -70 8 -100 0 l-10 34 c-6 -18 -8 -34 -4 -52 c-14 -6 -26 -16 -38 -30 z"/></g>`;
-}
 
 const ICONES = {
   accueil: '<path d="M5 54 C9 30 19 12 32 10 C45 12 55 30 59 54"/><path d="M19 54 C21 40 25 31 32 29 C39 31 43 40 45 54"/><path class="plein-accent" d="M32 40 C36 44 37 48 35 51 C34 53 30 53 29 51 C27 48 28 44 32 40 Z"/><path d="M3 55 L61 55"/>',
@@ -149,6 +96,24 @@ function sceneFil() {
 </div>`;
 }
 
+/** Le cellulaire qui sort de la grotte : l'accueil de l'app, avec son fil. */
+function telephoneFil() {
+  const pubs = [
+    { initiales: 'MT', teinte: 'a-rouge', nom: 'Maëlle Tanguay', quand: 'il y a 6 min', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
+    { initiales: 'OB', teinte: 'a-jaune', nom: 'Olivier Brisebois', quand: 'il y a 2 h', image: tableauLac },
+    { initiales: 'NC', teinte: 'a-sienne', nom: 'Noémie Charest', quand: 'hier, 19 h 42', texte: 'Souper de fête chez maman. On était onze autour de la table.' },
+  ]
+    .map(publication)
+    .join('\n');
+  return `<div class="tel tel-hero">
+    <div class="tel-ecran">
+      <div class="tel-entete">${motTribu()}</div>
+      <div class="fil">${pubs}</div>
+      <div class="barre">${icone('accueil')}${icone('decouverte')}<span class="plus">${icone('creer')}</span>${icone('jaime')}${icone('moi')}</div>
+    </div>
+  </div>`;
+}
+
 function sceneCreer() {
   return `<div class="scene scene-creer" data-scene>
   <div class="tel">
@@ -223,10 +188,9 @@ function feuDeCamp() {
 }
 
 /** Le logo : le T humain suivi de « ribu », peint au même pinceau que le kit de marque. */
-function motTribu({ anime = false } = {}) {
-  const id = (nom) => (anime ? ` id="${nom}"` : '');
+function motTribu() {
   return `<svg class="mot-tribu" viewBox="-10 -4 500 208" role="img" aria-label="Tribu"><title>Tribu</title>
-      <g${id('perso')}><circle class="tete" cx="100" cy="40" r="17"/><path${id('bras')} class="pinceau gros" d="M42 82 C78 72 122 72 158 80"/><path class="pinceau gros" d="M100 84 C97 112 103 140 100 170"/></g>
+      <circle class="tete" cx="100" cy="40" r="17"/><path class="pinceau gros lettre" pathLength="1" d="M42 82 C78 72 122 72 158 80 M100 84 C97 112 103 140 100 170"/>
       <path class="pinceau lettre" pathLength="1" d="M168 106 C167 128 169 150 168 170 M169 132 C173 114 187 104 208 107"/>
       <path class="pinceau lettre" pathLength="1" d="M240 106 C239 128 241 150 240 170"/>
       <circle class="point-i" cx="240" cy="72" r="12"/>
@@ -270,42 +234,47 @@ function trait({ numero, titre, texte, scene, sens }) {
 
 /** Les balises à mettre dans <head> pour la page d'accueil. */
 export const teteAccueil = `<link rel="stylesheet" href="/accueil.css">
-<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');</script>
+<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('defile');</script>
 <script src="/accueil.js" defer></script>`;
 
 /** Le corps de la page d'accueil. `boutons` est le bloc de téléchargement de build.mjs. */
 export function corpsAccueil({ boutons }) {
-  const etoiles = (() => {
+  const poussiere = (() => {
     const alea = hasard(77);
-    return Array.from({ length: 46 }, () => `<circle cx="${Math.round(alea() * 1600)}" cy="${Math.round(alea() * 560)}" r="${f(1 + alea() * 2.2)}" opacity="${f(0.35 + alea() * 0.6)}"/>`).join('');
+    return Array.from({ length: 16 }, (_, i) => `<i style="--i:${i};--x:${Math.round((alea() - 0.5) * 34)}vw;--y:${Math.round(-12 - alea() * 34)}vh;--t:${f(5 + alea() * 6)}s;--d:${f(2 + alea() * 4)}px"></i>`).join('');
   })();
 
   return `<svg class="reserve" width="0" height="0" aria-hidden="true"><symbol id="humain" viewBox="20 0 160 200"><circle class="h-tete" cx="100" cy="40" r="17"/><path class="h-corps" d="M42 82 C78 72 122 72 158 80 M100 84 C97 112 103 140 100 170"/></symbol></svg>
 <main>
 <section class="grotte" id="grotte">
-  <svg class="dehors" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <g class="etoiles" data-par="0.1">${etoiles}</g>
-    <g class="astre" data-par="0.42"><circle class="halo" cx="1150" cy="350" r="190"/><circle class="disque" cx="1150" cy="350" r="104"/></g>
-    <path class="colline c1" data-par="0.26" d="M-40 690 C180 630 380 660 560 690 C760 722 900 600 1100 612 C1300 624 1450 684 1640 646 V1400 H-40 Z"/>
-    <path class="colline c2" data-par="0.14" d="M-40 800 C240 742 420 792 640 800 C900 810 1100 722 1300 742 C1440 756 1540 792 1640 778 V1400 H-40 Z"/>
-    <path class="colline c3" d="M-40 912 C300 872 600 900 900 890 C1200 880 1400 910 1640 890 V1400 H-40 Z"/>
-  </svg>
-  <div class="grotte-contenu">
-    <h1 class="logo">${motTribu({ anime: true })}</h1>
-    <p class="accroche apres">Le réseau social de tes vraies personnes.</p>
-    <p class="sous-titre apres">200 proches au maximum. Pas d’algorithme, pas de pub.</p>
-    <div class="apres">${boutons}</div>
-    <p class="petit apres">Pour iPhone. Réservé aux 16 ans et plus.</p>
+  <div class="grotte-scene">
+    <picture class="plan plan-fond">
+      <source media="(max-aspect-ratio: 4/5)" srcset="/grotte/falaise-portrait.webp">
+      <source media="(max-width: 1500px)" srcset="/grotte/falaise-1440.webp">
+      <img src="/grotte/falaise-2400.webp" alt="" width="2400" height="1350" fetchpriority="high">
+    </picture>
+    <div class="plan braise-fond" aria-hidden="true"></div>
+    <div class="plan poussiere" aria-hidden="true">${poussiere}</div>
+    <div class="plan voile" aria-hidden="true"></div>
+    <div class="grotte-contenu acte-1">
+      <h1 class="logo">${motTribu()}</h1>
+      <p class="accroche">Le réseau social de tes vraies personnes.</p>
+      <p class="sous-titre">200 proches au maximum. Pas d’algorithme, pas de pub.</p>
+      ${boutons}
+      <p class="petit">Pour iPhone. Réservé aux 16 ans et plus.</p>
+    </div>
+    <div class="sortie" aria-hidden="true">${telephoneFil()}</div>
+    <div class="grotte-contenu acte-2">
+      <p class="surtitre">Sors de la grotte</p>
+      <h2>Toute ta tribu, dans ta main.</h2>
+      <p class="sous-titre">Tes proches, leurs nouvelles, dans l’ordre. Rien d’autre.</p>
+      ${boutons}
+    </div>
+    <img class="plan roche roche-gauche" src="/grotte/roche-gauche.webp" alt="" width="1018" height="768">
+    <img class="plan roche roche-droite" src="/grotte/roche-droite.webp" alt="" width="1050" height="740">
+    <div class="plan fondu" aria-hidden="true"></div>
+    <p class="descendre" aria-hidden="true"><span>Défile pour entrer</span><svg viewBox="0 0 24 40"><path d="M12 3 C11 14 13 24 12 36 M4 27 L12 37 L20 27"/></svg></p>
   </div>
-  <svg class="roche" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><radialGradient id="lueur-feu" cx="0.2" cy="0.95" r="0.75"><stop offset="0" stop-color="#E07A4A" stop-opacity="0.5"/><stop offset="0.5" stop-color="#A0452E" stop-opacity="0.16"/><stop offset="1" stop-color="#A0452E" stop-opacity="0"/></radialGradient></defs>
-    <g id="roche-1"><path class="paroi p1" fill-rule="evenodd" d="${paroi(150, 3)}"/><path class="arete" d="${bouche(150, 3)}"/></g>
-    <g id="roche-2"><path class="paroi p2" fill-rule="evenodd" d="${paroi(245, 8)}"/><path class="arete" d="${bouche(245, 8)}"/>${peinturesMilieu()}</g>
-    <g id="roche-3"><path class="paroi p3" fill-rule="evenodd" d="${paroi(350, 21)}"/>${peinturesDevant()}<rect class="lueur-feu" x="-400" y="-400" width="2400" height="1800" fill="url(#lueur-feu)"/></g>
-  </svg>
-  <div class="noir" aria-hidden="true"></div>
-  <button class="passer" type="button">Passer l’entrée</button>
-  <a class="descendre apres" href="#manifeste"><span>Sors de la grotte</span><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 3 C11 14 13 24 12 36 M4 27 L12 37 L20 27"/></svg></a>
 </section>
 
 <section class="manifeste" id="manifeste">

@@ -16,7 +16,7 @@ node web/build.mjs
 npx serve web/dist
 ```
 
-L'accueil s'ouvre sur la sortie de la grotte (couches de roche en SVG, pilotées par `accueil.js`), puis présente le concept en scènes animées qui démarrent au défilement. Tout est dessiné à partir du kit de marque, sans image ni dépendance. Sans JavaScript ou avec « réduire les animations », la page s'affiche dans son état final.
+L'accueil s'ouvre sur une photo de la grotte peinte (générée avec Nano Banana 3, découpée en plans dans `static/grotte/` : falaise, roches d'avant-plan). La section est épinglée et le défilement sert de ligne du temps : la caméra avance vers l'entrée, les roches s'écartent et le téléphone sort de la grotte (`accueil.js`, `window.tribuGrotte.rendre(p)` avec p de 0 à 1 pour dessiner un instant précis). Le reste présente le concept en scènes animées dessinées à partir du kit de marque, sans dépendance. Sans JavaScript ou avec « réduire les animations », le hero reste une image fixe avec le texte.
 
 Les couleurs et typos viennent du kit de marque (`design/brand/tokens/tokens.json`). Le lien App Store se met dans `SITE.appStore` (`build.mjs`) dès que la fiche est publiée.
 
