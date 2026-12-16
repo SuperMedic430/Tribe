@@ -283,7 +283,7 @@ function pourquoi() {
       <p class="surtitre">Pourquoi 200</p>
       <h2>200 liens, pas un de plus.</h2>
       <p class="chapeau">Parce que ta tête s’arrête là.</p>
-      <p>Un humain entretient environ <strong>150 relations stables</strong>. Tribu en permet 200 : ta vraie vie, plus une petite marge.</p>
+      <p>Selon l’anthropologue Robin Dunbar, un humain entretient environ <strong>150 relations stables</strong>. Tribu en permet 200 : ta vraie vie, plus une petite marge.</p>
       <p>À 200, <strong>tu vois tout</strong>, dans l’ordre. Pas besoin d’algorithme.</p>
     </div>
     ${sceneDeuxCents()}

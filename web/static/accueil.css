@@ -491,7 +491,7 @@ a.bouton:active { transform: scale(0.98); }
 @media (max-width: 800px) {
   .pourquoi-cadre { grid-template-columns: 1fr; }
   .pourquoi-cadre { gap: 14px; padding-top: 24px; padding-bottom: 24px; }
-  .pourquoi .scene-200 svg { width: min(100%, 38svh); }
+  .pourquoi .scene-200 svg { width: min(100%, 34svh); }
   .paliers { margin-top: 8px; }
   .tuile, .tuile.large, .tuile:nth-child(n) { grid-column: span 6; }
   .tuile:nth-child(5) { display: block; }
