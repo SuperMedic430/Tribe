@@ -60,6 +60,8 @@ Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM
 >
 > Retrouve tes proches par leur nom d'utilisateur, ou montre-leur ton code d'invitation.
 >
+> Tribu est sur invitation pour l'instant : il faut avoir été invité par courriel pour ouvrir un compte.
+>
 > Tribu est réservée aux 18 ans et plus.
 >
 > Conditions d'utilisation : https://matribuapp.com/conditions
@@ -129,7 +131,9 @@ Notes (en anglais, la révision se fait en anglais) :
 
 > Ma Tribu ("Tribu") is a private social network for adults (18+). Each person only sees posts from their mutual connections, capped at 200. There is no public content, no recommendation feed, no ads, no in-app purchases and no private messaging.
 >
-> SIGN IN: the app normally signs in with a 6-digit code sent by email. For review, enter the demo email above on the email screen; the next screen then asks for the demo password instead of a code. The demo account already has a small tribe and a few posts.
+> INVITATION ONLY: during this first phase, accounts are created by the Tribu team for invited people only. There is no self-service sign-up in the app, and no account creation, payment or sign-up flow outside the app either. The App Store description says so. Please use the demo account below.
+>
+> SIGN IN: invited people sign in with a 6-digit code sent to their email. For review, enter the demo email above on the email screen; the next screen then asks for the demo password instead of a code. The demo account already has a small tribe and a few posts.
 >
 > USER-GENERATED CONTENT (Guideline 1.2):
 > - Terms of use are accepted on the first screen, where the person also confirms being 18 or older. They prohibit objectionable content.
