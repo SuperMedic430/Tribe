@@ -4,11 +4,17 @@ on:
   pull_request:
     paths:
       - "supabase/**"
+      - "app/src/lib/database.types.ts"
+      - ".github/workflows/supabase.yml"
   push:
     branches: [main]
     paths:
       - "supabase/migrations/**"
   workflow_dispatch:
+
+# Le jeton GitHub de ce flux ne peut que lire le dépôt.
+permissions:
+  contents: read
 
 jobs:
   # Sur chaque PR : démarre Supabase en local, applique les migrations
@@ -17,8 +23,8 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.6.0
       - name: Démarrer Supabase en local et appliquer les migrations
@@ -29,19 +35,31 @@ jobs:
         run: |
           DB_URL=$(supabase status -o env | grep '^DB_URL=' | cut -d= -f2- | tr -d '"')
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_scenarios.sql
+      # Les types TypeScript de l'app sont générés à partir du schéma : ils doivent le suivre.
+      - name: Types de l'app à jour avec le schéma
+        run: |
+          supabase gen types typescript --schema public > /tmp/database.types.ts
+          if ! diff -q /tmp/database.types.ts app/src/lib/database.types.ts; then
+            echo "::error::app/src/lib/database.types.ts ne suit plus le schéma. Voir app/README.md (« Types de la base »)."
+            exit 1
+          fi
 
   # Après fusion dans main : applique les nouvelles migrations au projet Supabase.
   deployer:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
+    # Un seul déploiement à la fois, jamais interrompu en cours de route.
+    concurrency:
+      group: supabase-production
+      cancel-in-progress: false
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.6.0
       - name: Lier le projet

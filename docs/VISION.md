@@ -14,25 +14,15 @@ Tribe revient à nos racines d'Homo sapiens. Pendant des dizaines de milliers d'
 Cette idée guide le logo, le design de l'app et l'angle marketing. Le retour aux sources est très recherché en ce moment, et Tribe en est la version sociale.
 
 ### Direction visuelle
-- **Inspiration** : peintures rupestres et art des grottes (Lascaux, Chauvet), mains négatives au pochoir, figures animales simples, traits tracés au doigt ou au charbon.
-- **Couleurs** : tons terreux. Pistes de palette à valider :
-  - Ocre rouge `#A0452E`
-  - Ocre jaune `#C8963E`
-  - Terre de Sienne `#8A5A3C`
-  - Charbon `#2B2522`
-  - Pierre claire (fond) `#EDE3D1`
-  - Calcaire `#D8CBB4`
-- **Textures** : grain de pierre, papier brut, contours légèrement irréguliers plutôt que des formes parfaitement géométriques.
-- **Typographie** : une police de titre avec du caractère, un peu taillée ou tracée à la main, et une police de texte sobre et très lisible.
-- **Logo** : pistes à explorer : une main au pochoir, un cercle de figures autour d'un feu, un symbole tracé au charbon.
+L'identité est arrêtée et vit dans [design/](../design/README.md) : c'est la seule source pour le logo, les icônes, les couleurs et les typos.
+- **Inspiration** : peintures rupestres et art des grottes (Lascaux, Chauvet), figures simples, traits tracés au pinceau ou au charbon.
+- **Logo** : « T·ribe » en minuscules peintes. Le T est une personne aux bras ouverts ; sa tête est le seul point ocre rouge.
+- **Couleurs** : pigments terreux (ocre rouge, ocre jaune, terre de Sienne, charbon, pierre, kaolin) avec un contraste élevé : texte charbon `#1F1A17` sur fond `#F3EBDD`. Mode sombre prévu.
+- **Typographie** : Caveat Brush pour les moments forts, Bricolage Grotesque pour les titres, Inter pour le texte.
+- **Icônes** : 18 icônes peintes à la main.
 
-### Le vocabulaire comme prolongement du concept
-Le thème peut aussi nourrir les mots de l'app (à valider) :
-- « Ma tribu » pour la liste de liens.
-- « Laisser sa marque » pour les réactions, en écho aux mains sur les parois.
-- « Le feu » ou « Autour du feu » pour le fil.
-- « Les parois » pour le profil, où l'on peint ses publications.
-- « Les braises » pour les stories, qui s'éteignent après 24 h.
+### Le vocabulaire
+Des mots simples d'abord. L'app dit « Accueil », « Découverte », « Notifications », « Mon profil », « Ma tribu », « J'aime », « Commenter ». Le thème rupestre passe par le dessin (la grotte, le + peint, la paroi), pas par un jargon à apprendre.
 
 ### Principe
 Le thème doit rester chaleureux et moderne, pas folklorique. L'app doit rester simple et rapide à utiliser ; l'inspiration rupestre est une couche d'identité, pas un obstacle.
@@ -43,21 +33,29 @@ Le thème doit rester chaleureux et moderne, pas folklorique. L'app doit rester 
 3. **Fil chronologique pur**, composé uniquement des publications de ta tribu. Aucun contenu recommandé dans le fil.
 4. **Comptes privés par défaut** : seuls les membres de ta tribu voient ce que tu publies.
 5. **Aucun contenu généré par IA** : interdit. Le mécanisme d'application reste à définir (voir Questions ouvertes).
-6. **Compteurs cachés** : pas de course aux chiffres. Les réactions servent à « apposer sa marque », pas à mesurer la popularité.
+6. **Compteurs cachés** : pas de course aux chiffres. Personne ne voit combien de J'aime reçoit une publication, sauf son auteur.
 
 ## Fonctions du MVP (mobile seulement)
 - **Inscription et profil** (nom d'utilisateur, photo, courte bio).
-- **Trouver des gens** : recherche par nom d'utilisateur, lien d'invitation, code QR, carnet de contacts, et une section « Découverte ».
+- **Trouver des gens** : onglet Découverte (recherche par nom d'utilisateur), lien d'invitation, code QR, carnet de contacts.
 - **Demandes de lien** : envoyer, accepter, refuser, retirer. Limite de 200 appliquée côté serveur.
-- **Publications** : texte, photos et vidéos (format proche de X).
-- **Stories** : contenu éphémère (24 h).
-- **Réactions** : plusieurs emojis, comme Facebook. Compteurs cachés.
+- **Publications** : texte, photos et vidéos (format proche de X), créées depuis le bouton + : « Photo », « Vidéo », « Texte ».
+- **J'aime** : un seul bouton, sans compteur public.
 - **Commentaires**.
+- **Notifications** : demandes de lien, liens acceptés, J'aime, commentaires.
 - **Santé de la tribu** : une section (pas un tableau de statistiques) qui montre les personnes avec qui on interagit le moins dans les deux sens, et une notification qui propose de les retirer pour libérer de la place.
 - **Signalement** : la tribu s'autogère. Au-delà d'un seuil de signalements, le contenu est retiré automatiquement. Blocage d'un utilisateur.
 
+## Navigation
+Cinq onglets dans la barre du bas : Accueil · Découverte · + · Notifications · Mon profil. Le logo est centré en haut de l'accueil et disparaît au défilement.
+
+## Volontairement hors du produit
+Décision du 2026-12-12, pour garder l'app la plus simple possible :
+- Pas de stories.
+- Pas de messages privés ni de discussions de groupe.
+- Pas de réactions multiples : un seul « J'aime ».
+
 ## Plus tard (hors MVP)
-- Messages privés et discussions de groupe.
 - Vérification d'identité.
 - Version web.
 - Modèle d'affaires (on bâtit d'abord la base d'utilisateurs).
@@ -69,17 +67,20 @@ Le thème doit rester chaleureux et moderne, pas folklorique. L'app doit rester 
 ## Équipe
 3 à 4 développeurs au départ. Projet personnel, indépendant de SuperMedic.
 
-## Proposition de stack (à valider par l'équipe)
-- **App mobile** : React Native avec Expo, en TypeScript (une seule base de code pour iOS et Android, facile à prendre en main pour une petite équipe).
-- **Backend** : Supabase (Postgres, authentification, stockage de médias, temps réel), dans un compte dédié à Tribe.
+## Stack
+- **App mobile** : React Native avec Expo, en TypeScript (une seule base de code pour iOS et Android).
+- **Backend** : Supabase (Postgres, authentification, stockage de médias, temps réel), dans une organisation dédiée à Tribe. Voir [BASE_DE_DONNEES.md](BASE_DE_DONNEES.md).
 - **Vidéo** : stockage Supabase au début, service spécialisé (ex. Mux ou Cloudflare Stream) si le volume grandit.
-- **Qualité** : ESLint, Prettier, tests, GitHub Actions pour l'intégration continue.
+- **Qualité et sécurité** : voir [SECURITE.md](SECURITE.md).
+
+Le plan de développement, étape par étape, est dans [FEUILLE_DE_ROUTE.md](FEUILLE_DE_ROUTE.md).
 
 ## Questions ouvertes
-1. **Découverte** : que montre la section Découverte sans devenir un algorithme de recommandation ? (amis d'amis ? personnes proches ? rien de « suggéré » dans le fil, seulement dans cette section ?)
-2. **Anti-IA** : comment faire respecter l'interdiction ? (signalement communautaire, détection automatique, capture photo/vidéo seulement depuis l'appareil photo de l'app, métadonnées C2PA…)
-3. **Signalements** : quel seuil déclenche un retrait ? Seuil absolu ou proportion de la tribu ? Possibilité d'appel ?
-4. **Santé de la tribu** : sur quelle période mesure-t-on les interactions, et à quelle fréquence notifie-t-on ?
-5. **Stories** : visibles par toute la tribu, ou possibilité de « cercle proche » ?
-6. **Contacts** : comment protéger la vie privée lors de l'import du carnet (hachage des numéros, consentement) ?
-7. **Nom** : « Tribe » est-il disponible (marque, domaine, App Store) ?
+1. **Découverte** : au-delà de la recherche, que montre-t-elle sans devenir un algorithme de recommandation ? Piste : les personnes avec qui on a au moins deux liens en commun, en ordre alphabétique, jamais dans le fil.
+2. **Anti-IA** : comment faire respecter l'interdiction ? (signalement communautaire, capture photo/vidéo seulement depuis l'appareil de l'app, métadonnées C2PA…)
+3. **Signalements** : le seuil est de 5 pour l'instant. Seuil absolu ou proportion de la tribu ? Possibilité d'appel ?
+4. **Santé de la tribu** : mesurée sur 90 jours pour l'instant. À quelle fréquence notifie-t-on ?
+5. **Vidéo** : durée maximale (piste : 60 secondes).
+6. **Connexion** : quelle méthode (Apple, Google, code par courriel, SMS) ?
+7. **Contacts** : comment protéger la vie privée lors de l'import du carnet (hachage des numéros, consentement) ?
+8. **Nom** : « Tribe » est-il disponible (marque, domaine, App Store) ?

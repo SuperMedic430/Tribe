@@ -1,0 +1,74 @@
+# Feuille de route
+
+Le plan pour construire l'app, étape par étape. Chaque étape se termine par quelque chose qu'on peut ouvrir et tester sur un téléphone. Une étape = un jalon GitHub ; chaque tâche = une issue.
+
+L'ordre vise une app utilisable entre nous le plus vite possible (s'inscrire, s'ajouter, publier, voir le fil), puis on l'enrichit.
+
+| Étape | Contenu | Livrable |
+| --- | --- | --- |
+| **0. Mise au propre** | Un seul design dans `main`, vision à jour, règles de sécurité, feuille de route | Dépôt clair pour toute l'équipe |
+| **1. Squelette de l'app** | Projet Expo + TypeScript strict, thème tiré des tokens, 5 onglets, client Supabase, CI | L'app s'ouvre sur un téléphone avec le look Tribe |
+| **2. Inscription et profil** | Connexion, nom d'utilisateur, photo, bio, modifier le profil, supprimer son compte | Chacun peut se créer un compte |
+| **3. Ma tribu** | Recherche par nom d'utilisateur, demandes de lien, liste de la tribu (x/200), retirer, bloquer | On peut former notre tribu de test |
+| **4. Publier** | Bouton + : Photo, Vidéo, Texte. Appareil dans l'app, galerie, envoi des médias | On peut publier les trois types |
+| **5. Le fil** | Accueil chronologique, J'aime, commentaires, publications sur les profils | **Bêta fermée entre nous** |
+| **6. Notifications** | Onglet Notifications, notifications push | On sait ce qui se passe sans ouvrir l'app |
+| **7. Faire grandir la tribu** | Lien d'invitation, code QR, Découverte (liens en commun), carnet de contacts | On peut inviter facilement |
+| **8. Santé de la tribu et sécurité** | Section Santé de la tribu, signaler, liste des blocages | La tribu s'autogère |
+| **9. Préparer le lancement** | Mode sombre, textes légaux, fiches des stores, suivi des erreurs, TestFlight | **Bêta ouverte à l'entourage** |
+
+## Détail des étapes
+
+### 1. Squelette de l'app
+- Projet Expo dans `app/`, Expo Router, TypeScript strict, ESLint, Prettier, tests.
+- Thème lu dans `design/brand/tokens/tokens.json`, polices et icônes du kit.
+- Barre du bas : Accueil · Découverte · + · Notifications · Mon profil.
+- Client Supabase avec la clé « publishable » seulement, session gardée dans le trousseau du téléphone.
+- CI sur chaque PR : lint, types, tests, audit des dépendances, recherche de secrets.
+
+### 2. Inscription et profil
+- Écran de bienvenue, connexion (méthode à choisir, voir les questions ouvertes de la vision).
+- Choix du nom d'utilisateur, nom affiché, photo, bio.
+- Mon profil, modifier, se déconnecter.
+- Supprimer son compte depuis l'app (exigé par l'App Store) : fonction à ajouter dans la base.
+
+### 3. Ma tribu
+- Découverte, version 1 : recherche par nom d'utilisateur.
+- Profil d'une autre personne : demander un lien, annuler, accepter, refuser, retirer, bloquer.
+- Liste « Ma tribu » avec la place restante sur 200, et un message clair quand la tribu est pleine.
+
+### 4. Publier
+- Menu du + en verre translucide : « Photo », « Vidéo », « Texte ».
+- Photo : appareil dans l'app, glisser vers le haut pour la galerie, jusqu'à 10 par publication.
+- Vidéo : durée maximale à fixer, compression avant l'envoi.
+- Envoi avec progression et reprise après une coupure.
+
+### 5. Le fil
+- Fil chronologique de la tribu, défilement infini, tirer pour rafraîchir.
+- Cartes texte, photo (carrousel) et vidéo.
+- J'aime sans compteur public, commentaires, supprimer ses propres contenus.
+
+### 6. Notifications
+- Table `notifications` et déclencheurs dans la base (demande de lien, lien accepté, J'aime, commentaire).
+- Onglet Notifications, marquer comme lu.
+- Notifications push avec des préférences simples.
+
+### 7. Faire grandir la tribu
+- Lien d'invitation et code QR (liens qui ouvrent l'app ou le store).
+- Découverte, version 2 : selon la décision de la question ouverte.
+- Carnet de contacts : numéros hachés sur le téléphone, consentement explicite. Peut passer après le lancement.
+
+### 8. Santé de la tribu et sécurité
+- Section Santé de la tribu (fonction `tribe_health` déjà dans la base), sans chiffres.
+- Notification périodique qui propose de libérer une place.
+- Signaler une publication ou un commentaire, voir et gérer ses blocages.
+
+### 9. Préparer le lancement
+- Mode sombre, animations, états vides, messages d'erreur en français.
+- Politique de confidentialité et conditions d'utilisation (règle anti-IA écrite clairement).
+- Comptes développeur Apple et Google, fiches des stores, TestFlight et test interne Android.
+- Suivi des erreurs, sauvegardes de la base.
+
+## Plus tard
+- Mécanisme anti-IA.
+- Vérification d'identité, version web, service vidéo spécialisé, modèle d'affaires.

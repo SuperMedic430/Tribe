@@ -70,7 +70,7 @@ Il a besoin de trois secrets GitHub (Settings > Secrets and variables > Actions)
 | `SUPABASE_DB_PASSWORD` | Le mot de passe de la base choisi à la création du projet (réinitialisable dans Project Settings > Database). |
 | `SUPABASE_PROJECT_ID` | L'identifiant du projet (Project Settings > General > Reference ID). |
 
-Ces valeurs ne vont jamais dans le dépôt, dans un fichier `.env` commité ni dans une discussion. L'app mobile, elle, n'utilise que l'URL du projet et la clé « publishable » (voir `.env.example`).
+Ces valeurs ne vont jamais dans le dépôt, dans un fichier `.env` commité ni dans une discussion. L'app mobile, elle, n'utilise que l'URL du projet et la clé « publishable » (voir `app/.env.example`).
 
 ## Hors du produit
 Pas de stories, de messages privés ni de discussions de groupe (décision du 2026-12-12).

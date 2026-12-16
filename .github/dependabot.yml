@@ -1,0 +1,19 @@
+# Dependabot propose des PR quand une dépendance a une mise à jour ou une faille.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+
+  # App mobile : seulement les correctifs de sécurité. Les montées de version d'Expo
+  # se font à la main, toutes ensemble (npx expo install --fix).
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
