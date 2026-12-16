@@ -136,7 +136,7 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
             hitSlop={6}
             style={styles.action}>
             <CommenterIcon size={iconSize.lg} color={colors.text} />
-            <Text variant="caption">{post.hasComments ? fr.post.seeComments : fr.post.comment}</Text>
+            <Text variant="caption">{post.hasComments ? fr.post.comments : fr.post.comment}</Text>
           </Pressable>
         )}
         <View style={styles.spacer} />
@@ -186,7 +186,8 @@ const styles = StyleSheet.create({
   media: { width: '100%', borderRadius: radius.md, overflow: 'hidden' },
   fill: { width: '100%', height: '100%', aspectRatio: undefined, borderRadius: 0 },
   mediaError: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[4] },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[5] },
+  // Trois actions doivent tenir sur un petit écran : des mots courts.
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   action: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: touchTarget },
   spacer: { flex: 1 },
   confirm: { gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1.5 },

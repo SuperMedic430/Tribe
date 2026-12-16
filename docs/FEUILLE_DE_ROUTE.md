@@ -62,9 +62,13 @@ Fait :
 - Supprimer ses propres publications (avec leurs fichiers).
 
 ### 6. Notifications
-- Table `notifications` et déclencheurs dans la base (demande de lien, lien accepté, J'aime, commentaire).
-- Onglet Notifications, marquer comme lu.
-- Notifications push avec des préférences simples.
+Fait :
+- Table `notifications` et déclencheurs dans la base (demande de lien, lien accepté, J'aime, commentaire). Elles disparaissent avec ce qui les a causées.
+- Onglet Notifications : la liste, les nouvelles mises en avant, un toucher mène au bon écran.
+- Pastille sur l'onglet quand il y a du nouveau, sans chiffre ; ouvrir l'onglet l'éteint.
+
+Reste à faire :
+- Notifications push avec des préférences simples : demande un compte Expo (EAS) et un essai sur un vrai téléphone.
 
 ### 7. Faire grandir la tribu
 - Lien d'invitation et code QR (liens qui ouvrent l'app ou le store).

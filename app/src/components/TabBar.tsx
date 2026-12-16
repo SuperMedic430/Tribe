@@ -11,6 +11,7 @@ import {
   MoiIcon,
   type IconProps,
 } from '@/brand/generated/icons';
+import { useUnreadCount } from '@/features/notifications/hooks';
 import { fr } from '@/i18n/fr';
 import { fonts, iconSize, radius, space, touchTarget, useTheme } from '@/theme';
 
@@ -39,11 +40,13 @@ function tap() {
 export function TabBar({ state, emitter, navigateToTab, insets, onCreate }: TabBarProps) {
   const { colors } = useTheme();
   const activeRoute = state.routes[state.index]?.name;
+  const unread = useUnreadCount();
 
   const tabs = TAB_ITEMS.map((item) => {
     const route = state.routes.find((candidate) => candidate.name === item.route);
     const focused = activeRoute === item.route;
     const Icon = item.icon;
+    const hasUnread = item.route === 'notifications' && unread > 0;
 
     const onPress = () => {
       if (!route) return;
@@ -58,10 +61,19 @@ export function TabBar({ state, emitter, navigateToTab, insets, onCreate }: TabB
         onPress={onPress}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
-        accessibilityLabel={item.label}
+        accessibilityLabel={hasUnread ? `${item.label}, ${fr.notifications.unreadBadge}` : item.label}
         style={styles.tab}
         hitSlop={4}>
-        <Icon size={iconSize.md} color={colors.text} />
+        <View>
+          <Icon size={iconSize.md} color={colors.text} />
+          {/* Pas de chiffre : on signale seulement qu'il y a du nouveau. */}
+          {hasUnread ? (
+            <View
+              testID="unread-dot"
+              style={[styles.dot, { backgroundColor: colors.accent, borderColor: colors.surface }]}
+            />
+          ) : null}
+        </View>
         <Text
           variant="label"
           numberOfLines={1}
@@ -125,6 +137,15 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   stroke: { width: 22, height: 3, borderRadius: radius.pill, marginTop: 2, transform: [{ rotate: '-3deg' }] },
+  dot: {
+    position: 'absolute',
+    top: -2,
+    right: -4,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
   createSlot: { flex: 1, alignItems: 'center' },
   create: {
     width: CREATE_SIZE,

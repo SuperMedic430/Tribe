@@ -5,6 +5,8 @@ import { fr } from '@/i18n/fr';
 
 import { TAB_ITEMS, TabBar } from '../TabBar';
 
+let mockUnread = 0;
+jest.mock('@/features/notifications/hooks', () => ({ useUnreadCount: () => mockUnread }));
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 
 function setup(activeIndex = 0) {
@@ -24,7 +26,26 @@ function setup(activeIndex = 0) {
   return { navigation, onCreate, view: render(<TabBar {...props} onCreate={onCreate} />) };
 }
 
+beforeEach(() => {
+  mockUnread = 0;
+});
+
 describe('TabBar', () => {
+  it('allume une pastille sur Notifications quand il y a du nouveau, sans chiffre', async () => {
+    mockUnread = 3;
+    await setup().view;
+    expect(screen.getByTestId('unread-dot')).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: `${fr.tabs.notifications}, ${fr.notifications.unreadBadge}` }),
+    ).toBeTruthy();
+    expect(screen.queryByText('3')).toBeNull();
+  });
+
+  it('n’affiche aucune pastille quand tout est vu', async () => {
+    await setup().view;
+    expect(screen.queryByTestId('unread-dot')).toBeNull();
+  });
+
   it('montre les quatre onglets et le bouton de création, dans l’ordre', async () => {
     await setup().view;
     const labels = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel as string);
