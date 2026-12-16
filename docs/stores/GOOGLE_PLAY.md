@@ -8,7 +8,7 @@ Langue par défaut : **français (Canada) – fr-CA**.
 
 | Champ | Valeur | Limite |
 | --- | --- | --- |
-| **Nom de l'app** | `Tribe : ta vraie tribu` | 30 caractères (22) |
+| **Nom de l'app** | `Ma Tribu` | 30 caractères (8) |
 | **Description courte** | `Les tiens, sans algorithme ni pub. Fil chronologique, 200 liens max.` | 80 caractères (68) |
 | **Catégorie** | Réseaux sociaux | |
 | **Tags** | Réseaux sociaux, Partage de photos | |

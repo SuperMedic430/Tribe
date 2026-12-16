@@ -1,30 +1,27 @@
-# Le nom « Tribe » : disponibilité
+# Le nom : Tribu
 
-Recherche faite le 2026-12-16, à partir de recherches web publiques. Ce n'est pas un avis juridique : une recherche de marque par un agent de marques est recommandée avant d'investir dans le nom.
+**Décision de JC (2026-12-16) : l'app s'appelle « Tribu ».** Le nom dans les stores est à confirmer ; la proposition est **« Ma Tribu »**, avec « Tribu » sous l'icône du téléphone (Apple permet un nom sous l'icône différent du nom dans le store, et il n'a pas à être unique).
 
-## Ce qu'on a trouvé
+Recherche faite le 2026-12-16 à partir de recherches web publiques, qui ne voient pas tout l'App Store. Ce n'est pas un avis juridique. La seule preuve qu'un nom est libre dans l'App Store est de le réserver dans App Store Connect.
 
-**App Store : « Tribe » seul est déjà pris.** Apple exige un nom unique. Plusieurs apps de réseau social utilisent déjà le mot :
-- [Tribe](https://apps.apple.com/us/app/tribe/id6743635801), catégorie Réseaux sociaux (messagerie par intérêts, d'un développeur indépendant) ;
-- [Tribe Social](https://apps.apple.com/ca/app/id6470159053), disponible au Canada ;
-- [TRIBES - Authentic Community](https://apps.apple.com/app/id6739641474), positionnement très proche (« authentique ») ;
-- d'autres variantes : [TribeUp Social](https://apps.apple.com/us/app/id6447140940), [Tribe.It](https://apps.apple.com/cz/app/tribe-it/id6474638685), [Tribe Run](https://apps.apple.com/cd/app/tribe-run/id6743125020).
+## Noms déjà pris dans l'App Store
 
-**Marque de commerce : risque à vérifier.** Le mot TRIBE est déjà enregistré ou demandé par d'autres pour des services numériques, par exemple [TRIBE (USPTO 79185293)](https://trademark.justia.com/791/85/tribe-79185293.html) et les marques de [Tribe Networks, Inc.](https://trademarks.justia.com/owners/tribe-networks-inc-1823491) aux États-Unis. Au Canada, plusieurs marques contiennent « Tribe » ([base de l'OPIC](https://ised-isde.canada.ca/cipo/trademark-search/2282686)). « Tribe » est un mot courant, ce qui rend une marque forte difficile à obtenir seul ; le logo « T·ribe » et un nom composé se protègent mieux.
+- **Tribu** seul : [Tribu](https://apps.apple.com/us/app/tribu/id1476319099), et d'autres apps du même nom.
+- **La Tribu** : [La Tribu](https://apps.apple.com/bj/app/la-tribu/id6447211133).
+- **Tribe** et ses variantes, d'où le passage à Tribu : [Tribe](https://apps.apple.com/us/app/tribe/id6743635801) (réseau social), [Tribe Social](https://apps.apple.com/ca/app/id6470159053) (offerte au Canada), [Tribe App](https://apps.apple.com/us/app/id1282504968), [Tribe Home](https://apps.apple.com/us/app/id786624371), [myTribe](https://apps.apple.com/nz/app/mytribe/id1543905687), [TRIBES - Authentic Community](https://apps.apple.com/app/id6739641474), [TribeUp Social](https://apps.apple.com/us/app/id6447140940).
 
-**Domaines** : pas vérifiés ici (JC s'en occupe). Les extensions courtes (`tribe.app`, `tribe.social`, `tribe.ca`) sont très probablement déjà prises ; viser une forme composée.
+## Options pour le store (30 caractères au maximum)
 
-## Recommandation
-
-Garder **Tribe** comme nom de marque et sous l'icône du téléphone (Apple le permet : le nom sous l'icône n'a pas à être unique), et utiliser un **nom composé dans les stores** :
-
-| Option | Store (≤ 30) | Remarque |
+| Option | Longueur | Remarque |
 | --- | --- | --- |
-| **Tribe : ta vraie tribu** | 22 | Recommandée : dit la promesse, garde « Tribe » en tête |
-| T·ribe | 6 | Reprend le logo ; Apple peut le juger trop proche de « Tribe » |
-| Tribe : 200 amis, pas plus | 26 | Très clair, mais fige le chiffre |
-| Ma Tribu | 8 | Français, plus distinctif ; s'éloigne du logo |
+| **Ma Tribu** | 8 | Recommandée. Aucune app trouvée sous ce nom exact. |
+| Tribu : 200 proches max | 23 | La promesse dans le nom. |
+| Tribu : ta vraie tribu | 22 | Répète « tribu ». |
 
-Pour le domaine, des formes cohérentes : `tribe-app.ca`, `jointribe.app`, `matribe.app`, `vraietribu.ca`.
+## Marque de commerce
 
-Prochaines étapes : réserver le nom dans App Store Connect dès que le choix est fait (Apple peut libérer un nom réservé si aucune version n'est soumise assez vite), puis faire faire une recherche de marque au Canada.
+« Tribu » est un mot courant, déjà utilisé par plusieurs apps et entreprises ; une marque forte sur le mot seul sera difficile à obtenir. Le logo et un nom composé se protègent mieux. Une recherche par un agent de marques au Canada est recommandée avant d'investir dans le nom.
+
+## Ce qui reste à renommer
+
+Le dépôt, le logo « T·ribe », la vision et l'app (`app/app.json`) disent encore « Tribe ». Ce changement de marque est à faire dans une PR à part, en particulier le logo, dont le mot peint doit devenir « T·ribu ».

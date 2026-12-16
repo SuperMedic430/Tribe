@@ -1,16 +1,16 @@
-# Politique de confidentialité de Tribe
+# Politique de confidentialité de Tribu
 
 > **Brouillon à faire valider par un juriste au Québec.** Les passages marqués ⚖️ et les informations `[ENTRE CROCHETS]` sont à compléter ou à confirmer. Voir [README.md](README.md).
 
 **Entrée en vigueur : [DATE]**
 
-Tribe est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre.
+Tribu est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre.
 
-Cette politique explique quels renseignements personnels on collecte, pourquoi, où ils sont gardés, combien de temps, et comment exercer tes droits. Elle s'applique à l'application mobile Tribe et aux pages web qui s'y rattachent.
+Cette politique explique quels renseignements personnels on collecte, pourquoi, où ils sont gardés, combien de temps, et comment exercer tes droits. Elle s'applique à l'application mobile Tribu et aux pages web qui s'y rattachent.
 
 ## 1. Qui est responsable de tes renseignements
 
-Tribe est exploitée par **[ENTITÉ RESPONSABLE]**, [ADRESSE POSTALE] (« Tribe », « nous »).
+Tribu est exploitée par **[ENTITÉ RESPONSABLE]**, [ADRESSE POSTALE] (« Tribu », « nous »).
 
 **Responsable de la protection des renseignements personnels** : [NOM DU RESPONSABLE], [TITRE], [COURRIEL VIE PRIVÉE].
 
@@ -18,7 +18,7 @@ Pour toute question sur cette politique ou sur tes renseignements, écris à cet
 
 ## 2. Ce qu'on collecte, et pourquoi
 
-On ne collecte que ce dont une fonction de l'app a besoin. Tout est utilisé pour faire fonctionner Tribe, jamais pour de la publicité.
+On ne collecte que ce dont une fonction de l'app a besoin. Tout est utilisé pour faire fonctionner Tribu, jamais pour de la publicité.
 
 | Renseignement | D'où il vient | Pourquoi |
 | --- | --- | --- |
@@ -30,21 +30,21 @@ On ne collecte que ce dont une fonction de l'app a besoin. Tout est utilisé pou
 | **Tes J'aime et tes commentaires** | Ton utilisation de l'app | Les montrer à l'auteur de la publication et à la tribu |
 | **Tes signalements** (et la raison, si tu en donnes une) | Toi | Retirer le contenu qui ne respecte pas les règles |
 | **Jeton de notifications** de ton téléphone | Ton téléphone, si tu acceptes les notifications | T'envoyer les notifications (demandes de lien, J'aime, commentaires) |
-| **Carnet de contacts** (seulement si tu l'autorises) | Ton téléphone | T'aider à retrouver des proches déjà sur Tribe. Voir la section 4. |
+| **Carnet de contacts** (seulement si tu l'autorises) | Ton téléphone | T'aider à retrouver des proches déjà sur Tribu. Voir la section 4. |
 | **Données techniques** : adresse IP, type d'appareil, version de l'app, journaux d'erreurs du serveur | Automatique | Sécuriser le service, prévenir les abus, corriger les pannes |
 
-**Santé de la tribu.** Tribe calcule, à partir de tes J'aime et commentaires des 90 derniers jours, les membres de ta tribu avec qui tu échanges le moins, pour te proposer de faire de la place. Ce calcul se fait à la demande, n'est visible que par toi, n'affiche pas de chiffres et ne sert à rien d'autre. Ce n'est pas du profilage publicitaire.
+**Santé de la tribu.** Tribu calcule, à partir de tes J'aime et commentaires des 90 derniers jours, les membres de ta tribu avec qui tu échanges le moins, pour te proposer de faire de la place. Ce calcul se fait à la demande, n'est visible que par toi, n'affiche pas de chiffres et ne sert à rien d'autre. Ce n'est pas du profilage publicitaire.
 
 **Ce qu'on ne collecte pas** : ta position, ton numéro de téléphone (sauf s'il est dans le carnet d'un autre membre, sous forme hachée, voir la section 4), ton historique de navigation, des données de santé ou de paiement. Il n'y a ni publicité ni outil d'analyse qui suit les personnes, et aucun pistage entre les apps (pas d'IDFA ou d'identifiant publicitaire).
 
 **Photos.** Avant l'envoi, l'app retire des photos les métadonnées de localisation (coordonnées GPS).
 
-**Mineurs.** Tribe est réservée aux personnes de **16 ans et plus**. ⚖️ *Âge à confirmer.* On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 16 ans, on le supprime.
+**Mineurs.** Tribu est réservée aux personnes de **16 ans et plus**. ⚖️ *Âge à confirmer.* On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 16 ans, on le supprime.
 
 ## 3. Qui voit quoi dans l'app
 
 - **Tes publications, médias et commentaires** : toi et les membres de ta tribu, seulement. Tous les comptes sont privés ; il n'y a pas de publication publique.
-- **Ton profil de base** (nom d'utilisateur, nom affiché, bio, photo) : les membres connectés de Tribe, pour qu'on puisse te trouver et t'envoyer une demande de lien.
+- **Ton profil de base** (nom d'utilisateur, nom affiché, bio, photo) : les membres connectés de Tribu, pour qu'on puisse te trouver et t'envoyer une demande de lien.
 - **Tes J'aime** : toi, et l'auteur de la publication. Personne ne voit le nombre de J'aime reçus par une publication, sauf son auteur.
 - **Une personne que tu bloques** ne te voit plus, et tu ne la vois plus.
 
@@ -54,7 +54,7 @@ Ces règles sont appliquées par la base de données elle-même, pas seulement p
 
 L'import des contacts est **facultatif** et demande ton accord explicite, dans l'app puis dans les réglages de ton téléphone.
 
-Si tu l'autorises, les numéros et courriels de ton carnet sont transformés sur ton téléphone en empreintes (hachage) avant l'envoi, seulement pour vérifier lesquels correspondent à des membres de Tribe. On ne garde pas ton carnet en clair, on ne contacte jamais les personnes qui s'y trouvent et on ne s'en sert pas pour autre chose. Tu peux retirer cette autorisation en tout temps dans les réglages de ton téléphone.
+Si tu l'autorises, les numéros et courriels de ton carnet sont transformés sur ton téléphone en empreintes (hachage) avant l'envoi, seulement pour vérifier lesquels correspondent à des membres de Tribu. On ne garde pas ton carnet en clair, on ne contacte jamais les personnes qui s'y trouvent et on ne s'en sert pas pour autre chose. Tu peux retirer cette autorisation en tout temps dans les réglages de ton téléphone.
 
 ⚖️ *À valider : le hachage d'un numéro de téléphone reste un renseignement personnel ; préciser la durée de conservation des empreintes une fois la fonction programmée (étape 7).*
 
@@ -62,7 +62,7 @@ Si tu l'autorises, les numéros et courriels de ton carnet sont transformés sur
 
 **On ne vend ni ne loue tes renseignements, et on ne les partage pas à des fins publicitaires.**
 
-On fait appel à quelques fournisseurs pour faire fonctionner Tribe. Ils agissent pour notre compte, n'ont accès qu'à ce dont ils ont besoin et sont liés par contrat à une protection équivalente à celle décrite ici.
+On fait appel à quelques fournisseurs pour faire fonctionner Tribu. Ils agissent pour notre compte, n'ont accès qu'à ce dont ils ont besoin et sont liés par contrat à une protection équivalente à celle décrite ici.
 
 | Fournisseur | Rôle | Où sont les données |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ On fait appel à quelques fournisseurs pour faire fonctionner Tribe. Ils agissen
 | **Expo** | Acheminement des notifications | États-Unis |
 | **[FOURNISSEUR DE COURRIEL]** ⚖️ | Envoi des codes de connexion par courriel | [À préciser] |
 
-On peut aussi communiquer des renseignements si la loi l'exige (par exemple une ordonnance d'un tribunal), pour protéger une personne en danger, ou en cas de vente ou de fusion de Tribe ; dans ce dernier cas, l'acquéreur reste lié par cette politique.
+On peut aussi communiquer des renseignements si la loi l'exige (par exemple une ordonnance d'un tribunal), pour protéger une personne en danger, ou en cas de vente ou de fusion de Tribu ; dans ce dernier cas, l'acquéreur reste lié par cette politique.
 
 ## 6. Où sont gardés tes renseignements
 

@@ -1,4 +1,4 @@
-# Documents légaux de Tribe
+# Documents légaux de Tribu
 
 > **Statut : brouillon.** Ces textes ont été rédigés à partir du code et des décisions du projet, pas par un avocat. Ils doivent être relus par un juriste au Québec avant la publication dans les stores. Les passages marqués ⚖️ demandent une attention particulière.
 
@@ -15,7 +15,7 @@ Chaque information manquante est écrite `[ENTRE CROCHETS]` dans les textes.
 
 | Repère | Question | Pourquoi c'est obligatoire |
 | --- | --- | --- |
-| `[ENTITÉ RESPONSABLE]` | Qui exploite Tribe : une personne (JC) ou une société à créer (ex. Tribe inc.) ? | La Loi 25 et Apple exigent d'identifier l'entreprise responsable. Une société limite aussi la responsabilité personnelle des fondateurs. |
+| `[ENTITÉ RESPONSABLE]` | Qui exploite Tribu : une personne (JC) ou une société à créer (ex. Tribu inc.) ? | La Loi 25 et Apple exigent d'identifier l'entreprise responsable. Une société limite aussi la responsabilité personnelle des fondateurs. |
 | `[ADRESSE POSTALE]` | Adresse de contact (une case postale suffit). | Recommandée par la Loi 25 pour l'exercice des droits ; demandée par Google Play pour un compte organisation. |
 | `[COURRIEL VIE PRIVÉE]` | Ex. `vieprivee@<domaine>` | Contact du responsable de la protection des renseignements personnels (Loi 25, art. 3.2). |
 | `[COURRIEL SOUTIEN]` | Ex. `aide@<domaine>` | Apple (règle 1.2) exige des coordonnées publiées pour joindre l'équipe. |

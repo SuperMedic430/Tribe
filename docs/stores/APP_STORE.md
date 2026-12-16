@@ -8,17 +8,17 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 
 | Champ | Valeur | Limite |
 | --- | --- | --- |
-| **Nom** | `Tribe : ta vraie tribu` | 30 caractères (22) |
-| **Sous-titre** | `Ta tribu, 200 personnes max` | 30 caractères (27) |
+| **Nom** | `Ma Tribu` | 30 caractères (8) |
+| **Sous-titre** | `200 proches, pas d'algorithme` | 30 caractères (29) |
 | **Catégorie principale** | Réseaux sociaux | |
 | **Catégorie secondaire** | Photo et vidéo | |
-| **Nom sous l'icône** | `Tribe` (réglé dans `app.json`, indépendant du nom dans le store) | |
+| **Nom sous l'icône** | `Tribu` (à régler dans `app.json`, indépendant du nom dans le store) | |
 | **Prix** | Gratuit | |
 | **URL de soutien** | [URL]/aide | |
 | **URL de confidentialité** | [URL]/confidentialite | |
 | **Copyright** | © 2027 [ENTITÉ RESPONSABLE] | |
 
-Le nom « Tribe » seul est déjà utilisé par une autre app de réseau social dans l'App Store ; voir [NOM.md](NOM.md) pour les autres options.
+Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 
 ## Texte promotionnel (170 caractères, modifiable sans nouvelle version)
 
@@ -26,9 +26,9 @@ Le nom « Tribe » seul est déjà utilisé par une autre app de réseau social 
 
 ## Description (4000 caractères)
 
-> Tribe, c'est le réseau social de tes vraies personnes.
+> Tribu, c'est le réseau social de tes vraies personnes.
 >
-> Pendant des dizaines de milliers d'années, l'humain a vécu en petits groupes où chacun connaissait chacun. Les chercheurs estiment qu'on ne peut entretenir qu'environ 150 à 200 relations qui comptent vraiment. Tribe part de cette idée : ta tribu compte 200 personnes au maximum. Pas une de plus.
+> Pendant des dizaines de milliers d'années, l'humain a vécu en petits groupes où chacun connaissait chacun. Les chercheurs estiment qu'on ne peut entretenir qu'environ 150 à 200 relations qui comptent vraiment. Tribu part de cette idée : ta tribu compte 200 personnes au maximum. Pas une de plus.
 >
 > UN FIL QUI TE RESSEMBLE
 > • Seulement les publications de ta tribu, de la plus récente à la plus ancienne.
@@ -59,7 +59,7 @@ Le nom « Tribe » seul est déjà utilisé par une autre app de réseau social 
 >
 > Retrouve tes proches par leur nom d'utilisateur, un lien d'invitation ou un code QR.
 >
-> Tribe est réservée aux 16 ans et plus.
+> Tribu est réservée aux 16 ans et plus.
 >
 > Conditions d'utilisation : [URL]/conditions
 > Politique de confidentialité : [URL]/confidentialite
@@ -69,14 +69,14 @@ Le nom « Tribe » seul est déjà utilisé par une autre app de réseau social 
 ## Mots-clés (100 octets, séparés par des virgules, sans espace après la virgule)
 
 ```
-amis,proches,famille,privé,cercle,partage,photos,vidéos,chronologique,sans pub,communauté,réseau
+amis,famille,privé,cercle,partage,photos,vidéos,chronologique,sans pub,communauté,réseau,tribe
 ```
 
-(100 octets ; les mots déjà dans le nom et le sous-titre, comme « tribu », sont inutiles ici.)
+(100 octets ; les mots déjà dans le nom et le sous-titre, comme « tribu » ou « proches », sont inutiles ici.)
 
 ## Nouveautés de la version 1.0
 
-> Première version de Tribe. Bienvenue dans ta tribu.
+> Première version de Tribu. Bienvenue dans ta tribu.
 
 ## Cote d'âge
 
@@ -110,7 +110,7 @@ Cote attendue : **16+**, cohérente avec l'âge minimum des conditions. ⚖️ *
 
 ## Notes pour l'équipe de révision (App Review Information)
 
-> Tribe est un réseau social privé : chaque personne voit seulement les publications de ses liens mutuels (200 au maximum). Compte de démonstration : [COURRIEL DÉMO] (code de connexion : [MÉTHODE]). Ce compte a déjà une petite tribu et des publications.
+> Tribu est un réseau social privé : chaque personne voit seulement les publications de ses liens mutuels (200 au maximum). Compte de démonstration : [COURRIEL DÉMO] (code de connexion : [MÉTHODE]). Ce compte a déjà une petite tribu et des publications.
 >
 > Contenu des utilisateurs (règle 1.2) : signalement de chaque publication et commentaire (menu « … » > Signaler), blocage depuis le profil, retrait automatique après plusieurs signalements, et adresse de soutien [COURRIEL SOUTIEN] traitée par l'équipe. Les conditions d'utilisation sont acceptées à l'inscription.
 >
@@ -120,7 +120,7 @@ Cote attendue : **16+**, cohérente avec l'âge minimum des conditions. ⚖️ *
 
 | Champ | Valeur |
 | --- | --- |
-| Nom | `Tribe: your real tribe` (23) |
+| Nom | `Ma Tribu` (8) |
 | Sous-titre | `Your tribe, 200 people max` (26) |
 | Texte promotionnel | Your people, no algorithm, no ads. A chronological feed, private accounts and 200 connections max. |
 | Mots-clés | `friends,family,private,social network,close friends,photos,videos,chronological,no ads,circle,dunbar` (100) |

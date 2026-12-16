@@ -6,11 +6,11 @@
 | --- | --- |
 | [APP_STORE.md](APP_STORE.md) | Nom, sous-titre, texte promotionnel, description, mots-clés, catégorie, cote d'âge, étiquettes de confidentialité Apple, notes pour l'équipe de révision |
 | [GOOGLE_PLAY.md](GOOGLE_PLAY.md) | Titre, descriptions, catégorie, questionnaire de classification, section « Sécurité des données » |
-| [NOM.md](NOM.md) | Disponibilité du nom « Tribe » dans les stores et comme marque, et propositions |
+| [NOM.md](NOM.md) | Choix du nom « Tribu » et disponibilité dans les stores |
 
 ## Avant de soumettre
 
-- [ ] Nom retenu dans les stores (voir [NOM.md](NOM.md) : « Tribe » seul est déjà pris dans l'App Store).
+- [ ] Réserver « Ma Tribu » dans App Store Connect (voir [NOM.md](NOM.md)).
 - [ ] Domaine réservé ; politique de confidentialité et conditions publiées à une URL publique.
 - [ ] Courriels de soutien et de vie privée actifs, et quelqu'un qui les lit.
 - [ ] Suppression du compte dans l'app (Apple) et page web de demande de suppression (Google).
