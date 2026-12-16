@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useStatusCorner } from '@/lib/status-corner';
 import { space, useTheme } from '@/theme';
 
+import { StatusCornerBand } from './StatusCornerBand';
 import { Text } from './Text';
 
 type ScreenProps = {
@@ -17,14 +19,15 @@ type ScreenProps = {
 export function Screen({ title, children, style }: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const corner = useStatusCorner();
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {title ? (
-        <View style={styles.header}>
-          <Text variant="display" align="center" accessibilityRole="header">
+        <StatusCornerBand style={styles.header} justify="flex-end">
+          <Text variant="display" align={corner.width > 0 ? 'left' : 'center'} accessibilityRole="header">
             {title}
           </Text>
-        </View>
+        </StatusCornerBand>
       ) : null}
       <View style={[styles.content, style]}>{children}</View>
     </View>

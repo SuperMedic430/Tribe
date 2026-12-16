@@ -18,6 +18,7 @@ import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/ho
 import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
+import { useStatusCorner } from '@/lib/status-corner';
 import { radius, space, useTheme } from '@/theme';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,6 +49,8 @@ export default function PersonScreen() {
   const linked = relationship.data?.status === 'linked';
   const posts = usePostsBy(id, linked);
   const [confirming, setConfirming] = useState<'remove' | 'block' | null>(null);
+  // Coin d'état (iPhone Duo) : le nom reste centré, et à l'écart du coin.
+  const corner = useStatusCorner();
 
   const frame = (children: ReactNode) => (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -116,7 +119,7 @@ export default function PersonScreen() {
 
   const header = (
     <View style={styles.content}>
-      <View style={styles.identity}>
+      <View style={[styles.identity, { paddingHorizontal: corner.width }]}>
         <Avatar uri={avatar.data} name={name} />
         <Text variant="title" align="center">
           {name}
