@@ -55,4 +55,4 @@ Le produit veut une tribu qui s'autogère, sans modérateurs. Apple exige quand 
 
 ### ⚖️ Note sur l'EFVP et l'hébergement
 
-La base Supabase est hébergée aux États-Unis (US West). La Loi 25 (art. 17) oblige à faire une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels hors du Québec, et à encadrer le transfert par une entente écrite. Le contrat de Supabase (DPA) peut servir d'entente ; l'EFVP est un court document interne à rédiger. Héberger au Canada (région Supabase `ca-central-1`) simplifierait cette partie : à considérer avant d'avoir de vraies données, parce qu'un projet Supabase ne change pas de région.
+La base Supabase est hébergée aux États-Unis (US West). La Loi 25 (art. 17) oblige à faire une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels hors du Québec, et à encadrer le transfert par une entente écrite. Le contrat de Supabase (DPA) peut servir d'entente ; l'EFVP est un court document interne à rédiger. Décision du 2026-12-16 : la base reste aux États-Unis (pas de nouveau projet Supabase).

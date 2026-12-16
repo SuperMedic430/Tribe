@@ -78,7 +78,7 @@ On peut aussi communiquer des renseignements si la loi l'exige (par exemple une 
 
 Tes renseignements sont hébergés **à l'extérieur du Québec**, aux États-Unis, chez les fournisseurs ci-dessus. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois.
 
-⚖️ *L'évaluation (EFVP) doit être faite avant la bêta. Si le projet Supabase est déplacé au Canada, mettre à jour cette section.*
+⚖️ *L'évaluation (EFVP) doit être faite avant la bêta. L'hébergement aux États-Unis est un choix confirmé (2026-12-16).*
 
 ## 7. Combien de temps on les garde
 
