@@ -15,6 +15,12 @@ import { errorMessage } from '@/lib/errors';
 
 const RESEND_DELAY_SECONDS = 60;
 
+/** Pour le compte de démonstration, un refus veut dire « mauvais mot de passe », pas « code expiré ». */
+function demoError(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
+  return code === 'invalid_credentials' ? fr.signIn.demoWrong : errorMessage(error);
+}
+
 export default function CodeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
@@ -87,7 +93,7 @@ export default function CodeScreen() {
           returnKeyType="done"
           onSubmitEditing={() => submit(code)}
         />
-        <ErrorText message={verify.isError ? errorMessage(verify.error) : null} />
+        <ErrorText message={verify.isError ? demoError(verify.error) : null} />
         <Button label={fr.signIn.verify} onPress={() => submit(code)} loading={verify.isPending} />
       </FormScreen>
     );

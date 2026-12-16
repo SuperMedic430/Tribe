@@ -70,6 +70,15 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "jcroy",
+    "updates": {
+      "url": "https://u.expo.dev/07a8a9cf-0904-4c93-90bd-a61ac62c5553"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "07a8a9cf-0904-4c93-90bd-a61ac62c5553"
+      }
     }
   }
 }

@@ -238,6 +238,7 @@ export const fr = {
     demoBody: 'Ce compte sert à la révision de l’app. Entre son mot de passe.',
     demoLabel: 'Mot de passe',
     demoMissing: 'Entre le mot de passe.',
+    demoWrong: 'Mot de passe incorrect.',
   },
   onboarding: {
     title: 'Crée ton profil',
