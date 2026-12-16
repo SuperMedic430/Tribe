@@ -149,6 +149,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "actor_id": string,"comment_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"post_id": string | null,"read_at": string | null,"recipient_id": string,"request_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"post_id"?: string | null,"read_at"?: string | null,"recipient_id": string,"request_id"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"post_id"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"request_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "link_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"post_media": {
                   Row: {
                     "created_at": string,"duration_seconds": number | null,"height": number | null,"id": string,"kind": Database["public"]['Enums']["media_kind"],"position": number,"post_id": string,"storage_path": string,"width": number | null
@@ -296,6 +340,9 @@ isOneToOne: false
               "author_avatar_path": string,"author_display_name": string,"author_id": string,"author_username": string,"body": string,"created_at": string,"has_comments": boolean,"id": string,"liked_by_me": boolean,"media": Json
             }[]
                            },
+"mark_notifications_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "my_blocked":
 { Args: Record<PropertyKey, never>; Returns: {
               "blocked_at": string,"display_name": string,"id": string,"username": string
@@ -392,7 +439,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "link_request_status": "pending"|"accepted"|"declined"|"cancelled","media_kind": "image"|"video","report_target": "post"|"comment"
+            "link_request_status": "pending"|"accepted"|"declined"|"cancelled","media_kind": "image"|"video","notification_kind": "link_request"|"link_accepted"|"like"|"comment","report_target": "post"|"comment"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -508,7 +555,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "link_request_status": ["pending", "accepted", "declined", "cancelled"],"media_kind": ["image", "video"],"report_target": ["post", "comment"]
+            "link_request_status": ["pending", "accepted", "declined", "cancelled"],"media_kind": ["image", "video"],"notification_kind": ["link_request", "link_accepted", "like", "comment"],"report_target": ["post", "comment"]
           }
         }
 } as const

@@ -13,6 +13,7 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `posts`, `post_media` | Publications (texte) et leurs photos ou vidéos (10 au maximum). |
 | `likes` | Un « J'aime » par personne et par publication. |
 | `comments` | Commentaires. |
+| `notifications` | Ce qui m'arrive : demande de lien, lien accepté, J'aime, commentaire. Écrites seulement par des déclencheurs de la base ; chacun ne lit que les siennes, et jamais celles d'une personne bloquée. Retirées avec la publication, le commentaire, le J'aime ou la demande d'origine. |
 | `reports` | Signalements. |
 | `app_settings` | Réglages : limite de liens (200), seuil de signalements (5). |
 
@@ -46,6 +47,7 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `cancel_link_request(p_request_id)` | Annuler une demande envoyée. |
 | `remove_link(p_other)` | Retirer quelqu'un de sa tribu. |
 | `block_user(p_other)`, `unblock_user(p_other)` | Bloquer, débloquer. |
+| `mark_notifications_read()` | Marque toutes mes notifications comme vues (éteint la pastille de l'onglet). |
 | `report_content(p_target_type, p_target_id, p_reason)` | Signaler une publication ou un commentaire. |
 | `tribe_health(p_days)` | Santé de la tribu : les membres avec qui on échange le moins, sur 90 jours par défaut. Sert à l'ordre et aux notifications, pas à afficher des chiffres. |
 

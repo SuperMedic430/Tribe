@@ -61,6 +61,7 @@ export const fr = {
     unlike: 'Je n’aime plus',
     comment: 'Commenter',
     seeComments: 'Voir les commentaires',
+    comments: 'Commentaires',
     delete: 'Supprimer',
     deleteTitle: 'Supprimer cette publication ?',
     deleteBody:
@@ -168,6 +169,15 @@ export const fr = {
     title: 'Notifications',
     emptyTitle: 'Rien de nouveau',
     emptyBody: 'Les demandes de lien, les J’aime et les commentaires arriveront ici.',
+    loadError: 'Impossible de charger tes notifications.',
+    unreadBadge: 'Nouvelles notifications',
+    isNew: 'Nouveau',
+    text: {
+      link_request: (name: string) => `${name} veut rejoindre ta tribu.`,
+      link_accepted: (name: string) => `${name} fait maintenant partie de ta tribu.`,
+      like: (name: string) => `${name} aime ta publication.`,
+      comment: (name: string) => `${name} a commenté ta publication.`,
+    },
   },
   common: {
     continue: 'Continuer',
