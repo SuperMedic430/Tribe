@@ -196,17 +196,17 @@ function aide() {
   const corps = `<main class="document">
 <h1>Aide</h1>
 <p>Une question, un problème, un contenu à signaler d'urgence ? Écris-nous, une vraie personne te répond.</p>
-<p class="contact"><strong>Courriel :</strong> <a href="mailto:aide@${SITE.domaine}">aide@${SITE.domaine}</a></p>
+<p class="contact"><strong>Courriel :</strong> <a href="mailto:soutien@${SITE.domaine}">soutien@${SITE.domaine}</a></p>
 
 <h2 id="supprimer">Supprimer ton compte</h2>
 <p>Dans l'app : <strong>Mon profil › Réglages › Supprimer mon compte</strong>. Ton compte, tes publications, tes photos et vidéos, tes J'aime et tes commentaires sont effacés.</p>
-<p>Tu n'as plus l'app ? Écris à <a href="mailto:aide@${SITE.domaine}?subject=Supprimer%20mon%20compte">aide@${SITE.domaine}</a> depuis l'adresse de ton compte, avec ton nom d'utilisateur. On supprime le compte et on te le confirme.</p>
+<p>Tu n'as plus l'app ? Écris à <a href="mailto:soutien@${SITE.domaine}?subject=Supprimer%20mon%20compte">soutien@${SITE.domaine}</a> depuis l'adresse de ton compte, avec ton nom d'utilisateur. On supprime le compte et on te le confirme.</p>
 
 <h2>Signaler un contenu</h2>
 <p>Dans l'app, touche <strong>Signaler</strong> sous la publication. Pour un contenu illégal ou dangereux (exploitation d'enfants, images intimes partagées sans consentement, menaces), écris-nous aussi directement : on le traite en priorité.</p>
 
 <h2>Tes renseignements personnels</h2>
-<p>Pour consulter, corriger ou obtenir une copie de tes renseignements, lis la <a href="/confidentialite/">politique de confidentialité</a> ou écris à <a href="mailto:vieprivee@${SITE.domaine}">vieprivee@${SITE.domaine}</a>.</p>
+<p>Pour consulter, corriger ou obtenir une copie de tes renseignements, lis la <a href="/confidentialite/">politique de confidentialité</a> ou écris à <a href="mailto:confidentialite@${SITE.domaine}">confidentialite@${SITE.domaine}</a>.</p>
 </main>`;
   return page({
     titre: 'Aide | Tribu',

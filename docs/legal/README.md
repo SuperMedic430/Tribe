@@ -9,25 +9,32 @@
 
 Les textes des fiches App Store et Google Play sont dans [../stores/](../stores/README.md).
 
-## Informations manquantes (à fournir par JC)
+## Informations fournies par JC (2026-12-16)
 
-Chaque information manquante est écrite `[ENTRE CROCHETS]` dans les textes.
+| Sujet | Réponse |
+| --- | --- |
+| Exploitant | Jean-Christophe, fondateur, **à titre personnel** (pas de société pour l'instant). Projet non commercial. |
+| Responsable de la protection des renseignements personnels | Jean-Christophe, fondateur |
+| Courriels | `soutien@matribuapp.com` (aide, signalements graves, suppression de compte) et `confidentialite@matribuapp.com` (vie privée). ⚠️ Alias à créer pour qu'ils arrivent dans une boîte lue. |
+| Adresse postale | Aucune publiée (la Loi 25 n'en exige pas ; un courriel suffit). Une case postale reste possible. |
+| Données | Hébergées par Supabase au Canada. Aucune vente ni exploitation des données. L'usager autorise le stockage de ses publications. |
+| Âge minimum | **18 ans** |
+| Entrée en vigueur | 16 décembre 2026 |
 
-| Repère | Question | Pourquoi c'est obligatoire |
-| --- | --- | --- |
-| `[ENTITÉ RESPONSABLE]` | Qui exploite Tribu : une personne (JC) ou une société à créer (ex. Tribu inc.) ? | La Loi 25 et Apple exigent d'identifier l'entreprise responsable. Une société limite aussi la responsabilité personnelle des fondateurs. |
-| `[ADRESSE POSTALE]` | Adresse de contact (une case postale suffit). | Recommandée par la Loi 25 pour l'exercice des droits ; demandée par Google Play pour un compte organisation. |
-| `[COURRIEL VIE PRIVÉE]` | Ex. `vieprivee@<domaine>` | Contact du responsable de la protection des renseignements personnels (Loi 25, art. 3.2). |
-| `[COURRIEL SOUTIEN]` | Ex. `aide@<domaine>` | Apple (règle 1.2) exige des coordonnées publiées pour joindre l'équipe. |
-| `[NOM DU RESPONSABLE]` | Qui est responsable de la protection des renseignements personnels ? Par défaut, c'est la personne ayant la plus haute autorité dans l'entreprise. | Loi 25 : son titre et ses coordonnées doivent être publiés. |
-| `[URL]` | Adresse web de la politique (sur le domaine à réserver). | Apple et Google exigent une URL publique, et Google exige une page web pour demander la suppression du compte. |
-| `[DATE]` | Date d'entrée en vigueur. | |
+### ⚖️ Responsabilité personnelle
+
+JC ne veut aucune responsabilité. Les conditions limitent la responsabilité autant que le droit québécois le permet, mais certaines choses ne peuvent jamais être exclues :
+- le préjudice corporel ou moral causé à une personne (Code civil, art. 1474) ;
+- le préjudice matériel causé par une faute intentionnelle ou lourde (art. 1474) ;
+- les droits de la Loi sur la protection du consommateur, si elle s'applique.
+
+Comme Tribu est exploitée **à titre personnel**, une réclamation viserait les biens personnels de JC. Une **société par actions** (au Québec ou au fédéral, quelques centaines de dollars) ferait de la société l'exploitante : en règle générale, seule la société répondrait de ses dettes. Une assurance responsabilité civile (cyber, médias) complète cette protection. À considérer avant d'ouvrir l'app au-delà des proches.
 
 ## Décisions produit à confirmer
 
 Ces choix sont faits dans les brouillons ; ils se changent facilement.
 
-1. **Âge minimum : 16 ans** (recommandé). Sous 14 ans, la Loi 25 exige le consentement d'un parent, ce que l'app ne sait pas gérer. 16 ans laisse une marge et correspond à la cote d'âge Apple probable pour un réseau social avec contenu des utilisateurs. Alternative : 14 ans.
+1. **Âge minimum : 18 ans** (décidé par JC le 2026-12-16).
 2. **Seuil de signalements : 5** (valeur actuelle dans `app_settings`). Les conditions ne citent pas le chiffre, pour pouvoir le changer sans republier.
 3. **Contenu retiré par signalement** : gardé caché 90 jours (pour permettre un appel et répondre à une demande légale), puis supprimé. ⚠️ Pas encore programmé : il faut une tâche de purge.
 4. **Appel d'un retrait** : par courriel au soutien. Simple et suffisant pour la bêta.
@@ -47,7 +54,7 @@ Ces choix sont faits dans les brouillons ; ils se changent facilement.
 | Retirer le GPS des photos | Politique | 4 |
 | Consentement explicite avant l'import des contacts, numéros hachés, jamais gardés en clair | Loi 25, Apple 5.1.2 | 7 |
 | Registre des incidents de confidentialité | Loi 25, art. 3.8 | Avant la bêta |
-| Évaluation des facteurs relatifs à la vie privée (EFVP), parce que les données sont hébergées aux États-Unis | Loi 25, art. 17 | Avant la bêta |
+| Évaluation des facteurs relatifs à la vie privée (EFVP), pour les fournisseurs situés hors du Québec (courriel, notifications) | Loi 25, art. 17 | Avant la bêta |
 
 ### ⚖️ Note sur la modération
 
@@ -55,4 +62,4 @@ Le produit veut une tribu qui s'autogère, sans modérateurs. Apple exige quand 
 
 ### ⚖️ Note sur l'EFVP et l'hébergement
 
-La base Supabase est hébergée aux États-Unis (US West). La Loi 25 (art. 17) oblige à faire une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels hors du Québec, et à encadrer le transfert par une entente écrite. Le contrat de Supabase (DPA) peut servir d'entente ; l'EFVP est un court document interne à rédiger. Décision du 2026-12-16 : la base reste aux États-Unis (pas de nouveau projet Supabase).
+La base Supabase est hébergée au Canada (projet « Tribu Canada », région Canada Central, à Montréal) depuis le 2026-12-16 : le compte, le profil, les publications, les photos et les vidéos ne quittent pas le pays. Il reste des transferts hors du Québec, plus limités : l'adresse courriel passe par Resend (États-Unis) pour l'envoi du code de connexion, et les notifications passeront par Expo et Apple. La Loi 25 (art. 17) demande une évaluation des facteurs relatifs à la vie privée pour ces transferts et une entente écrite ; les contrats de ces fournisseurs (DPA) peuvent servir d'entente, et l'EFVP est un court document interne à rédiger.

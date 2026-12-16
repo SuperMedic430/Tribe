@@ -15,15 +15,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "note",
-      "text": "Brouillon à faire valider par un juriste au Québec. Les passages marqués ⚖️ et les informations [ENTRE CROCHETS] sont à compléter ou à confirmer. Voir README.md."
+      "text": "Brouillon à faire valider par un juriste au Québec. Les passages marqués ⚖️ sont à confirmer. Voir README.md."
     },
     {
       "type": "p",
-      "text": "Entrée en vigueur : [DATE]"
+      "text": "Entrée en vigueur : 16 décembre 2026"
     },
     {
       "type": "p",
-      "text": "Tribu est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre."
+      "text": "Tribu est un réseau social à échelle humaine : ta tribu compte 200 personnes au maximum, et seules ces personnes voient ce que tu publies. On applique la même idée à tes données : on en collecte le moins possible, on ne les vend pas, on ne les loue pas, on ne les exploite pas commercialement, on ne fait pas de publicité et on ne te suit pas d'une app à l'autre."
     },
     {
       "type": "p",
@@ -35,11 +35,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tribu est exploitée par [ENTITÉ RESPONSABLE], [ADRESSE POSTALE] (« Tribu », « nous »)."
+      "text": "Tribu est un projet personnel et non commercial, exploité par Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec) (« Tribu », « nous »)."
     },
     {
       "type": "p",
-      "text": "Responsable de la protection des renseignements personnels : [NOM DU RESPONSABLE], [TITRE], [COURRIEL VIE PRIVÉE]."
+      "text": "Responsable de la protection des renseignements personnels : Jean-Christophe, fondateur, confidentialite@matribuapp.com."
     },
     {
       "type": "p",
@@ -147,7 +147,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Mineurs. Tribu est réservée aux personnes de 16 ans et plus. ⚖️ Âge à confirmer. On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 16 ans, on le supprime."
+      "text": "Mineurs. Tribu est réservée aux personnes de 18 ans et plus. On ne collecte pas sciemment de renseignements sur des personnes plus jeunes ; si on apprend qu'un compte appartient à une personne de moins de 18 ans, on le supprime."
     },
     {
       "type": "heading",
@@ -195,7 +195,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "On ne vend ni ne loue tes renseignements, et on ne les partage pas à des fins publicitaires."
+      "text": "On ne vend, ne loue ni n'exploite tes renseignements. On ne les partage pas à des fins publicitaires et on ne s'en sert pas pour entraîner des modèles d'intelligence artificielle."
+    },
+    {
+      "type": "p",
+      "text": "En créant un compte, tu autorises Tribu à conserver ce que tu publies (textes, photos, vidéos, commentaires) le temps nécessaire pour le montrer à ta tribu, jusqu'à ce que tu le supprimes ou que tu supprimes ton compte."
     },
     {
       "type": "p",
@@ -206,7 +210,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
       "text": "Supabase",
       "details": [
         "Rôle : Base de données, authentification, stockage des photos et vidéos",
-        "Où sont les données : États-Unis ⚖️ (région US West ; voir la section 6)"
+        "Où sont les données : Canada (région Canada Central, à Montréal ; voir la section 6)"
       ]
     },
     {
@@ -235,10 +239,10 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "row",
-      "text": "[FOURNISSEUR DE COURRIEL] ⚖️",
+      "text": "Resend",
       "details": [
-        "Rôle : Envoi des codes de connexion par courriel",
-        "Où sont les données : [À préciser]"
+        "Rôle : Envoi des codes de connexion par courriel (ton adresse courriel seulement)",
+        "Où sont les données : États-Unis"
       ]
     },
     {
@@ -251,11 +255,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tes renseignements sont hébergés à l'extérieur du Québec, aux États-Unis, chez les fournisseurs ci-dessus. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois."
+      "text": "Ton compte, ton profil, tes publications, tes photos et tes vidéos sont hébergés au Canada, dans la région de Montréal, chez Supabase."
     },
     {
       "type": "p",
-      "text": "⚖️ L'évaluation (EFVP) doit être faite avant la bêta. L'hébergement aux États-Unis est un choix confirmé (2026-12-16)."
+      "text": "Quelques renseignements sortent du Québec parce que le service en a besoin : ton adresse courriel, pour t'envoyer ton code de connexion, et l'identifiant de ton appareil, pour les notifications. Ils passent par les fournisseurs ci-dessus, aux États-Unis. Avant de les y communiquer, on a évalué les facteurs relatifs à la vie privée et vérifié qu'ils bénéficient d'une protection adéquate, comme l'exige la loi québécoise. Ils peuvent être accessibles aux autorités de ces pays selon leurs lois."
+    },
+    {
+      "type": "p",
+      "text": "⚖️ L'évaluation (EFVP) reste à faire pour les fournisseurs situés aux États-Unis (courriel, notifications). La base de données est au Canada depuis le 2026-12-16."
     },
     {
       "type": "heading",
@@ -291,7 +299,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Supprimer ton compte. Dans l'app : Mon profil > Réglages > Supprimer mon compte. La suppression est définitive : ton profil, tes liens, tes publications, tes photos et vidéos, tes J'aime, tes commentaires et tes signalements sont effacés de nos systèmes actifs, et disparaissent des copies de sauvegarde dans le délai indiqué ci-dessus. Tu peux aussi le demander sans l'app sur [URL]/supprimer-mon-compte ou en écrivant à [COURRIEL VIE PRIVÉE]."
+      "text": "Supprimer ton compte. Dans l'app : Mon profil > Réglages > Supprimer mon compte. La suppression est définitive : ton profil, tes liens, tes publications, tes photos et vidéos, tes J'aime, tes commentaires et tes signalements sont effacés de nos systèmes actifs, et disparaissent des copies de sauvegarde dans le délai indiqué ci-dessus. Tu peux aussi le demander sans l'app sur matribuapp.com/supprimer-compte ou en écrivant à soutien@matribuapp.com."
     },
     {
       "type": "heading",
@@ -355,7 +363,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Écris à [COURRIEL VIE PRIVÉE]. On peut te demander de confirmer ton identité. On répond dans les 30 jours."
+      "text": "Écris à confidentialite@matribuapp.com. On peut te demander de confirmer ton identité. On répond dans les 30 jours."
     },
     {
       "type": "p",
@@ -387,7 +395,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "[ENTITÉ RESPONSABLE] Responsable de la protection des renseignements personnels : [NOM DU RESPONSABLE] [COURRIEL VIE PRIVÉE] [ADRESSE POSTALE]"
+      "text": "Jean-Christophe, fondateur de Tribu Responsable de la protection des renseignements personnels confidentialite@matribuapp.com Soutien : soutien@matribuapp.com Site : matribuapp.com"
     }
   ],
   "conditions": [
@@ -397,15 +405,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "note",
-      "text": "Brouillon à faire valider par un juriste au Québec. Les passages marqués ⚖️ et les informations [ENTRE CROCHETS] sont à compléter ou à confirmer. Voir README.md."
+      "text": "Brouillon à faire valider par un juriste au Québec. Les passages marqués ⚖️ sont à confirmer. Voir README.md."
     },
     {
       "type": "p",
-      "text": "Entrée en vigueur : [DATE]"
+      "text": "Entrée en vigueur : 16 décembre 2026"
     },
     {
       "type": "p",
-      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et [ENTITÉ RESPONSABLE] (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
+      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec), qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
     },
     {
       "type": "heading",
@@ -421,7 +429,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "bullet",
-      "text": "Tu dois avoir 16 ans ou plus. ⚖️ Âge à confirmer."
+      "text": "Tu dois avoir 18 ans ou plus."
     },
     {
       "type": "bullet",
@@ -489,7 +497,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tes droits. Tu restes propriétaire de ce que tu publies. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu dans le but unique de le montrer aux personnes que tu as choisies (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle."
+      "text": "Tes droits. Tu restes propriétaire de ce que tu publies. En publiant, tu autorises Tribu à le conserver et à l'afficher à ta tribu, comme décrit ci-dessous. Tribu ne vend pas, ne loue pas et n'exploite pas commercialement ton contenu ni tes renseignements. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu dans le but unique de le montrer aux personnes que tu as choisies (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle."
     },
     {
       "type": "p",
@@ -601,11 +609,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "bullet",
-      "text": "Cas graves. Pour un contenu illégal, l'exploitation d'un enfant, une image intime partagée sans consentement ou une menace, écris aussi à [COURRIEL SOUTIEN]. On traite ces demandes rapidement et on peut retirer le contenu et fermer le compte sans attendre le seuil de signalements. Si une personne est en danger immédiat, appelle le 911."
+      "text": "Cas graves. Pour un contenu illégal, l'exploitation d'un enfant, une image intime partagée sans consentement ou une menace, écris aussi à soutien@matribuapp.com. On traite ces demandes rapidement et on peut retirer le contenu et fermer le compte sans attendre le seuil de signalements. Si une personne est en danger immédiat, appelle le 911."
     },
     {
       "type": "bullet",
-      "text": "Appel. Si ton contenu a été retiré et que tu crois que c'est une erreur, écris à [COURRIEL SOUTIEN] dans les 90 jours. ⚖️ Délai de réponse à préciser."
+      "text": "Appel. Si ton contenu a été retiré et que tu crois que c'est une erreur, écris à soutien@matribuapp.com dans les 90 jours. ⚖️ Délai de réponse à préciser."
     },
     {
       "type": "p",
@@ -617,7 +625,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "On peut retirer un contenu, suspendre ou fermer un compte qui ne respecte pas ces conditions ou la loi, ou qui met en danger d'autres personnes ou Tribu. Sauf urgence ou interdiction légale, on t'explique pourquoi. Tu peux contester par courriel à [COURRIEL SOUTIEN]."
+      "text": "On peut retirer un contenu, suspendre ou fermer un compte qui ne respecte pas ces conditions ou la loi, ou qui met en danger d'autres personnes ou Tribu. Sauf urgence ou interdiction légale, on t'explique pourquoi. Tu peux contester par courriel à soutien@matribuapp.com."
     },
     {
       "type": "heading",
@@ -641,23 +649,55 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "⚖️ Section à faire rédiger ou valider par un juriste : au Québec, la Loi sur la protection du consommateur et le Code civil limitent fortement les exclusions de responsabilité envers un consommateur. Le texte ci-dessous est volontairement modeste."
+      "text": "⚖️ Section rédigée pour limiter la responsabilité autant que le droit québécois le permet. À faire valider par un juriste."
     },
     {
       "type": "p",
-      "text": "Dans la mesure permise par la loi :"
+      "text": "Un service gratuit, offert tel quel. Tribu est un projet personnel, gratuit et en développement. Dans toute la mesure permise par la loi, l'app est fournie « telle quelle » et « selon sa disponibilité », sans garantie d'aucune sorte : ni qu'elle fonctionnera sans interruption ou sans erreur, ni que ton contenu sera conservé sans perte. Garde une copie de ce qui compte pour toi."
+    },
+    {
+      "type": "p",
+      "text": "Ton contenu et celui des autres. Chaque membre est seul responsable de ce qu'il publie. Tribu n'examine pas le contenu avant sa publication et n'est pas responsable du contenu, des propos ou du comportement des membres, en ligne ou hors ligne."
+    },
+    {
+      "type": "p",
+      "text": "Limites. Dans toute la mesure permise par la loi, Tribu et son exploitant ne sont pas responsables :"
     },
     {
       "type": "bullet",
-      "text": "chaque membre est responsable du contenu qu'il publie ; Tribu n'examine pas le contenu avant sa publication ;"
+      "text": "des dommages indirects, accessoires ou consécutifs (par exemple une perte de données, de revenus ou d'occasions) ;"
     },
     {
       "type": "bullet",
-      "text": "Tribu n'est pas responsable des dommages indirects découlant de l'utilisation de l'app ou de l'impossibilité de l'utiliser ;"
+      "text": "d'un préjudice causé par un autre membre, par un fournisseur (hébergement, courriel, notifications) ou par un événement hors de notre contrôle (panne, attaque informatique, force majeure)."
+    },
+    {
+      "type": "p",
+      "text": "Dans les autres cas, la responsabilité totale de Tribu envers toi, pour toute cause, est limitée à 50 $."
+    },
+    {
+      "type": "p",
+      "text": "Ce que ces limites ne peuvent pas exclure. La loi québécoise interdit d'exclure ou de limiter la responsabilité :"
     },
     {
       "type": "bullet",
-      "text": "rien dans ces conditions ne limite les droits que la loi te garantit et auxquels on ne peut pas renoncer, notamment ceux de la Loi sur la protection du consommateur."
+      "text": "pour un préjudice corporel ou moral causé à une personne ;"
+    },
+    {
+      "type": "bullet",
+      "text": "pour un préjudice matériel causé par une faute intentionnelle ou une faute lourde ;"
+    },
+    {
+      "type": "bullet",
+      "text": "pour les droits que la Loi sur la protection du consommateur accorde, lorsqu'elle s'applique."
+    },
+    {
+      "type": "p",
+      "text": "Ces limites ne s'appliquent donc jamais dans ces cas."
+    },
+    {
+      "type": "p",
+      "text": "Ta responsabilité. Si tu enfreins ces conditions ou la loi, par exemple en publiant le contenu d'une autre personne sans son accord, tu es responsable des conséquences et tu acceptes d'indemniser Tribu et son exploitant des réclamations de tiers qui en découlent, dans la mesure permise par la loi."
     },
     {
       "type": "heading",
@@ -697,7 +737,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "[ENTITÉ RESPONSABLE] Soutien : [COURRIEL SOUTIEN] Vie privée : [COURRIEL VIE PRIVÉE] [ADRESSE POSTALE]"
+      "text": "Jean-Christophe, fondateur de Tribu Soutien : soutien@matribuapp.com Vie privée : confidentialite@matribuapp.com Site : matribuapp.com"
     }
   ]
 };

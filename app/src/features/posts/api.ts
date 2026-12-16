@@ -154,6 +154,16 @@ export async function fetchPosts({ authorId, postId, cursor }: PostQuery = {}): 
   return { posts, next };
 }
 
+/** Combien de publications une personne a, parmi celles que j'ai le droit de voir. */
+export async function countPosts(authorId: string): Promise<number> {
+  const { count, error } = await getSupabase()
+    .from('posts')
+    .select('id', { count: 'exact', head: true })
+    .eq('author_id', authorId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function fetchPost(postId: string): Promise<Post | null> {
   const page = await fetchPosts({ postId });
   return page.posts[0] ?? null;
