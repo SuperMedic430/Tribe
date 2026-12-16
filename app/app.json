@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Tribe",
+    "slug": "tribe",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/app-icon.png",
+    "scheme": "tribe",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F3EBDD",
+    "ios": {
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F3EBDD",
+        "foregroundImage": "./assets/android-foreground.png"
+      },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F3EBDD",
+          "image": "./assets/brand/tribe-logo@3x.png",
+          "imageWidth": 200,
+          "dark": {
+            "backgroundColor": "#14110F",
+            "image": "./assets/brand/tribe-logo-clair@3x.png"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

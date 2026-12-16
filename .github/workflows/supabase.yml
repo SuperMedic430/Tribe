@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "supabase/**"
+      - "app/src/lib/database.types.ts"
+      - ".github/workflows/supabase.yml"
   push:
     branches: [main]
     paths:
@@ -33,6 +35,14 @@ jobs:
         run: |
           DB_URL=$(supabase status -o env | grep '^DB_URL=' | cut -d= -f2- | tr -d '"')
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_scenarios.sql
+      # Les types TypeScript de l'app sont générés à partir du schéma : ils doivent le suivre.
+      - name: Types de l'app à jour avec le schéma
+        run: |
+          supabase gen types typescript --schema public > /tmp/database.types.ts
+          if ! diff -q /tmp/database.types.ts app/src/lib/database.types.ts; then
+            echo "::error::app/src/lib/database.types.ts ne suit plus le schéma. Voir app/README.md (« Types de la base »)."
+            exit 1
+          fi
 
   # Après fusion dans main : applique les nouvelles migrations au projet Supabase.
   deployer:

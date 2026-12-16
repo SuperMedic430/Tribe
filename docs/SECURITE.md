@@ -28,7 +28,7 @@ Tribe garde des photos, des vidéos et des liens entre des personnes réelles, d
 
 - Pas de push direct sur `main` ; une revue et une CI verte avant chaque fusion.
 - Les actions GitHub sont fixées à un commit précis et n'ont que les permissions nécessaires.
-- La CI cherche les secrets commités par erreur et les dépendances vulnérables.
+- La CI refuse une clé secrète Supabase ou un fichier `.env` commité, et toute dépendance avec une faille connue grave.
 - Les secrets de déploiement vivent dans l'environnement GitHub `production`, saisis par un propriétaire du dépôt.
 
 ## Réglages à faire dans GitHub (propriétaire du dépôt)

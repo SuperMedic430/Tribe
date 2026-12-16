@@ -16,9 +16,8 @@ Un réseau social à échelle humaine. Ta tribu, c'est 200 personnes au maximum.
 | [`docs/SECURITE.md`](docs/SECURITE.md) | Les règles de sécurité que chaque PR respecte |
 | [`docs/BASE_DE_DONNEES.md`](docs/BASE_DE_DONNEES.md) | Les tables, les règles et les fonctions de la base |
 | [`design/`](design/README.md) | Logo, icônes, couleurs, typos, maquettes et prototype |
+| [`app/`](app/README.md) | L'app mobile (Expo, React Native, TypeScript) |
 | [`supabase/`](supabase/) | Migrations et tests de sécurité de la base |
-
-L'app mobile (Expo) arrive dans `app/` à l'étape 1 de la feuille de route.
 
 ## Contribuer
 

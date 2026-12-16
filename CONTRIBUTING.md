@@ -19,4 +19,4 @@ Les tâches sont regroupées par étape dans [docs/FEUILLE_DE_ROUTE.md](docs/FEU
 Les couleurs, polices, espacements et icônes viennent de [design/](design/README.md). On ne met pas de valeur « en dur » dans un écran.
 
 ## Sécurité et secrets
-Lis [docs/SECURITE.md](docs/SECURITE.md) avant ta première PR. Ne jamais commiter de clés API ni de fichier `.env`. Utiliser `.env.example` pour documenter les variables nécessaires.
+Lis [docs/SECURITE.md](docs/SECURITE.md) avant ta première PR. Ne jamais commiter de clés API ni de fichier `.env`. Utiliser `app/.env.example` pour documenter les variables nécessaires.
