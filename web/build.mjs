@@ -8,6 +8,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpsAccueil, teteAccueil } from './accueil.mjs';
 
 const webDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(webDir, '..');
@@ -127,7 +128,7 @@ export function markdownToHtml(markdown) {
   return html.join('\n');
 }
 
-function page({ titre, description, chemin, corps, classe = '' }) {
+function page({ titre, description, chemin, corps, classe = '', tete = '' }) {
   return `<!DOCTYPE html>
 <html lang="fr-CA">
 <head>
@@ -147,7 +148,7 @@ function page({ titre, description, chemin, corps, classe = '' }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat+Brush&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-</head>
+${tete}</head>
 <body class="${classe}">
 <header class="entete">
   <a class="marque" href="/"><img src="/symbole.svg" alt="" width="28" height="35"><span>Tribu</span></a>
@@ -179,46 +180,15 @@ function boutonsTelechargement() {
 }
 
 function accueil() {
-  const corps = `<main>
-<section class="heros">
-  <img class="heros-symbole" src="/symbole.svg" alt="" width="120" height="150">
-  <h1>Tribu</h1>
-  <p class="accroche">Le réseau social de tes vraies personnes.</p>
-  <p class="sous-titre">200 proches au maximum. Pas d'algorithme, pas de pub.</p>
-  ${boutonsTelechargement()}
-  <p class="petit">Pour iPhone. Réservé aux 18 ans et plus.</p>
-</section>
-
-<section class="points">
-  <article>
-    <h2>Un fil qui te ressemble</h2>
-    <p>Seulement les publications de ta tribu, de la plus récente à la plus ancienne. Aucune recommandation. Tu sais quand tu as tout vu.</p>
-  </article>
-  <article>
-    <h2>200 liens, pas un de plus</h2>
-    <p>Un lien, c'est une amitié réciproque. Quand ta tribu est pleine, tu fais de la place pour ajouter quelqu'un.</p>
-  </article>
-  <article>
-    <h2>Privé par défaut</h2>
-    <p>Tous les comptes sont privés et les compteurs sont cachés. On ne vend pas tes données et on ne te suit pas.</p>
-  </article>
-  <article>
-    <h2>Du vrai, pas du fabriqué</h2>
-    <p>Photos, textes et vidéos de 60 secondes, faits par de vraies personnes. Le contenu généré par IA est interdit.</p>
-  </article>
-</section>
-
-<section class="appel">
-  <h2>Ta tribu t'attend.</h2>
-  ${boutonsTelechargement()}
-</section>
-</main>`;
+  // Le contenu et les animations de l'accueil sont dans accueil.mjs.
+  const corps = corpsAccueil({ boutons: boutonsTelechargement() });
   return page({
     titre: 'Tribu : le réseau social de tes vraies personnes',
     description: "Tribu, c'est 200 proches au maximum, un fil chronologique, des comptes privés. Sans algorithme ni publicité.",
     chemin: '/',
     corps,
     classe: 'accueil',
+    tete: teteAccueil + '\n',
   });
 }
 
