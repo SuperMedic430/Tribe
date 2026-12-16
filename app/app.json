@@ -46,11 +46,11 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#F3EBDD",
-          "image": "./assets/brand/tribe-logo@3x.png",
+          "image": "./assets/brand/tribu-logo@3x.png",
           "imageWidth": 200,
           "dark": {
             "backgroundColor": "#14110F",
-            "image": "./assets/brand/tribe-logo-clair@3x.png"
+            "image": "./assets/brand/tribu-logo-clair@3x.png"
           }
         }
       ],

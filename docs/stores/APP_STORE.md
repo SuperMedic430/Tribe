@@ -15,6 +15,7 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **Nom sous l'icône** | `Tribu` (à régler dans `app.json`, indépendant du nom dans le store) | |
 | **Prix** | Gratuit | |
 | **URL de soutien** | https://matribuapp.com/aide | |
+| **URL marketing** | https://matribuapp.com | |
 | **URL de confidentialité** | https://matribuapp.com/confidentialite | |
 | **Copyright** | © 2026 Jean-Christophe | |
 
@@ -57,14 +58,14 @@ Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM
 > • Signale un contenu : après plusieurs signalements, il est retiré automatiquement.
 > • Bloque une personne en un geste.
 >
-> Retrouve tes proches par leur nom d'utilisateur, un lien d'invitation ou un code QR.
+> Retrouve tes proches par leur nom d'utilisateur, ou montre-leur ton code d'invitation.
 >
 > Tribu est réservée aux 18 ans et plus.
 >
 > Conditions d'utilisation : https://matribuapp.com/conditions
 > Politique de confidentialité : https://matribuapp.com/confidentialite
 
-⚠️ Ne décrire que des fonctions présentes dans la version soumise (règle 2.3.1). Avant la première soumission, retirer « santé de ta tribu », « lien d'invitation » ou « code QR » s'ils ne sont pas encore livrés.
+Chaque fonction décrite existe dans la version soumise (règle 2.3.1), vérifié le 2026-12-16 : fil chronologique, liens réciproques, plafond de 200, santé de la tribu, comptes privés, J'aime sans compteur public, signalement avec retrait automatique (seuil de 5), blocage, code QR d'invitation.
 
 ## Mots-clés (100 octets, séparés par des virgules, sans espace après la virgule)
 
@@ -78,14 +79,21 @@ amis,famille,privé,cercle,partage,photos,vidéos,chronologique,sans pub,communa
 
 > Première version de Tribu. Bienvenue dans ta tribu.
 
-## Cote d'âge
+Numéro de version : celui de `app/app.json` (`0.1.0` pour l'instant). Le numéro de build est géré par EAS.
 
-Questionnaire d'App Store Connect, réponses proposées :
-- Contenu généré par les utilisateurs : **Oui**. Messagerie et chat : **Non** (pas de messages privés). Contenu non restreint du web : **Non**.
-- Contrôles : signalement, blocage, comptes privés.
-- Violence, sexualité, drogues, jeux d'argent, etc. : **Aucun** dans le contenu de l'app elle-même.
+## Cote d'âge : 18+
 
-Cote visée : **18+**, cohérente avec l'âge minimum des conditions (décidé par JC le 2026-12-16).
+Dans App Store Connect : **Informations sur l'app > Cote d'âge > Modifier**. Réponses à donner :
+
+| Étape du questionnaire | Réponse |
+| --- | --- |
+| Contrôles et fonctions dans l'app | Cocher **Contenu généré par les utilisateurs** et **Réseau social**. Ne pas cocher la messagerie (aucun message privé), ni la publicité, ni l'accès web non restreint. |
+| Contrôles offerts | Signalement, blocage, comptes privés. Pas de contrôle parental (l'app est réservée aux adultes). |
+| Violence, sexualité et nudité, grossièretés, drogues et alcool, horreur, thèmes matures, contenu médical | **Aucun** partout : l'app elle-même n'en contient pas et les conditions les interdisent. |
+| Jeux de hasard, concours, coffres à butin | **Non** |
+| Informations supplémentaires > **Remplacer par une cote plus élevée** | Choisir **18+** |
+
+Le questionnaire seul donnerait une cote plus basse. Le remplacement à 18+ aligne la fiche sur les conditions d'utilisation (18 ans ou plus, décidé par JC le 2026-12-16) et sur l'écran d'accueil de l'app, où la personne confirme avoir 18 ans.
 
 ## Confidentialité de l'app (étiquettes Apple)
 
@@ -108,13 +116,68 @@ Cote visée : **18+**, cohérente avec l'âge minimum des conditions (décidé p
 
 **Manifeste de confidentialité** (`PrivacyInfo.xcprivacy`) : Expo le génère ; il faut y déclarer les mêmes types de données et les « API à justification requise » utilisées par les bibliothèques. À vérifier au premier build EAS.
 
-## Notes pour l'équipe de révision (App Review Information)
+## Informations pour la révision (App Review Information)
 
-> Tribu est un réseau social privé : chaque personne voit seulement les publications de ses liens mutuels (200 au maximum). Compte de démonstration : [COURRIEL DÉMO] (code de connexion : [MÉTHODE]). Ce compte a déjà une petite tribu et des publications.
+| Champ | Valeur |
+| --- | --- |
+| Connexion requise | Oui |
+| Nom d'utilisateur | `demo@matribuapp.com` |
+| Mot de passe | Celui que JC a choisi en créant le compte dans Supabase. Il ne s'écrit **que** dans ce champ d'App Store Connect, jamais dans le dépôt ni dans une conversation. |
+| Personne-ressource | JC (prénom, nom, téléphone, courriel) |
+
+Notes (en anglais, la révision se fait en anglais) :
+
+> Ma Tribu ("Tribu") is a private social network for adults (18+). Each person only sees posts from their mutual connections, capped at 200. There is no public content, no recommendation feed, no ads, no in-app purchases and no private messaging.
 >
-> Contenu des utilisateurs (règle 1.2) : signalement de chaque publication et commentaire (menu « … » > Signaler), blocage depuis le profil, retrait automatique après plusieurs signalements, et adresse de soutien soutien@matribuapp.com traitée par l'équipe. Les conditions d'utilisation sont acceptées à l'inscription.
+> SIGN IN: the app normally signs in with a 6-digit code sent by email. For review, enter the demo email above on the email screen; the next screen then asks for the demo password instead of a code. The demo account already has a small tribe and a few posts.
 >
-> Suppression du compte : Mon profil > Réglages > Supprimer mon compte.
+> USER-GENERATED CONTENT (Guideline 1.2):
+> - Terms of use are accepted on the first screen, where the person also confirms being 18 or older. They prohibit objectionable content.
+> - Report: every post and comment has a "Signaler" button. Reported content is hidden from the reporter at once and removed automatically after 5 reports.
+> - Block: open a profile, then "Bloquer". The blocked person disappears from the feed and can no longer see or contact the user.
+> - Reports and urgent requests are also handled at soutien@matribuapp.com within 24 hours.
+>
+> ACCOUNT DELETION (Guideline 5.1.1): Mon profil > gear icon (Réglages) > "Supprimer mon compte". Deletion is immediate and permanent.
+>
+> PRIVACY: data is hosted in Canada (Supabase, ca-central-1). No tracking, no third-party analytics or advertising SDKs.
+
+## Autres réponses demandées par App Store Connect
+
+| Question | Réponse |
+| --- | --- |
+| Droits sur le contenu : l'app contient-elle du contenu de tiers ? | Non (seulement le contenu des membres) |
+| Chiffrement (export compliance) | Aucun chiffrement non exempté. Déjà déclaré dans `app.json` (`usesNonExemptEncryption: false`). |
+| Identifiant publicitaire (IDFA) | Non |
+| Achats intégrés | Aucun |
+| Disponibilité | **Canada seulement** pour commencer |
+| Prix | Gratuit |
+| Publication après approbation | Manuelle, pour choisir le moment |
+
+## Captures d'écran
+
+Générées par Claude à partir de l'app (données de démonstration), fichiers dans le projet : `tribe/app-store/captures/`.
+
+| Format | Taille | Statut Apple |
+| --- | --- | --- |
+| iPhone 6,3 po | 1206 × 2622 | Requis |
+| iPhone 6,9 po | 1320 × 2868 | Facultatif |
+| iPhone Duo, écran extérieur | 1398 × 2034 | Facultatif (requis à partir d'avril 2027) |
+
+Ordre et titres :
+
+1. **Ta tribu. 200 personnes, pas une de plus.** (le fil)
+2. **Un profil simple. Tes publications d'abord.** (Mon profil)
+3. **Photo, vidéo ou texte. En deux touches.** (menu de publication)
+4. **Prends soin des liens qui comptent.** (Ma tribu et santé de la tribu)
+5. **Invite les tiens, un à la fois.** (code d'invitation)
+
+Pas d'iPad : l'app est réservée à l'iPhone (`supportsTablet: false`).
+
+## Compte de démonstration : mise en place
+
+1. JC crée l'utilisateur `demo@matribuapp.com` avec un mot de passe dans Supabase (projet Tribu Canada, Authentication > Users > Add user, « Auto Confirm User » coché).
+2. Variable EAS `EXPO_PUBLIC_DEMO_EMAIL=demo@matribuapp.com` (environnement production), puis build.
+3. Dans l'app, se connecter avec ce compte, remplir le profil, le lier à un ou deux vrais comptes et publier trois ou quatre publications, pour que la révision voie un fil vivant.
 
 ## Version anglaise (plus tard)
 

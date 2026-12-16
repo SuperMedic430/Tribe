@@ -319,7 +319,8 @@ export const fr = {
     privacyLink: 'Politique de confidentialité',
     termsLink: 'Conditions d’utilisation',
     section: 'À propos',
-    accept: 'En continuant, tu acceptes les conditions d’utilisation et la politique de confidentialité.',
+    accept:
+      'En continuant, tu confirmes avoir 18 ans ou plus et tu acceptes les conditions d’utilisation et la politique de confidentialité.',
   },
   crash: {
     title: 'Quelque chose s’est brisé',
