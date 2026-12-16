@@ -70,6 +70,8 @@ export default function MyTribeScreen() {
         </Text>
       </View>
 
+      <Button label={fr.invite.open} variant="secondary" onPress={() => router.push('/inviter')} />
+
       <ErrorText message={act.isError ? errorMessage(act.error) : null} />
 
       {requests.data.length > 0 ? (
