@@ -35,6 +35,10 @@ Le backend de Tribe est un projet Supabase dédié, dans une organisation Supaba
 | `is_username_available(p_username)` | Dit si un nom d'utilisateur est libre (ni pris, ni réservé, ni mal formé). |
 | `complete_profile(p_username, p_display_name)` | Termine l'inscription : choisit le nom d'utilisateur et le nom affiché, puis rend le profil visible. Sert aussi à les modifier ensuite. |
 | `delete_account()` | Supprime le compte de la personne connectée et tout son contenu (cascade). L'app efface d'abord ses fichiers dans le stockage. |
+| `search_profiles(p_query)` | Cherche des personnes par début de nom d'utilisateur ou par nom affiché (2 caractères au moins, 20 résultats au plus). Ne rend ni soi-même, ni les profils non terminés, ni les personnes bloquées. |
+| `relationship_with(p_other)` | Où on en est avec une personne : `self`, `linked`, `request_sent`, `request_received`, `blocked` (seulement si c'est moi qui ai bloqué) ou `none`, avec l'identifiant de la demande en cours. |
+| `my_tribe()` | Les profils des membres de ma tribu, par ordre alphabétique. |
+| `my_blocked()` | Les personnes que j'ai bloquées (identifiant et nom seulement), pour pouvoir les débloquer : leur profil m'est sinon invisible. |
 | `send_link_request(p_addressee)` | Envoie une demande. Si l'autre personne nous avait déjà fait une demande, le lien est créé directement. |
 | `respond_to_link_request(p_request_id, p_accept)` | Accepter ou refuser une demande reçue. |
 | `cancel_link_request(p_request_id)` | Annuler une demande envoyée. |

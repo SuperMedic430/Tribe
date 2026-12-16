@@ -11,6 +11,7 @@ import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { signOut } from '@/features/auth/api';
 import { useDeleteAccount } from '@/features/profile/hooks';
+import { useBlocked, usePersonAction } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { radius, space, useTheme } from '@/theme';
@@ -25,6 +26,8 @@ export default function SettingsScreen() {
   // Après la déconnexion ou la suppression, la session disparaît et l'app revient à l'écran de bienvenue.
   const leave = useMutation({ mutationFn: signOut });
   const remove = useDeleteAccount();
+  const blocked = useBlocked();
+  const unblock = usePersonAction();
   const confirmed = typed.trim().toUpperCase() === fr.settings.deleteWord;
 
   return (
@@ -38,6 +41,34 @@ export default function SettingsScreen() {
         onPress={() => leave.mutate()}
       />
       <ErrorText message={leave.isError ? errorMessage(leave.error) : null} />
+
+      <Text variant="heading">{fr.settings.blockedTitle}</Text>
+      {blocked.isError ? (
+        <ErrorText message={fr.settings.blockedError} />
+      ) : blocked.data?.length === 0 ? (
+        <Text tone="muted">{fr.settings.blockedEmpty}</Text>
+      ) : (
+        blocked.data?.map((person) => (
+          <View key={person.id} style={styles.blocked}>
+            <View style={styles.blockedNames}>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {person.displayName || person.username}
+              </Text>
+              <Text tone="muted" numberOfLines={1}>
+                @{person.username}
+              </Text>
+            </View>
+            <Button
+              label={fr.settings.unblock}
+              variant="secondary"
+              loading={unblock.isPending && unblock.variables?.personId === person.id}
+              disabled={unblock.isPending}
+              onPress={() => unblock.mutate({ action: 'unblock', personId: person.id, requestId: null })}
+            />
+          </View>
+        ))
+      )}
+      <ErrorText message={unblock.isError ? errorMessage(unblock.error) : null} />
 
       {confirming ? (
         <View style={[styles.danger, { borderColor: colors.accent, backgroundColor: colors.surface }]}>
@@ -75,5 +106,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  blocked: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  blockedNames: { flex: 1, gap: 2 },
   danger: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },
 });

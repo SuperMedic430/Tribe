@@ -31,7 +31,7 @@ npm run check             # marque, format, lint, types et tests : la CI lance l
 
 | Dossier                | Contenu                                                                                                |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/app/`             | Les écrans. Chaque fichier est une page (Expo Router). `(auth)/` : connexion. `(tabs)/` : les onglets. |
+| `src/app/`             | Les écrans. Chaque fichier est une page (Expo Router). `(auth)/` : connexion. `(tabs)/` : les onglets. `ma-tribu` et `personne/[id]` : la tribu et le profil d'une autre personne. |
 | `src/components/`      | Les morceaux d'interface réutilisables (`Text`, `Screen`, `TabBar`, `CreateMenu`…).                    |
 | `src/theme/`           | Le thème clair et sombre, lu dans les tokens du kit de marque.                                         |
 | `src/brand/generated/` | **Généré** à partir de `design/brand/`. Ne pas modifier à la main.                                     |

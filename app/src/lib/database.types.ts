@@ -276,6 +276,33 @@ isOneToOne: false
 "link_count":
 { Args: { "p_user": string }; Returns: number
                            },
+"my_blocked":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "blocked_at": string,"display_name": string,"id": string,"username": string
+            }[]
+                           },
+"my_tribe":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_path": string | null,
+"bio": string,
+"created_at": string,
+"display_name": string,
+"id": string,
+"onboarded_at": string | null,
+"updated_at": string,
+"username": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"relationship_with":
+{ Args: { "p_other": string }; Returns: {
+              "request_id": string,"status": string
+            }[]
+                           },
 "remove_link":
 { Args: { "p_other": string }; Returns: undefined
                            },
@@ -296,6 +323,23 @@ isOneToOne: false
         to: "link_requests"
         isOneToOne: true
         isSetofReturn: false
+      } },
+"search_profiles":
+{ Args: { "p_query": string }; Returns: {
+              "avatar_path": string | null,
+"bio": string,
+"created_at": string,
+"display_name": string,
+"id": string,
+"onboarded_at": string | null,
+"updated_at": string,
+"username": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: false
+        isSetofReturn: true
       } },
 "send_link_request":
 { Args: { "p_addressee": string }; Returns: {
