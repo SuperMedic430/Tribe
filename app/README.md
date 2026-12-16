@@ -68,6 +68,16 @@ supabase gen types typescript --schema public > app/src/lib/database.types.ts
 
 La CI refuse une PR où les types ne suivent plus le schéma.
 
-## Installer l'app sur un téléphone (plus tard)
+## Builds et mises à jour (EAS)
 
-Les builds se font avec EAS (`eas.json`). Il faudra un compte Expo pour le projet et choisir l'identifiant de l'app (par exemple `ca.tribe.app`) avant le premier build.
+Le projet EAS est `@jcroy/tribe` (identifiant dans `app.json`). Il faut être connecté : `npx expo login`.
+
+| Besoin                                                                                                      | Commande                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| App de développement sur son iPhone (remplace Expo Go, à refaire seulement si une dépendance native change) | `npx eas-cli@latest build --platform ios --profile development`                                                 |
+| Version pour l'App Store et TestFlight                                                                      | `npx eas-cli@latest build --platform ios --profile production`, puis `npx eas-cli@latest submit --platform ios` |
+| Mise à jour à distance (interface, textes, logique : tout sauf le natif)                                    | `npx eas-cli@latest update --channel production --message "…"`                                                  |
+
+- Les variables `EXPO_PUBLIC_…` des builds et des mises à jour sont dans les environnements EAS (`eas env:list`), pas dans `.env`, qui ne sert qu'en local.
+- Une mise à jour à distance n'atteint que les apps de la même version (`runtimeVersion` = version de l'app). Après un changement natif (nouvelle permission, nouveau module), il faut monter la version et refaire un build.
+- **Compte de démonstration** (révision Apple et Google) : créer l'utilisateur et son mot de passe dans Supabase (Authentication > Users), puis mettre son adresse dans `EXPO_PUBLIC_DEMO_EMAIL` de l'environnement EAS production. Pour cette seule adresse, l'app demande le mot de passe au lieu d'envoyer un code. Le mot de passe ne va que dans les notes de révision des stores.

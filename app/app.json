@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Tribe",
+    "name": "Tribu",
     "slug": "tribe",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -57,9 +57,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Tribe accède à tes photos seulement quand tu en choisis une pour ton profil ou une publication.",
-          "cameraPermission": "Tribe utilise l’appareil photo quand tu prends une photo ou filmes une vidéo à publier.",
-          "microphonePermission": "Tribe utilise le micro pour enregistrer le son de tes vidéos."
+          "photosPermission": "Tribu accède à tes photos seulement quand tu en choisis une pour ton profil ou une publication.",
+          "cameraPermission": "Tribu utilise l’appareil photo quand tu prends une photo ou filmes une vidéo à publier.",
+          "microphonePermission": "Tribu utilise le micro pour enregistrer le son de tes vidéos."
         }
       ],
       "expo-video"
@@ -67,6 +67,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "owner": "jcroy",
+    "updates": {
+      "url": "https://u.expo.dev/07a8a9cf-0904-4c93-90bd-a61ac62c5553"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "07a8a9cf-0904-4c93-90bd-a61ac62c5553"
+      }
     }
   }
 }

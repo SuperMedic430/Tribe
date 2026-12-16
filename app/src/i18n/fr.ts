@@ -234,6 +234,11 @@ export const fr = {
     resendIn: (seconds: number) => `Renvoyer un code dans ${seconds} s`,
     resent: 'Nouveau code envoyé.',
     changeEmail: 'Changer de courriel',
+    demoTitle: 'Compte de démonstration',
+    demoBody: 'Ce compte sert à la révision de l’app. Entre son mot de passe.',
+    demoLabel: 'Mot de passe',
+    demoMissing: 'Entre le mot de passe.',
+    demoWrong: 'Mot de passe incorrect.',
   },
   onboarding: {
     title: 'Crée ton profil',
