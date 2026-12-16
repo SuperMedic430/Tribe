@@ -12,9 +12,9 @@ Langue par défaut : **français (Canada) – fr-CA**.
 | **Description courte** | `Les tiens, sans algorithme ni pub. Fil chronologique, 200 liens max.` | 80 caractères (68) |
 | **Catégorie** | Réseaux sociaux | |
 | **Tags** | Réseaux sociaux, Partage de photos | |
-| **Courriel de contact** | [COURRIEL SOUTIEN] (obligatoire, public) | |
-| **Site web** | [URL] | |
-| **Politique de confidentialité** | [URL]/confidentialite | |
+| **Courriel de contact** | soutien@matribuapp.com (obligatoire, public) | |
+| **Site web** | https://matribuapp.com | |
+| **Politique de confidentialité** | https://matribuapp.com/confidentialite | |
 
 **Description complète** (4000 caractères) : reprendre celle de [APP_STORE.md](APP_STORE.md). Google interdit les emojis à répétition, les majuscules abusives et les mots comme « meilleur » ou « n° 1 » ; le texte proposé les évite.
 
@@ -26,7 +26,7 @@ Langue par défaut : **français (Canada) – fr-CA**.
 
 ## Public cible et contenu
 
-- Tranche d'âge visée : **16 ans et plus** (ne pas cocher de tranche sous 13 ans, sinon les règles « Familles » s'appliquent). ⚖️ *À confirmer avec l'âge minimum retenu.*
+- Tranche d'âge visée : **18 ans et plus**.
 - L'app n'attire pas particulièrement les enfants.
 
 ## Sécurité des données (Data safety)
@@ -38,7 +38,7 @@ Langue par défaut : **français (Canada) – fr-CA**.
 | L'app collecte-t-elle des données ? | Oui |
 | Partage-t-elle des données avec des tiers ? | **Non** (les fournisseurs qui traitent les données pour notre compte, comme Supabase, ne comptent pas comme un partage selon Google) |
 | Données chiffrées en transit ? | Oui |
-| Les personnes peuvent-elles demander la suppression ? | Oui, dans l'app et sur [URL]/supprimer-mon-compte |
+| Les personnes peuvent-elles demander la suppression ? | Oui, dans l'app et sur matribuapp.com/supprimer-compte |
 
 **Types de données collectées** (toutes : **obligatoires** sauf indication, finalité **Fonctionnalité de l'app** et **Gestion du compte**, jamais publicité ni analyse) :
 

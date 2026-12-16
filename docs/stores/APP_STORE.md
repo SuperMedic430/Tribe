@@ -14,9 +14,9 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **Catégorie secondaire** | Photo et vidéo | |
 | **Nom sous l'icône** | `Tribu` (à régler dans `app.json`, indépendant du nom dans le store) | |
 | **Prix** | Gratuit | |
-| **URL de soutien** | [URL]/aide | |
-| **URL de confidentialité** | [URL]/confidentialite | |
-| **Copyright** | © 2027 [ENTITÉ RESPONSABLE] | |
+| **URL de soutien** | https://matribuapp.com/aide | |
+| **URL de confidentialité** | https://matribuapp.com/confidentialite | |
+| **Copyright** | © 2026 Jean-Christophe | |
 
 Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 
@@ -59,10 +59,10 @@ Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM
 >
 > Retrouve tes proches par leur nom d'utilisateur, un lien d'invitation ou un code QR.
 >
-> Tribu est réservée aux 16 ans et plus.
+> Tribu est réservée aux 18 ans et plus.
 >
-> Conditions d'utilisation : [URL]/conditions
-> Politique de confidentialité : [URL]/confidentialite
+> Conditions d'utilisation : https://matribuapp.com/conditions
+> Politique de confidentialité : https://matribuapp.com/confidentialite
 
 ⚠️ Ne décrire que des fonctions présentes dans la version soumise (règle 2.3.1). Avant la première soumission, retirer « santé de ta tribu », « lien d'invitation » ou « code QR » s'ils ne sont pas encore livrés.
 
@@ -85,7 +85,7 @@ Questionnaire d'App Store Connect, réponses proposées :
 - Contrôles : signalement, blocage, comptes privés.
 - Violence, sexualité, drogues, jeux d'argent, etc. : **Aucun** dans le contenu de l'app elle-même.
 
-Cote attendue : **16+**, cohérente avec l'âge minimum des conditions. ⚖️ *À confirmer avec l'âge minimum retenu.*
+Cote visée : **18+**, cohérente avec l'âge minimum des conditions (décidé par JC le 2026-12-16).
 
 ## Confidentialité de l'app (étiquettes Apple)
 
@@ -112,7 +112,7 @@ Cote attendue : **16+**, cohérente avec l'âge minimum des conditions. ⚖️ *
 
 > Tribu est un réseau social privé : chaque personne voit seulement les publications de ses liens mutuels (200 au maximum). Compte de démonstration : [COURRIEL DÉMO] (code de connexion : [MÉTHODE]). Ce compte a déjà une petite tribu et des publications.
 >
-> Contenu des utilisateurs (règle 1.2) : signalement de chaque publication et commentaire (menu « … » > Signaler), blocage depuis le profil, retrait automatique après plusieurs signalements, et adresse de soutien [COURRIEL SOUTIEN] traitée par l'équipe. Les conditions d'utilisation sont acceptées à l'inscription.
+> Contenu des utilisateurs (règle 1.2) : signalement de chaque publication et commentaire (menu « … » > Signaler), blocage depuis le profil, retrait automatique après plusieurs signalements, et adresse de soutien soutien@matribuapp.com traitée par l'équipe. Les conditions d'utilisation sont acceptées à l'inscription.
 >
 > Suppression du compte : Mon profil > Réglages > Supprimer mon compte.
 
