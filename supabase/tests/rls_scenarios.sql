@@ -40,8 +40,18 @@ select pg_temp.expect_error($$select respond_to_link_request((select id from lin
 -- écriture directe interdite
 select pg_temp.expect_error($$insert into links values ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000d')$$,'permission denied');
 -- publications
-insert into posts (author_id, body) values (auth.uid(), 'Bonjour la tribu');
-select pg_temp.expect_error($$insert into posts (author_id, body) values ('00000000-0000-0000-0000-00000000000b', 'usurpation')$$,'row-level security');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), 'trop tôt')$$,'profile_incomplete');
+reset role; update public.profiles set onboarded_at = now(), display_name = 'Alice' where id = '00000000-0000-0000-0000-00000000000a'; set role authenticated;
+select body from create_post('10000000-0000-0000-0000-000000000001', '  Bonjour la tribu  ');
+select pg_temp.expect_true((select body = 'Bonjour la tribu' from posts where id = '10000000-0000-0000-0000-000000000001'), 'le texte est nettoyé');
+select pg_temp.expect_error($$insert into posts (author_id, body) values (auth.uid(), 'direct')$$,'permission denied');
+select pg_temp.expect_error($$insert into posts (author_id, body) values ('00000000-0000-0000-0000-00000000000b', 'usurpation')$$,'permission denied');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), '   ')$$,'post_empty');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), repeat('a', 2001))$$,'post_too_long');
+select pg_temp.expect_true((select count(*) = 1 from posts), 'un refus ne laisse aucune publication');
+-- rappel avec le même identifiant : pas de doublon
+select create_post('10000000-0000-0000-0000-000000000001', 'autre texte');
+select pg_temp.expect_true((select count(*) = 1 and bool_and(body = 'Bonjour la tribu') from posts), 'create_post est idempotent');
 select pg_temp.as_user('b'); select count(*) as b_voit_post_de_a from posts;
 insert into likes (post_id, user_id) select id, auth.uid() from posts;
 insert into comments (post_id, author_id, body) select id, auth.uid(), 'Salut !' from posts;
@@ -67,12 +77,32 @@ select pg_temp.expect_error($$select send_link_request('00000000-0000-0000-0000-
 -- stockage
 select pg_temp.as_user('a');
 insert into storage.objects (bucket_id, name) values ('posts', '00000000-0000-0000-0000-00000000000a/p.jpg');
+-- publier avec des médias (fichiers rangés sous posts/<moi>/<publication>/)
+insert into storage.objects (bucket_id, name) values
+ ('posts', '00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000001/0.jpg'),
+ ('posts', '00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000001/1.jpg'),
+ ('posts', '00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000002/0.mp4'),
+ ('posts', '00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000003/0.mp4');
+select create_post('20000000-0000-0000-0000-000000000001', '', '[{"kind":"image","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000001/0.jpg","width":1200,"height":900},{"kind":"image","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000001/1.jpg","width":900,"height":1200}]');
+select pg_temp.expect_true((select count(*) = 2 and min(position) = 0 and max(position) = 1 from post_media where post_id = '20000000-0000-0000-0000-000000000001'), 'deux photos, dans l''ordre');
+select create_post('20000000-0000-0000-0000-000000000002', 'Ma vidéo', '[{"kind":"video","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000002/0.mp4","width":1080,"height":1920,"duration":59.4}]');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000003', '', '[{"kind":"video","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000003/0.mp4","duration":75}]')$$,'video_too_long');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000003', '', '[{"kind":"video","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000003/0.mp4"}]')$$,'media_invalid');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000004', '', '[{"kind":"image","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000004/0.jpg"}]')$$,'media_missing');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000005', '', '[{"kind":"image","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000001/0.jpg"}]')$$,'media_invalid');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000005', '', '[{"kind":"image","path":"00000000-0000-0000-0000-00000000000a/p.jpg"}]')$$,'media_invalid');
+select pg_temp.expect_error($$select create_post('20000000-0000-0000-0000-000000000003', '', '[{"kind":"video","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000003/0.mp4","duration":10},{"kind":"video","path":"00000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-000000000003/0.mp4","duration":10}]')$$,'media_invalid');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), 'x', (select jsonb_agg(jsonb_build_object('kind','image','path','x')) from generate_series(1, 11)))$$,'too_many_media');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), 'x', '{"kind":"image"}')$$,'media_invalid');
+select pg_temp.expect_true((select count(*) = 3 from post_media), 'les refus ne laissent aucun média');
+select pg_temp.expect_error($$insert into post_media (post_id, kind, storage_path) values ('20000000-0000-0000-0000-000000000001', 'image', 'x')$$,'permission denied');
+select pg_temp.expect_error($$delete from post_media$$,'permission denied');
 select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('posts', '00000000-0000-0000-0000-00000000000c/p.jpg')$$,'row-level security');
 select pg_temp.as_user('c'); select count(*) as c_voit_media_a from storage.objects;
 select pg_temp.as_user('d'); select count(*) as d_voit_media_a_doit_etre_0 from storage.objects;
 -- profil : un profil provisoire est invisible, complete_profile le crée
 select pg_temp.as_user('d');
-select pg_temp.expect_true((select count(*) = 1 from profiles), 'd ne voit que son propre profil tant que les autres sont provisoires');
+select pg_temp.expect_true((select count(*) = 2 from profiles), 'd ne voit que son profil et celui de a, le seul terminé : les profils provisoires sont invisibles');
 select pg_temp.expect_true(is_username_available('Dan.Nouveau'), 'nom libre');
 select pg_temp.expect_true(not is_username_available('admin'), 'nom réservé indisponible');
 select pg_temp.expect_true(not is_username_available('carol'), 'nom déjà pris indisponible');
@@ -104,7 +134,8 @@ select pg_temp.expect_true((select count(*) = 1 from search_profiles(' @DAN.N ')
 select pg_temp.expect_true((select count(*) = 0 from search_profiles('d')), 'un seul caractère ne cherche rien');
 select pg_temp.expect_true((select count(*) = 0 from search_profiles('%%')), 'les jokers sont pris comme du texte');
 select pg_temp.expect_true((select count(*) = 0 from search_profiles('carol')), 'on ne se trouve pas soi-même');
-select pg_temp.expect_true((select count(*) = 0 from search_profiles('alice')), 'un profil non terminé reste introuvable');
+select pg_temp.expect_true((select count(*) = 1 from search_profiles('alice')), 'un profil terminé se trouve');
+select pg_temp.expect_true((select count(*) = 0 from search_profiles('bob')), 'un profil non terminé reste introuvable');
 select pg_temp.as_user('d');
 select pg_temp.expect_true((select count(*) = 1 from search_profiles('roy')), 'recherche par nom affiché');
 select pg_temp.expect_true((select status = 'request_sent' and request_id is not null from relationship_with('00000000-0000-0000-0000-00000000000a')), 'd a envoyé une demande à a');
@@ -135,6 +166,7 @@ select pg_temp.expect_error($$select is_username_available('x')$$,'permission de
 select pg_temp.expect_error($$select * from search_profiles('dan')$$,'permission denied');
 select pg_temp.expect_error($$select * from my_tribe()$$,'permission denied');
 select pg_temp.expect_error($$select * from my_blocked()$$,'permission denied');
+select pg_temp.expect_error($$select create_post(gen_random_uuid(), 'anonyme')$$,'permission denied');
 select pg_temp.expect_error($$select * from posts$$,'permission denied');
 select 'TOUS LES TESTS PASSENT' as resultat;
 rollback;

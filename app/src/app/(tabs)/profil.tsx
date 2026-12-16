@@ -6,7 +6,10 @@ import { MoiIcon, ReglagesIcon } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { ErrorText } from '@/components/ErrorText';
+import { PostCard } from '@/components/PostCard';
 import { Text } from '@/components/Text';
+import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
 import { useIncomingRequests, useMaxLinks, useMyTribe } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
@@ -18,6 +21,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { data: profile } = useMyProfile();
   const avatar = useAvatarUrl(profile?.avatar_path);
+  const posts = usePostsBy(profile?.id);
   const members = useMyTribe();
   const requests = useIncomingRequests();
   const max = useMaxLinks();
@@ -66,7 +70,19 @@ export default function ProfileScreen() {
         style={styles.second}
       />
 
-      <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
+      {posts.isError ? (
+        <View style={styles.posts}>
+          <ErrorText message={fr.post.loadError} />
+        </View>
+      ) : posts.data && posts.data.length > 0 ? (
+        <View style={styles.posts}>
+          {posts.data.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </View>
+      ) : posts.isPending ? null : (
+        <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
+      )}
     </ScrollView>
   );
 }
@@ -82,4 +98,5 @@ const styles = StyleSheet.create({
   bio: { marginTop: space[4] },
   edit: { marginTop: space[5] },
   second: { marginTop: space[3] },
+  posts: { gap: space[4], paddingTop: space[6], paddingBottom: space[8] },
 });
