@@ -15,7 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { PhotoIcon, TexteIcon, type IconProps } from '@/brand/generated/icons';
+import { CameraIcon, EcrireIcon, type IconProps } from '@/brand/generated/icons';
 import { fr } from '@/i18n/fr';
 import { iconSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
@@ -25,8 +25,8 @@ import { Text } from './Text';
 export type CreateKind = 'photo' | 'text';
 
 const OPTIONS: readonly { kind: CreateKind; label: string; icon: ComponentType<IconProps> }[] = [
-  { kind: 'photo', label: fr.create.camera, icon: PhotoIcon },
-  { kind: 'text', label: fr.create.text, icon: TexteIcon },
+  { kind: 'photo', label: fr.create.camera, icon: CameraIcon },
+  { kind: 'text', label: fr.create.text, icon: EcrireIcon },
 ];
 
 // Le menu s'ouvre juste au-dessus de la barre du bas et de son bouton +.
