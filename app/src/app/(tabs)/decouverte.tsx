@@ -1,6 +1,16 @@
-import { useRouter } from 'expo-router';
-import { useState, type ComponentType } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState, type ComponentType } from 'react';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,8 +27,8 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
-import { StatusCornerBand } from '@/components/StatusCornerBand';
 import { Text } from '@/components/Text';
+import { Braises } from '@/features/auth/grotte/Braises';
 import { inviteLink } from '@/features/invite/link';
 import { formatPostDate } from '@/features/posts/display';
 import { useMyProfile } from '@/features/profile/hooks';
@@ -31,6 +41,7 @@ import {
 } from '@/features/tribe/hooks';
 import { spotsLeft } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
+import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, fontSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
 const FIGURES = 7;
@@ -90,6 +101,19 @@ export default function DiscoverScreen() {
   const router = useRouter();
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const corner = useStatusCorner();
+  const duo = corner.height > 0;
+  const { width } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+  const [heroHeight, setHeroHeight] = useState(0);
+  // Les braises ne tournent que quand l'onglet est à l'écran.
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
   const [input, setInput] = useState('');
   const search = useSearchProfiles(input);
   const results = search.data ?? [];
@@ -128,24 +152,39 @@ export default function DiscoverScreen() {
         contentContainerStyle={{ paddingBottom: space[8] }}
         contentInsetAdjustmentBehavior="never">
         <View
+          onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}
           style={[
             styles.hero,
-            { backgroundColor: cave, paddingTop: insets.top + space[3], minHeight: insets.top + HERO },
+            duo
+              ? { backgroundColor: cave, paddingTop: space[8] }
+              : { backgroundColor: cave, paddingTop: insets.top + space[3], minHeight: insets.top + HERO },
             scheme === 'dark' ? { borderColor: colors.border, borderWidth: 1, borderTopWidth: 0 } : null,
           ]}>
           <View style={[styles.glow]} />
-          <StatusCornerBand justify="flex-end">
+          {/* Des braises montent lentement du fond de la grotte, comme à l'entrée de l'app. */}
+          {heroHeight > 0 ? (
+            <Braises
+              x={width * 0.72}
+              y={heroHeight - space[6]}
+              largeur={Math.round(width * 0.5)}
+              nombre={9}
+              montee={heroHeight * 0.8}
+              arret={!focused || reduceMotion}
+            />
+          ) : null}
+          {/* iPhone Duo : tout l'en-tête se range à gauche de la pastille de l'heure, dès le haut. */}
+          <View style={{ paddingRight: corner.width, gap: space[2] }}>
             <Text variant="title" accessibilityRole="header" style={styles.title}>
               {fr.discover.title}
             </Text>
             <Text variant="display" style={styles.tagline}>
               {fr.discover.tagline(left)}
             </Text>
-          </StatusCornerBand>
-          <View style={styles.chain} accessible accessibilityLabel={fr.tribe.count(count, max)}>
-            {Array.from({ length: FIGURES }, (_, index) => (
-              <Figure key={index} lit={index < lit} />
-            ))}
+            <View style={styles.chain} accessible accessibilityLabel={fr.tribe.count(count, max)}>
+              {Array.from({ length: FIGURES }, (_, index) => (
+                <Figure key={index} lit={index < lit} />
+              ))}
+            </View>
           </View>
         </View>
 
