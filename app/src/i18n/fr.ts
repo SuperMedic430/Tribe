@@ -112,6 +112,19 @@ export const fr = {
     noResultTitle: 'Personne à ce nom',
     noResultBody: 'Vérifie l’orthographe, ou demande-lui son nom d’utilisateur.',
     searchError: 'La recherche n’a pas fonctionné.',
+    tagline: (left: number) =>
+      left === 0
+        ? 'Ta tribu est pleine.'
+        : `Trouve les tiens. Il te reste ${left} ${left > 1 ? 'places' : 'place'}.`,
+    linkTitle: 'Mon lien',
+    linkBody: 'Par texto ou courriel',
+    qrTitle: 'Code QR',
+    qrBody: 'Face à face',
+    tribeTitle: 'Ma tribu',
+    tribeBody: (members: number, max: number) => `${members} sur ${max}`,
+    sentTitle: 'Demandes envoyées',
+    cancel: 'Annuler',
+    sentAgo: (when: string) => `envoyée ${when}`,
   },
   tribe: {
     title: 'Ma tribu',
@@ -210,6 +223,14 @@ export const fr = {
     loadError: 'Impossible de charger tes notifications.',
     unreadBadge: 'Nouvelles notifications',
     isNew: 'Nouveau',
+    thought: (count: number) =>
+      count > 1 ? `${count} personnes ont pensé\nà toi aujourd’hui` : '1 personne a pensé\nà toi aujourd’hui',
+    filters: { all: 'Tout', tribe: 'Demandes', like: 'J’aime', comment: 'Commentaires' },
+    filterLabel: 'Filtrer les notifications',
+    filterEmpty: 'Rien ici pour l’instant.',
+    accept: 'Accepter',
+    seeProfile: 'Voir son profil',
+    reply: 'Répondre',
     text: {
       link_request: (name: string) => `${name} veut rejoindre ta tribu.`,
       link_accepted: (name: string) => `${name} fait maintenant partie de ta tribu.`,
@@ -284,6 +305,18 @@ export const fr = {
     emptyTitle: 'Ta paroi t’attend',
     emptyBody: 'Tes publications apparaîtront ici.',
     loadError: 'Impossible de charger ton profil.',
+    tabPosts: (count: number) => `Publications · ${count}`,
+    tabTribe: (count: number) => `Ma tribu · ${count}`,
+    tabTribeLabel: (count: number, requests: number) =>
+      requests > 0
+        ? `Ma tribu, ${count} ${count > 1 ? 'personnes' : 'personne'}, ${requests} ${requests > 1 ? 'demandes' : 'demande'} en attente`
+        : `Ma tribu, ${count} ${count > 1 ? 'personnes' : 'personne'}`,
+    changeCover: 'Changer l’image de fond',
+    coverError: 'L’image n’a pas pu être enregistrée. Réessaie.',
+    requestsWaiting: (requests: number) =>
+      requests > 1 ? `${requests} demandes en attente` : '1 demande en attente',
+    see: 'Voir',
+    seeAllTribe: 'Gérer ma tribu',
   },
   editProfile: {
     title: 'Modifier mon profil',

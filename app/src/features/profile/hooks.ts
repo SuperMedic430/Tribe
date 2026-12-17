@@ -10,6 +10,7 @@ import {
   signedAvatarUrl,
   updateProfile,
   uploadAvatar,
+  uploadCover,
   type Profile,
 } from './api';
 
@@ -77,6 +78,18 @@ export function useSaveProfile() {
       if (avatar === null && profile.avatar_path)
         await removeAvatarFile(profile.avatar_path).catch(() => undefined);
       return saved;
+    },
+    onSuccess: setProfile,
+  });
+}
+
+/** Change l'image de fond du profil. */
+export function useSaveCover() {
+  const setProfile = useSetProfile();
+  return useMutation({
+    mutationFn: async ({ profile, image }: { profile: Profile; image: ArrayBuffer }) => {
+      const coverPath = await uploadCover(profile.id, image, profile.cover_path);
+      return updateProfile(profile.id, { cover_path: coverPath });
     },
     onSuccess: setProfile,
   });

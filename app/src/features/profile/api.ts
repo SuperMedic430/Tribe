@@ -32,7 +32,7 @@ export async function completeProfile(username: string, displayName: string): Pr
 
 export async function updateProfile(
   userId: string,
-  changes: { bio?: string; avatar_path?: string | null },
+  changes: { bio?: string; avatar_path?: string | null; cover_path?: string | null },
 ): Promise<Profile> {
   const { data, error } = await getSupabase()
     .from('profiles')
@@ -60,6 +60,20 @@ export async function uploadAvatar(
   const storage = getSupabase().storage.from(AVATARS);
   // Un nom nouveau à chaque fois : l'ancienne image ne reste dans aucun cache.
   const path = `${userId}/avatar-${Date.now()}.jpg`;
+  const { error } = await storage.upload(path, image, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw error;
+  if (previousPath) await storage.remove([previousPath]).catch(() => undefined);
+  return path;
+}
+
+/** Envoie une nouvelle image de fond de profil et renvoie son chemin. Même dossier que la photo. */
+export async function uploadCover(
+  userId: string,
+  image: ArrayBuffer,
+  previousPath: string | null,
+): Promise<string> {
+  const storage = getSupabase().storage.from(AVATARS);
+  const path = `${userId}/cover-${Date.now()}.jpg`;
   const { error } = await storage.upload(path, image, { contentType: 'image/jpeg', upsert: false });
   if (error) throw error;
   if (previousPath) await storage.remove([previousPath]).catch(() => undefined);

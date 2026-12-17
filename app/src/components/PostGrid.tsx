@@ -17,7 +17,9 @@ import { Text } from './Text';
 
 const COLUMNS = 2;
 const GAP = space[2];
-const SIDE = space[3];
+/** La marge de côté de la grille : un en-tête pleine largeur la compense. */
+export const GRID_SIDE = space[3];
+const SIDE = GRID_SIDE;
 
 /** Le board entier est une seule ligne de la liste : l'en-tête, le rafraîchissement et la suite restent ceux de la liste. */
 const BOARD = ['board'];
@@ -31,13 +33,23 @@ type PostGridProps = {
   errorMessage: string;
   onRefresh?: () => void;
   onOpen: (post: Post) => void;
+  /** Vrai quand l'en-tête dessine lui-même le haut de l'écran (une image de fond, par exemple). */
+  headerUnderStatusBar?: boolean;
 };
 
 /**
  * Les publications d'une personne en « board » : deux colonnes de tuiles de hauteurs variées,
  * une forme par type (photo, vidéo, quelques mots, long texte). Toucher une tuile ouvre le défilement.
  */
-export function PostGrid({ query, header, empty, errorMessage, onRefresh, onOpen }: PostGridProps) {
+export function PostGrid({
+  query,
+  header,
+  empty,
+  errorMessage,
+  onRefresh,
+  onOpen,
+  headerUnderStatusBar = false,
+}: PostGridProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -66,7 +78,10 @@ export function PostGrid({ query, header, empty, errorMessage, onRefresh, onOpen
         </View>
       )}
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + space[2] }]}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: headerUnderStatusBar ? 0 : insets.top + space[2] },
+      ]}
       ListHeaderComponent={header}
       ListEmptyComponent={
         query.isPending ? undefined : query.isError ? (

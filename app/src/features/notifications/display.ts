@@ -27,3 +27,23 @@ export function notificationTarget(
         : { screen: 'person', id: notification.actor.id };
   }
 }
+
+function isToday(iso: string, now: Date): boolean {
+  const date = new Date(iso);
+  return (
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  );
+}
+
+/** Les personnes qui ont pensé à moi aujourd'hui : un J'aime, un commentaire, un lien accepté. */
+export function thoughtOfMeToday(notifications: AppNotification[], now: Date): AppNotification['actor'][] {
+  const seen = new Map<string, AppNotification['actor']>();
+  for (const notification of notifications) {
+    if (notification.kind === 'link_request') continue;
+    if (!isToday(notification.createdAt, now)) continue;
+    if (!seen.has(notification.actor.id)) seen.set(notification.actor.id, notification.actor);
+  }
+  return [...seen.values()];
+}

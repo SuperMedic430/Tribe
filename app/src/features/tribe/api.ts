@@ -11,6 +11,7 @@ export type Relationship = { status: RelationshipStatus; requestId: string | nul
 export type BlockedPerson = { id: string; username: string; displayName: string };
 
 export type IncomingRequest = { id: string; createdAt: string; from: Profile };
+export type OutgoingRequest = { id: string; createdAt: string; to: Profile };
 
 const STATUSES: readonly RelationshipStatus[] = [
   'self',
@@ -83,6 +84,33 @@ export async function fetchIncomingRequests(userId: string): Promise<IncomingReq
   return requests.data.flatMap((request) => {
     const from = byId.get(request.requester_id);
     return from ? [{ id: request.id, createdAt: request.created_at, from }] : [];
+  });
+}
+
+/** Les demandes que j'ai envoyées et qui attendent encore une réponse. */
+export async function fetchOutgoingRequests(userId: string): Promise<OutgoingRequest[]> {
+  const supabase = getSupabase();
+  const requests = await supabase
+    .from('link_requests')
+    .select('id, addressee_id, created_at')
+    .eq('requester_id', userId)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+  if (requests.error) throw requests.error;
+  if (requests.data.length === 0) return [];
+
+  const profiles = await supabase
+    .from('profiles')
+    .select('*')
+    .in(
+      'id',
+      requests.data.map((request) => request.addressee_id),
+    );
+  if (profiles.error) throw profiles.error;
+  const byId = new Map(profiles.data.map((profile) => [profile.id, profile]));
+  return requests.data.flatMap((request) => {
+    const to = byId.get(request.addressee_id);
+    return to ? [{ id: request.id, createdAt: request.created_at, to }] : [];
   });
 }
 
