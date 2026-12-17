@@ -13,6 +13,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { PhotoIcon, RetourIcon } from '@/brand/generated/icons';
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS } from '@/features/posts/rules';
+import { useStatusCorner } from '@/lib/status-corner';
 import { fr } from '@/i18n/fr';
 import { iconSize, pigments, radius, space, themes, touchTarget } from '@/theme';
 
@@ -83,6 +84,8 @@ export function CameraCapture({
   error,
 }: CameraCaptureProps) {
   const insets = useSafeAreaInsets();
+  // iPhone Duo : l'heure et le réseau occupent le coin en haut à droite ; les boutons restent à côté.
+  const corner = useStatusCorner();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [microphone, requestMicrophone] = useMicrophonePermissions();
@@ -208,7 +211,7 @@ export function CameraCapture({
       )}
 
       {/* Haut : retour, durée de la vidéo, caméra avant ou arrière. */}
-      <View style={[styles.topBar, { paddingTop: top }]}>
+      <View style={[styles.topBar, { paddingTop: top, paddingRight: space[4] + corner.width }]}>
         <Pressable
           onPress={onClose}
           disabled={recording}
