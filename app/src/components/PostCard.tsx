@@ -33,10 +33,16 @@ type PostCardProps = {
   standalone?: boolean;
   /** Appelé quand la publication n'est plus là pour moi : supprimée, ou signalée. */
   onDeleted?: () => void;
+  /** Place à laisser à droite de la rangée de l'auteur (coin d'état de l'iPhone Duo). */
+  topRightInset?: number;
 };
 
-/** Une publication : son auteur, son texte, ses photos (à faire défiler) ou sa vidéo, puis J'aime et l'icône de commentaire. */
-export function PostCard({ post, standalone = false, onDeleted }: PostCardProps) {
+/**
+ * Une publication, d'un bord à l'autre : l'auteur (et « ⋯ » pour supprimer ou signaler), ses photos
+ * (à faire défiler) ou sa vidéo, puis J'aime et Commenter, et le texte dessous. Un texte seul est
+ * montré en grand dans un bloc teinté.
+ */
+export function PostCard({ post, standalone = false, onDeleted, topRightInset = 0 }: PostCardProps) {
   const router = useRouter();
   const { colors } = useTheme();
   const { session } = useSession();
@@ -63,30 +69,73 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
       : router.push({ pathname: '/personne/[id]', params: { id: post.author.id } });
   const openPost = () => router.push({ pathname: '/publication/[id]', params: { id: post.id } });
 
-  return (
-    <View style={[styles.root, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Pressable
-        onPress={openAuthor}
-        accessibilityRole="button"
-        accessibilityLabel={fr.post.by(name)}
-        style={styles.author}>
-        <Avatar uri={avatar.data} name={name} size={40} />
-        <View style={styles.names}>
-          <Text variant="bodyStrong" numberOfLines={1}>
-            {name}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {formatPostDate(post.createdAt)}
-          </Text>
-        </View>
-      </Pressable>
+  const askMore = () => (mine ? setConfirming(true) : setReporting(true));
 
-      {post.body ? <Text>{post.body}</Text> : null}
+  const actions = (
+    <View style={styles.actions}>
+      <Pressable
+        onPress={() => like.mutate({ postId: post.id, liked: !post.likedByMe })}
+        accessibilityRole="button"
+        accessibilityLabel={post.likedByMe ? fr.post.unlike : fr.post.like}
+        accessibilityState={{ selected: post.likedByMe }}
+        hitSlop={4}
+        style={styles.action}>
+        {post.likedByMe ? (
+          <JaimePleinIcon size={iconSize.lg} color={colors.accent} />
+        ) : (
+          <JaimeIcon size={iconSize.lg} color={colors.text} />
+        )}
+      </Pressable>
+      {standalone ? null : (
+        <Pressable
+          onPress={openPost}
+          accessibilityRole="button"
+          accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
+          hitSlop={4}
+          style={styles.action}>
+          <CommenterIcon size={iconSize.lg} color={colors.text} />
+        </Pressable>
+      )}
+    </View>
+  );
+
+  return (
+    <View style={styles.root}>
+      <View style={[styles.top, { paddingRight: space[1] + topRightInset }]}>
+        <Pressable
+          onPress={openAuthor}
+          accessibilityRole="button"
+          accessibilityLabel={fr.post.by(name)}
+          style={styles.author}>
+          <Avatar uri={avatar.data} name={name} size={36} />
+          <View style={styles.names}>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {name}
+            </Text>
+            <Text variant="caption" tone="muted">
+              {formatPostDate(post.createdAt)}
+            </Text>
+          </View>
+        </Pressable>
+        {/* Supprimer (ma publication) ou Signaler (celle d'un autre), rangés derrière « ⋯ ». */}
+        {confirming || reporting ? null : (
+          <Pressable
+            onPress={askMore}
+            accessibilityRole="button"
+            accessibilityLabel={mine ? fr.post.delete : fr.post.reportLabel(name)}
+            accessibilityHint={fr.post.more}
+            style={styles.more}>
+            {[0, 1, 2].map((dot) => (
+              <View key={dot} style={[styles.dot, { backgroundColor: colors.textMuted }]} />
+            ))}
+          </Pressable>
+        )}
+      </View>
 
       {first ? (
         <View
           onLayout={onLayout}
-          style={[styles.media, { aspectRatio: ratio, backgroundColor: colors.border }]}>
+          style={[styles.media, { aspectRatio: ratio, backgroundColor: colors.surfaceSunken }]}>
           {urls.isError ? (
             <View style={styles.mediaError}>
               <Text tone="muted" align="center">
@@ -119,68 +168,27 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
             </ScrollView>
           )}
         </View>
-      ) : null}
-      {post.media.length > 1 ? (
-        <Text variant="caption" tone="muted" align="center">
-          {fr.post.photos(post.media.length)}
-        </Text>
+      ) : post.body ? (
+        // Texte seul : un bloc teinté d'un bord à l'autre, en plus gros.
+        <View style={[styles.textBlock, { backgroundColor: colors.surfaceSunken }]}>
+          <Text variant="lead">{post.body}</Text>
+        </View>
       ) : null}
 
-      <View style={styles.actions}>
-        <Pressable
-          onPress={() => like.mutate({ postId: post.id, liked: !post.likedByMe })}
-          accessibilityRole="button"
-          accessibilityLabel={post.likedByMe ? fr.post.unlike : fr.post.like}
-          accessibilityState={{ selected: post.likedByMe }}
-          hitSlop={6}
-          style={styles.action}>
-          {post.likedByMe ? (
-            <JaimePleinIcon size={iconSize.lg} color={colors.accent} />
-          ) : (
-            <JaimeIcon size={iconSize.lg} color={colors.text} />
-          )}
-          <Text variant="caption" tone={post.likedByMe ? 'accent' : 'default'}>
-            {fr.post.like}
+      <View style={styles.footer}>
+        {actions}
+        {post.media.length > 1 ? (
+          <Text variant="caption" tone="muted">
+            {fr.post.photos(post.media.length)}
           </Text>
-        </Pressable>
-        {standalone ? null : (
-          <Pressable
-            onPress={openPost}
-            accessibilityRole="button"
-            accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
-            hitSlop={10}
-            style={styles.action}>
-            <CommenterIcon size={iconSize.lg} color={colors.text} />
-          </Pressable>
-        )}
-        <View style={styles.spacer} />
-        {mine && !confirming ? (
-          <Pressable
-            onPress={() => setConfirming(true)}
-            accessibilityRole="button"
-            accessibilityLabel={fr.post.delete}
-            hitSlop={6}
-            style={styles.action}>
-            <Text variant="caption" tone="muted">
-              {fr.post.delete}
-            </Text>
-          </Pressable>
-        ) : null}
-        {!mine && !reporting ? (
-          <Pressable
-            onPress={() => setReporting(true)}
-            accessibilityRole="button"
-            accessibilityLabel={fr.post.reportLabel(name)}
-            hitSlop={6}
-            style={styles.action}>
-            <Text variant="caption" tone="muted">
-              {fr.post.report}
-            </Text>
-          </Pressable>
         ) : null}
       </View>
 
-      <ErrorText message={like.isError ? errorMessage(like.error) : null} />
+      {first && post.body ? <Text style={styles.caption}>{post.body}</Text> : null}
+
+      <View style={styles.padded}>
+        <ErrorText message={like.isError ? errorMessage(like.error) : null} />
+      </View>
 
       {confirming ? (
         <View style={[styles.confirm, { borderColor: colors.accent }]}>
@@ -226,15 +234,41 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
 }
 
 const styles = StyleSheet.create({
-  root: { gap: space[3], padding: space[4], borderRadius: radius.lg, borderWidth: 1 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  // Pleine largeur, sans cadre : la photo va d'un bord à l'autre de l'écran.
+  root: { paddingBottom: space[3] },
+  top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space[4], paddingVertical: space[2] },
+  author: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   names: { flex: 1, gap: 2 },
-  media: { width: '100%', borderRadius: radius.md, overflow: 'hidden' },
+  more: {
+    width: touchTarget,
+    height: touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+  },
+  dot: { width: 4.5, height: 4.5, borderRadius: 2.25 },
+  media: { width: '100%', overflow: 'hidden' },
   fill: { width: '100%', height: '100%', aspectRatio: undefined, borderRadius: 0 },
   mediaError: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[4] },
-  // Trois actions doivent tenir sur un petit écran : des mots courts.
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  action: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: touchTarget },
-  spacer: { flex: 1 },
-  confirm: { gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1.5 },
+  textBlock: { paddingHorizontal: space[5], paddingTop: space[5], paddingBottom: space[6] },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: space[4],
+  },
+  // Seulement J'aime et Commenter, en icônes.
+  actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[1] },
+  action: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  caption: { paddingHorizontal: space[4] },
+  padded: { paddingHorizontal: space[4] },
+  confirm: {
+    gap: space[3],
+    padding: space[4],
+    marginHorizontal: space[4],
+    marginTop: space[2],
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+  },
 });

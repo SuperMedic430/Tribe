@@ -7,7 +7,7 @@ export const fr = {
     discover: 'Découverte',
     create: 'Créer',
     notifications: 'Notifications',
-    profile: 'Mon profil',
+    profile: 'Profil',
   },
   create: {
     title: 'Créer une publication',
@@ -78,6 +78,7 @@ export const fr = {
       'Elle disparaît pour toute ta tribu, avec ses J’aime et ses commentaires. On ne peut pas revenir en arrière.',
     deleteConfirm: 'Oui, supprimer',
     report: 'Signaler',
+    more: 'Plus d’options',
     reportLabel: (name: string) => `Signaler la publication de ${name}`,
     reportTitle: 'Signaler cette publication ?',
     reportBody:
@@ -102,6 +103,7 @@ export const fr = {
     emptyTitle: 'Ta grotte est encore calme',
     emptyBody: 'Les publications de ta tribu apparaîtront ici, de la plus récente à la plus ancienne.',
     loadError: 'Impossible de charger ton fil.',
+    scene: 'Scène animée de la tribu',
   },
   discover: {
     title: 'Découverte',

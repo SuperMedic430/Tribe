@@ -43,6 +43,6 @@ export default function AuthorPostsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { marginHorizontal: -12, paddingBottom: 12 },
-  empty: { flex: 1, minHeight: 320 },
+  header: { marginHorizontal: 4, paddingBottom: 12 },
+  empty: { flex: 1, minHeight: 320, paddingHorizontal: 16 },
 });

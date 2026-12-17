@@ -61,8 +61,8 @@ Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `i
 
 | Fichier                 | Nom                   | Usage                                                                      |
 | ----------------------- | --------------------- | -------------------------------------------------------------------------- |
-| `tribe-decouverte.svg`  | Découverte            | Onglet pour trouver des gens                                               |
-| `tribe-commenter.svg`   | Commenter             | Répondre                                                                   |
+| `tribe-decouverte.svg`  | Découverte            | Onglet pour trouver des gens (boussole)                                    |
+| `tribe-commenter.svg`   | Commenter             | Répondre (bulle ronde, point ocre)                                         |
 | `tribe-tribu.svg`       | Ma tribu              | Tes liens                                                                  |
 | `tribe-inviter.svg`     | Inviter               | Ajouter un lien                                                            |
 | `tribe-retirer.svg`     | Libérer une place     | Retirer un lien                                                            |
@@ -73,7 +73,7 @@ Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `i
 | `tribe-signaler.svg`    | Signaler              | La tribu s’autogère                                                        |
 | `tribe-accueil.svg`     | Accueil               | La grotte, le fil                                                          |
 | `tribe-creer.svg`       | Créer                 | Photo, vidéo ou texte                                                      |
-| `tribe-moi.svg`         | Mon profil            | Toi, en personne                                                           |
+| `tribe-moi.svg`         | Profil                | Toi, en personne (silhouette)                                              |
 | `tribe-jaime.svg`       | J’aime, Notifications | Réagir ; sert aussi d'onglet Notifications                                 |
 | `tribe-jaime-plein.svg` | J’aime (actif)        | Réaction posée                                                             |
 | `tribe-video.svg`       | Vidéo                 | Publier une vidéo                                                          |
