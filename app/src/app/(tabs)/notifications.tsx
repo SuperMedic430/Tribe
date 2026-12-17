@@ -6,15 +6,15 @@ import Svg, { Path } from 'react-native-svg';
 import {
   CommenterIcon,
   InviterIcon,
-  JaimeIcon,
   JaimePleinIcon,
   TribuIcon,
   type IconProps,
 } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
+import { FeuCalme } from '@/components/FeuCalme';
+import { NotificationScenes } from '@/components/NotificationScenes';
 import { Text } from '@/components/Text';
 import type { AppNotification, NotificationKind } from '@/features/notifications/api';
 import { notificationTarget, notificationText, thoughtOfMeToday } from '@/features/notifications/display';
@@ -194,6 +194,8 @@ function TimelineRow({ notification, first, last, requestId, onOpen, onProfile }
   );
 }
 
+const SCENE_HEIGHT = 48;
+
 export default function NotificationsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -203,6 +205,11 @@ export default function NotificationsScreen() {
   const { refetch } = notifications;
   const [filter, setFilter] = useState<Filter>('all');
   const corner = useStatusCorner();
+  const [sceneWidth, setSceneWidth] = useState(0);
+  // La roue de rafraîchissement ne tourne que si la personne a tiré la liste. Pendant la mise à
+  // jour faite à l'ouverture de l'onglet, iOS la montrait aussi : la liste partait trop bas, puis
+  // remontait d'un coup.
+  const [pulled, setPulled] = useState(false);
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
   useFocusEffect(
@@ -238,12 +245,16 @@ export default function NotificationsScreen() {
         styles.header,
         corner.height > 0 ? { paddingRight: corner.width, minHeight: corner.height + space[2] } : null,
       ]}>
-      <Text
-        variant="title"
-        accessibilityRole="header"
-        style={[styles.title, corner.height > 0 ? styles.titleDuo : null]}>
-        {fr.notifications.title}
-      </Text>
+      <View style={[styles.titleRow, corner.height > 0 ? styles.titleDuo : null]}>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
+          {fr.notifications.title}
+        </Text>
+        <View
+          style={styles.scenes}
+          onLayout={(event) => setSceneWidth(Math.round(event.nativeEvent.layout.width))}>
+          <NotificationScenes width={sceneWidth} height={SCENE_HEIGHT} />
+        </View>
+      </View>
       {people.length > 0 ? <Banner people={people} /> : null}
       {all.length > 0 ? (
         <ScrollView
@@ -262,6 +273,8 @@ export default function NotificationsScreen() {
           ))}
         </ScrollView>
       ) : null}
+      {/* Tout est déjà vu : la tribu se repose autour du feu, au-dessus des anciennes notifications. */}
+      {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? <FeuCalme compact /> : null}
     </View>
   );
 
@@ -285,10 +298,10 @@ export default function NotificationsScreen() {
         contentInsetAdjustmentBehavior="never"
         refreshControl={
           <RefreshControl
-            refreshing={notifications.isRefetching}
+            refreshing={pulled}
             onRefresh={() => {
-              void refetch();
-              void requests.refetch();
+              setPulled(true);
+              void Promise.allSettled([refetch(), requests.refetch()]).then(() => setPulled(false));
             }}
             tintColor={colors.text}
           />
@@ -305,11 +318,7 @@ export default function NotificationsScreen() {
             </Text>
           ) : (
             <View style={styles.empty}>
-              <EmptyState
-                icon={JaimeIcon}
-                title={fr.notifications.emptyTitle}
-                body={fr.notifications.emptyBody}
-              />
+              <FeuCalme />
             </View>
           )
         }
@@ -322,8 +331,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   list: { flexGrow: 1, paddingHorizontal: space[5], paddingBottom: space[8] },
   header: { gap: space[3], paddingBottom: space[5] },
-  title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34, paddingTop: space[3] },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingTop: space[3] },
   titleDuo: { paddingTop: space[6] },
+  title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34 },
+  scenes: { flex: 1, height: SCENE_HEIGHT },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

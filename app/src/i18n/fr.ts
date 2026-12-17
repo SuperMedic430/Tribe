@@ -235,8 +235,8 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
-    emptyTitle: 'Rien de nouveau',
-    emptyBody: 'Les demandes de lien, les J’aime et les commentaires arriveront ici.',
+    calmTitle: 'Rien de nouveau pour l’instant',
+    calmBody: 'Ta tribu se repose autour du feu. On te fait signe dès que quelqu’un pense à toi.',
     loadError: 'Impossible de charger tes notifications.',
     unreadBadge: 'Nouvelles notifications',
     isNew: 'Nouveau',
