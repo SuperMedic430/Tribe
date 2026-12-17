@@ -8,12 +8,14 @@ on:
     paths:
       - "web/**"
       - "docs/legal/**"
+      - "design/brand/icons/**"
       - ".github/workflows/site.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
       - "docs/legal/**"
+      - "design/brand/icons/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
