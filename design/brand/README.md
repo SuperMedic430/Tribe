@@ -79,7 +79,7 @@ Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `i
 | `tribe-video.svg`       | Vidéo                 | Publier une vidéo                                                          |
 | `tribe-texte.svg`       | Texte                 | Écrire un texte                                                            |
 | `tribe-camera.svg`      | Caméra                | Menu Créer : ouvrir l'appareil (sans accent, lisible sur la pastille ocre) |
-| `tribe-ecrire.svg`      | Écrire (Aa)           | Menu Créer : écrire un texte (sans accent, lisible sur la pastille ocre)   |
+| `tribe-ecrire.svg`      | Écrire (crayon)       | Menu Créer : écrire un texte (sans accent, lisible sur la pastille ocre)   |
 | `tribe-retour.svg`      | Retour                | Revenir                                                                    |
 
 Navigation : cinq onglets dans la barre du bas, Accueil (la grotte), Découverte, Créer (le + peint, qui ouvre « Caméra » et « Texte »), Notifications et Mon profil. Pas de loupe en haut. Pas de stories, pas de messages privés, pas de groupes.

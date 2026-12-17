@@ -419,10 +419,11 @@ const styles = StyleSheet.create({
   rule: { height: StyleSheet.hairlineWidth },
   body: { flex: 1 },
   list: { flex: 1 },
-  listContent: { flexGrow: 1, paddingHorizontal: space[4], paddingVertical: space[3], gap: space[4] },
+  listContent: { flexGrow: 1, paddingVertical: space[3], gap: space[4] },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2], padding: space[4] },
   error: { paddingHorizontal: space[4] },
-  comment: { flexDirection: 'row', gap: space[3] },
+  // La marge est portée par chaque rangée : la photo de profil ne touche jamais le bord du panneau.
+  comment: { flexDirection: 'row', gap: space[3], paddingHorizontal: space[4] },
   commentBody: { flex: 1, gap: 2 },
   commentFooter: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   commentAction: { minHeight: 32, justifyContent: 'center' },
