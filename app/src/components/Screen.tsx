@@ -23,7 +23,10 @@ export function Screen({ title, children, style }: ScreenProps) {
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {title ? (
-        <StatusCornerBand style={styles.header} justify="flex-end">
+        // iPhone Duo : le titre se range à gauche de la pastille de l'heure, près du haut.
+        <StatusCornerBand
+          style={[styles.header, corner.width > 0 ? styles.headerDuo : null]}
+          justify={corner.width > 0 ? 'flex-start' : 'flex-end'}>
           <Text variant="display" align={corner.width > 0 ? 'left' : 'center'} accessibilityRole="header">
             {title}
           </Text>
@@ -37,5 +40,6 @@ export function Screen({ title, children, style }: ScreenProps) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { paddingHorizontal: space[5], paddingTop: space[4], paddingBottom: space[2] },
+  headerDuo: { paddingTop: space[6] },
   content: { flex: 1 },
 });
