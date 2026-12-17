@@ -55,32 +55,33 @@ Toutes sont gratuites sur Google Fonts et disponibles dans Expo via `@expo-googl
 
 ## Icônes
 
-20 icônes peintes, grille 64 × 64, trait de 5,5 (environ 2 px à 24 px). La forme utilise `currentColor` : elle prend la couleur du texte, claire ou foncée. L'accent ocre est fixe.
+21 icônes peintes, grille 64 × 64, trait de 5,5 (environ 2 px à 24 px). La forme utilise `currentColor` : elle prend la couleur du texte, claire ou foncée. L'accent ocre est fixe.
 
 Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `import Accueil from '@brand/icons/tribe-accueil.svg'` et `<Accueil width={24} height={24} color={colors.text} />`.
 
-| Fichier                 | Nom                   | Usage                                                                      |
-| ----------------------- | --------------------- | -------------------------------------------------------------------------- |
-| `tribe-decouverte.svg`  | Découverte            | Onglet pour trouver des gens (boussole)                                    |
-| `tribe-commenter.svg`   | Commenter             | Répondre (bulle ronde, point ocre)                                         |
-| `tribe-tribu.svg`       | Ma tribu              | Tes liens                                                                  |
-| `tribe-inviter.svg`     | Inviter               | Ajouter un lien                                                            |
-| `tribe-retirer.svg`     | Libérer une place     | Retirer un lien                                                            |
-| `tribe-chercher.svg`    | Chercher              | Recherche                                                                  |
-| `tribe-photo.svg`       | Photo                 | Appareil de l’app                                                          |
-| `tribe-sante.svg`       | Santé de la tribu     | Liens qui s’éteignent                                                      |
-| `tribe-reglages.svg`    | Réglages              | Le cairn                                                                   |
-| `tribe-signaler.svg`    | Signaler              | La tribu s’autogère                                                        |
-| `tribe-accueil.svg`     | Accueil               | La grotte, le fil                                                          |
-| `tribe-creer.svg`       | Créer                 | Photo, vidéo ou texte                                                      |
-| `tribe-moi.svg`         | Profil                | Toi, en personne (silhouette)                                              |
-| `tribe-jaime.svg`       | J’aime, Notifications | Réagir ; sert aussi d'onglet Notifications                                 |
-| `tribe-jaime-plein.svg` | J’aime (actif)        | Réaction posée                                                             |
-| `tribe-video.svg`       | Vidéo                 | Publier une vidéo                                                          |
-| `tribe-texte.svg`       | Texte                 | Écrire un texte                                                            |
-| `tribe-camera.svg`      | Caméra                | Menu Créer : ouvrir l'appareil (sans accent, lisible sur la pastille ocre) |
-| `tribe-ecrire.svg`      | Écrire (crayon)       | Menu Créer : écrire un texte (sans accent, lisible sur la pastille ocre)   |
-| `tribe-retour.svg`      | Retour                | Revenir                                                                    |
+| Fichier                  | Nom                   | Usage                                                                      |
+| ------------------------ | --------------------- | -------------------------------------------------------------------------- |
+| `tribe-decouverte.svg`   | Découverte            | Onglet pour trouver des gens (boussole)                                    |
+| `tribe-commenter.svg`    | Commenter             | Répondre (bulle ronde, point ocre)                                         |
+| `tribe-tribu.svg`        | Ma tribu              | Tes liens                                                                  |
+| `tribe-inviter.svg`      | Inviter               | Ajouter un lien                                                            |
+| `tribe-retirer.svg`      | Libérer une place     | Retirer un lien                                                            |
+| `tribe-chercher.svg`     | Chercher              | Recherche                                                                  |
+| `tribe-photo.svg`        | Photo                 | Appareil de l’app                                                          |
+| `tribe-sante.svg`        | Santé de la tribu     | Liens qui s’éteignent                                                      |
+| `tribe-reglages.svg`     | Réglages              | Le cairn                                                                   |
+| `tribe-signaler.svg`     | Signaler              | La tribu s’autogère                                                        |
+| `tribe-accueil.svg`      | Accueil               | La grotte, le fil                                                          |
+| `tribe-creer.svg`        | Créer                 | Photo, vidéo ou texte                                                      |
+| `tribe-moi.svg`          | Profil                | Toi, en personne (silhouette)                                              |
+| `tribe-jaime.svg`        | J’aime, Notifications | Réagir ; sert aussi d'onglet Notifications                                 |
+| `tribe-jaime-plein.svg`  | J’aime (actif)        | Réaction posée                                                             |
+| `tribe-video.svg`        | Vidéo                 | Publier une vidéo                                                          |
+| `tribe-texte.svg`        | Texte                 | Écrire un texte                                                            |
+| `tribe-camera.svg`       | Caméra                | Menu Créer : ouvrir l'appareil (sans accent, lisible sur la pastille ocre) |
+| `tribe-bibliotheque.svg` | Bibliothèque          | Caméra : ouvrir la pellicule quand la dernière photo n'est pas accessible  |
+| `tribe-ecrire.svg`       | Écrire (crayon)       | Menu Créer : écrire un texte (sans accent, lisible sur la pastille ocre)   |
+| `tribe-retour.svg`       | Retour                | Revenir                                                                    |
 
 Navigation : cinq onglets dans la barre du bas, Accueil (la grotte), Découverte, Créer (le + peint, qui ouvre « Caméra » et « Texte »), Notifications et Mon profil. Pas de loupe en haut. Pas de stories, pas de messages privés, pas de groupes.
 

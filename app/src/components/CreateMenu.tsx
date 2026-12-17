@@ -61,12 +61,12 @@ function Glass({ children }: { children: ReactNode }) {
   );
 }
 
-// L'ouverture se fait en deux temps : les choix glissent vers le haut (0 à RISE_END),
-// puis le fond se floute et prend la teinte de la grotte (BLUR_START à 1).
-const OPEN_MS = 760;
-const CLOSE_MS = 300;
-const RISE_END = 0.62;
-const BLUR_START = 0.42;
+// L'ouverture est quasi instantanée (JC) : le flou arrive en même temps que les choix montent.
+// Les choix glissent de 0 à RISE_END ; le fond se floute de BLUR_START à 1.
+const OPEN_MS = 260;
+const CLOSE_MS = 180;
+const RISE_END = 0.9;
+const BLUR_START = 0;
 const BLUR_MAX = 60;
 const EMBER = 640;
 const settle = Easing.out(Easing.back(1.6));

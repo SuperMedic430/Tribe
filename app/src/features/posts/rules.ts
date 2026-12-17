@@ -126,3 +126,13 @@ export function mediaPath(
   const extension = media.kind === 'image' ? 'jpg' : videoExtension(media);
   return `${userId}/${postId}/${media.slot}.${extension}`;
 }
+
+/** Déplace un élément de la position `from` à la position `to` (bornée à la liste), sans modifier l'original. */
+export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+  const next = [...items];
+  if (from < 0 || from >= next.length) return next;
+  const target = Math.max(0, Math.min(next.length - 1, to));
+  const [moved] = next.splice(from, 1);
+  next.splice(target, 0, moved as T);
+  return next;
+}

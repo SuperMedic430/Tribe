@@ -25,6 +25,13 @@ export function AccueilIcon({ size = 24, color, label }: IconProps) {
   );
 }
 
+export function BibliothequeIcon({ size = 24, color, label }: IconProps) {
+  const accessibility = a11y(label);
+  return (
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M14 10 L50 10 C54 10 56 12 56 16 L56 48 C56 52 54 54 50 54 L14 54 C10 54 8 52 8 48 L8 16 C8 12 10 10 14 10 Z" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="22" cy="24" r="5" fill={color} /><Path d="M10 50 L27 34 L38 44 L45 38 L55 47" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+  );
+}
+
 export function CameraIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
@@ -160,6 +167,7 @@ export function VideoIcon({ size = 24, color, label }: IconProps) {
 
 export const icons = {
   accueil: AccueilIcon,
+  bibliotheque: BibliothequeIcon,
   camera: CameraIcon,
   chercher: ChercherIcon,
   commenter: CommenterIcon,
