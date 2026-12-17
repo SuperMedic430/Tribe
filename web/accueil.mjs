@@ -3,6 +3,8 @@
 // Le hero est une photo de grotte en couches (static/grotte/, générée avec Nano Banana 3) ;
 // le reste est dessiné en SVG à partir du kit de marque (design/brand/). Aucune dépendance. L'animation vit dans static/accueil.js, le style dans static/accueil.css.
 
+import { readFileSync } from 'node:fs';
+
 /** Générateur pseudo-aléatoire à graine fixe : le site se construit toujours pareil. */
 function hasard(graine) {
   let a = graine;
@@ -20,30 +22,46 @@ const f = (n) => Math.round(n * 10) / 10;
 const humain = (x, y, taille, classe = '') =>
   `<use href="#humain" x="${f(x - taille * 0.4)}" y="${f(y - taille * 0.5)}" width="${f(taille * 0.8)}" height="${taille}"${classe ? ` class="${classe}"` : ''}/>`;
 
-const ICONES = {
-  accueil: '<path d="M5 54 C9 30 19 12 32 10 C45 12 55 30 59 54"/><path d="M19 54 C21 40 25 31 32 29 C39 31 43 40 45 54"/><path class="plein-accent" d="M32 40 C36 44 37 48 35 51 C34 53 30 53 29 51 C27 48 28 44 32 40 Z"/><path d="M3 55 L61 55"/>',
-  decouverte: '<ellipse class="plein" cx="22" cy="40" rx="7" ry="11" transform="rotate(-10 22 40)"/><ellipse class="plein" cx="42" cy="28" rx="7" ry="11" transform="rotate(10 42 28)"/><circle class="plein-accent" cx="22" cy="24" r="2.6"/><circle class="plein-accent" cx="42" cy="12" r="2.6"/>',
-  creer: '<path d="M33 10 C31 24 34 40 31 54 M10 33 C24 30 40 34 54 31" stroke-width="7"/>',
-  jaime: '<path d="M32 53 C32 53 9 41 7 26 C5 14 22 7 32 20 C42 7 59 14 57 26 C55 41 32 53 32 53 Z"/>',
-  moi: '<path d="M32 8 C46 8 56 19 56 32 C56 46 45 56 32 56 C18 56 8 45 8 32 C8 18 19 8 32 8 Z"/>',
-  commenter: '<path d="M12 14 L52 14 L52 40 L28 40 L16 52 L18 40 L12 40 Z"/>',
-  photo: '<path d="M10 18 L54 18 L54 50 L10 50 Z"/><circle class="plein-jaune" cx="32" cy="34" r="8"/><path d="M22 11 L42 11"/>',
-  video: '<path d="M7 19 C18 18 30 18 42 19 L42 47 C30 48 18 48 7 47 Z"/><path d="M42 29 L57 21 L57 45 L42 37"/><circle class="plein-accent" cx="16" cy="27" r="3.5"/>',
-  texte: '<path d="M9 16 L41 16 M9 27 L35 27 M9 38 L27 38"/><path d="M33 54 L53 30"/>',
-};
+// Les icônes viennent telles quelles du kit de marque (design/brand/icons/), comme dans l'app :
+// quand une icône change dans le kit, le site suit à la prochaine construction.
+const dossierIcones = new URL('../design/brand/icons/', import.meta.url);
+const ICONES = Object.fromEntries(
+  ['accueil', 'decouverte', 'creer', 'jaime', 'moi', 'commenter', 'camera', 'ecrire', 'tribu'].map((nom) => [
+    nom,
+    readFileSync(new URL(`tribe-${nom}.svg`, dossierIcones), 'utf8')
+      .replace(/^[\s\S]*?<svg[^>]*>/, '')
+      .replace(/<\/svg>\s*$/, '')
+      .replace(/<title>[\s\S]*?<\/title>/, ''),
+  ]),
+);
 const icone = (nom, classe = '') => `<svg class="ico ${classe}" viewBox="0 0 64 64" aria-hidden="true">${ICONES[nom]}</svg>`;
 
 const FLAMME = 'M32 6 C44 20 50 32 44 46 C40 56 24 56 20 46 C14 32 22 22 32 6 Z';
 
 const avatar = (initiales, teinte) => `<span class="avatar ${teinte}" aria-hidden="true">${initiales}</span>`;
 
+/** Une publication comme dans le fil de l'app : pleine largeur, J'aime et Commenter seulement. */
 function publication({ initiales, teinte, nom, quand, texte = '', image = '' }) {
-  return `<article class="pub">
-  <header>${avatar(initiales, teinte)}<p><strong>${nom}</strong><span>${quand}</span></p></header>
-  ${texte ? `<p class="pub-texte">${texte}</p>` : ''}${image}
+  const seul = texte && !image;
+  return `<article class="pub${seul ? ' pub-seul' : ''}">
+  <header>${avatar(initiales, teinte)}<p><strong>${nom}</strong><span>${quand}</span></p><i class="options" aria-hidden="true"></i></header>
+  ${seul ? `<p class="pub-texte">${texte}</p>` : image}
   <footer>${icone('jaime')}${icone('commenter')}</footer>
+  ${!seul && texte ? `<p class="pub-legende">${texte}</p>` : ''}
 </article>`;
 }
+
+/** L'en-tête de l'accueil de l'app : le logo à gauche, une petite scène qui vit à droite. */
+const enteteApp = () => `<div class="tel-entete">${motTribu()}<svg class="entete-vol" viewBox="0 0 120 34" aria-hidden="true">
+  <path class="o1" d="M4 20 Q12 10 20 19 Q28 10 36 20"/><path class="o2" d="M40 12 Q47 4 54 11 Q61 4 68 12"/>
+  <path class="o3" d="M30 30 Q36 23 42 29 Q48 23 54 30"/><path class="o4" d="M86 18 Q92 12 98 17 Q104 12 110 18"/>
+</svg></div>`;
+
+/** La barre d'onglets de l'app, avec les libellés sous les icônes. */
+const barreApp = (actif = 'accueil') => {
+  const onglet = (ico, libelle) => `<span class="onglet${ico === actif ? ' actif' : ''}">${icone(ico)}<small>${libelle}</small></span>`;
+  return `<div class="barre" aria-hidden="true">${onglet('accueil', 'Accueil')}${onglet('decouverte', 'Découverte')}<span class="plus">${icone('creer')}</span>${onglet('jaime', 'Notifications')}${onglet('moi', 'Profil')}</div>`;
+};
 
 const tableauLac = `<svg class="tableau-peint" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="190" fill="#E8B05C"/><circle cx="212" cy="74" r="30" fill="#F4EEE3"/><path d="M0 104 C50 70 96 96 140 84 C190 70 240 92 300 76 V190 H0 Z" fill="#8A5A3C"/><path d="M0 128 C80 118 200 124 300 116 V190 H0 Z" fill="#A0452E"/><path d="M96 150 c30 12 70 12 104 0" stroke="#2B2522" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M150 150 V118" stroke="#2B2522" stroke-width="5" stroke-linecap="round"/></svg>`;
 
@@ -51,16 +69,17 @@ const tableauTable = `<svg class="tableau-peint" viewBox="0 0 300 190" preserveA
 
 function sceneFil() {
   const pubs = [
-    { initiales: 'MT', teinte: 'a-rouge', nom: 'Maëlle Tanguay', quand: 'il y a 6 min', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
-    { initiales: 'OB', teinte: 'a-jaune', nom: 'Olivier Brisebois', quand: 'il y a 2 h', image: tableauLac },
-    { initiales: 'NC', teinte: 'a-sienne', nom: 'Noémie Charest', quand: 'hier, 19 h 42', texte: 'Souper de fête chez maman. On était onze autour de la table.', image: tableauTable },
-    { initiales: 'LG', teinte: 'a-charbon', nom: 'Laurent Gadbois', quand: 'hier, 8 h 15', texte: 'Qui embarque pour le chalet le 14 ?' },
+    { initiales: 'M', teinte: 'a-rouge', nom: 'Maëlle', quand: 'il y a 6 min', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
+    { initiales: 'O', teinte: 'a-jaune', nom: 'Olivier', quand: 'il y a 2 h', image: tableauLac },
+    { initiales: 'N', teinte: 'a-sienne', nom: 'Noémie', quand: 'hier, 19 h 42', texte: 'Souper de fête chez maman. On était onze autour de la table.', image: tableauTable },
+    { initiales: 'L', teinte: 'a-charbon', nom: 'Laurent', quand: 'hier, 8 h 15', texte: 'Qui embarque pour le chalet le 14 ?' },
   ]
     .map(publication)
     .join('\n');
   return `<div class="scene scene-fil" data-scene>
   <div class="tel">
     <div class="tel-ecran">
+      ${enteteApp()}
       <div class="fil">
         ${pubs}
         <p class="tout-vu"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${FLAMME}"/></svg>Tu as tout vu.</p>
@@ -120,17 +139,17 @@ function peintures() {
 
 function telephoneFil() {
   const pubs = [
-    { initiales: 'MT', teinte: 'a-rouge', nom: 'Maëlle Tanguay', quand: 'il y a 6 min', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
-    { initiales: 'OB', teinte: 'a-jaune', nom: 'Olivier Brisebois', quand: 'il y a 2 h', image: tableauLac },
-    { initiales: 'NC', teinte: 'a-sienne', nom: 'Noémie Charest', quand: 'hier, 19 h 42', texte: 'Souper de fête chez maman. On était onze autour de la table.' },
+    { initiales: 'O', teinte: 'a-jaune', nom: 'Olivier', quand: 'il y a 2 h', texte: 'Premier matin au chalet. Le lac était parfaitement calme.', image: tableauLac },
+    { initiales: 'M', teinte: 'a-rouge', nom: 'Maëlle', quand: 'il y a 6 h', texte: 'Premier café dehors de l’année. Il fait 4 degrés, je m’en fous.' },
+    { initiales: 'N', teinte: 'a-sienne', nom: 'Noémie', quand: 'hier, 19 h 42', texte: 'Souper de fête chez maman. On était onze autour de la table.' },
   ]
     .map(publication)
     .join('\n');
   return `<div class="tel tel-hero">
     <div class="tel-ecran">
-      <div class="tel-entete">${motTribu()}</div>
+      ${enteteApp()}
       <div class="fil">${pubs}</div>
-      <div class="barre">${icone('accueil')}${icone('decouverte')}<span class="plus">${icone('creer')}</span>${icone('jaime')}${icone('moi')}</div>
+      ${barreApp()}
     </div>
   </div>`;
 }
@@ -143,29 +162,39 @@ function sceneCreer() {
       <p class="chrono" aria-hidden="true"><i></i>60 s max</p>
       <div class="declencheur" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="piste" cx="50" cy="50" r="44"/><circle class="tour" cx="50" cy="50" r="44" pathLength="1"/></svg><b></b></div>
       <ul class="menu-plus" aria-hidden="true">
-        <li>${icone('photo')}Photo</li>
-        <li class="choisi">${icone('video')}Vidéo</li>
-        <li>${icone('texte')}Texte</li>
+        <li class="choisi"><span class="pastille-ico">${icone('camera')}</span>Caméra</li>
+        <li><span class="pastille-ico">${icone('ecrire')}</span>Texte</li>
       </ul>
-      <div class="barre" aria-hidden="true">${icone('accueil')}${icone('decouverte')}<span class="plus">${icone('creer')}</span>${icone('jaime')}${icone('moi')}</div>
+      ${barreApp('')}
     </div>
   </div>
 </div>`;
 }
 
 function sceneJaime() {
+  const commentaire = (initiales, teinte, nom, quand, texte, i) =>
+    `<li style="--i:${i}">${avatar(initiales, teinte)}<p><strong>${nom}</strong><span>${quand}</span><br>${texte}</p></li>`;
   return `<div class="scene scene-jaime" data-scene>
-  <article class="pub pub-grande">
-    <header>${avatar('ÉL', 'a-rouge')}<p><strong>Élodie Lachance</strong><span>il y a 20 min</span></p></header>
-    <p class="pub-texte">J’ai fini le marathon. 4 h 31. Je ne sens plus mes jambes.</p>
-    <footer>
-      <span class="coeur"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="coeur-plein" d="M32 53 C32 53 9 41 7 26 C5 14 22 7 32 20 C42 7 59 14 57 26 C55 41 32 53 32 53 Z"/><path class="coeur-trait" pathLength="1" d="M32 53 C32 53 9 41 7 26 C5 14 22 7 32 20 C42 7 59 14 57 26 C55 41 32 53 32 53 Z"/></svg></span>
-      ${icone('commenter')}
-      <em>Pas de compteur. Juste ta tribu.</em>
-    </footer>
-  </article>
-  <p class="bulle b1">${avatar('RP', 'a-jaune')}<span><strong>Raphaël Pouliot</strong>Tu me niaises ?! Bravo !</span></p>
-  <p class="bulle b2">${avatar('MA', 'a-sienne')}<span><strong>Maman</strong>Je suis tellement fière de toi.</span></p>
+  <div class="ecran-com">
+    <article class="pub pub-grande pub-seul">
+      <header>${avatar('É', 'a-rouge')}<p><strong>Élodie</strong><span>il y a 20 min</span></p><i class="options" aria-hidden="true"></i></header>
+      <p class="pub-texte">J’ai fini le marathon. 4 h 31. Je ne sens plus mes jambes.</p>
+      <footer>
+        <span class="coeur"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="coeur-plein" d="M32 53 C32 53 9 41 7 26 C5 14 22 7 32 20 C42 7 59 14 57 26 C55 41 32 53 32 53 Z"/><path class="coeur-trait" pathLength="1" d="M32 53 C32 53 9 41 7 26 C5 14 22 7 32 20 C42 7 59 14 57 26 C55 41 32 53 32 53 Z"/></svg></span>
+        <span class="bouton-com">${icone('commenter')}</span>
+        <em>Pas de compteur. Juste ta tribu.</em>
+      </footer>
+    </article>
+    <div class="panneau-com" aria-hidden="true">
+      <i class="poignee"></i>
+      <p class="panneau-titre">Commentaires</p>
+      <ul>
+        ${commentaire('R', 'a-jaune', 'Raphaël', 'il y a 12 min', 'Tu me niaises ?! Bravo !', 0)}
+        ${commentaire('M', 'a-sienne', 'Maman', 'il y a 5 min', 'Je suis tellement fière de toi.', 1)}
+      </ul>
+      <p class="champ">${avatar('J', 'a-jaune')}<span class="invite">Écris un commentaire…</span><b>Publier</b></p>
+    </div>
+  </div>
 </div>`;
 }
 
@@ -305,7 +334,7 @@ function dansLApp() {
     ${tuile('', 'creer', 'Publier', 'Une photo, une vidéo de 60 secondes ou un texte, que seule ta tribu verra.', 1)}
     ${tuile('', 'accueil', 'Lire ton fil', 'Du plus récent au plus ancien, jusqu’au bout.', 2)}
     ${tuile('', 'jaime', 'Aimer et commenter', 'Sans compteur ni classement.', 3)}
-    ${tuile('large sombre', 'moi', 'Faire de la place', 'Quand ta tribu est pleine, tu retires quelqu’un pour en ajouter un autre. Tribu te montre les liens qui s’éteignent.', 4)}
+    ${tuile('large sombre', 'tribu', 'Faire de la place', 'Quand ta tribu est pleine, tu retires quelqu’un pour en ajouter un autre. Tribu te montre les liens qui s’éteignent.', 4)}
   </ul>
 </section>`;
 }
