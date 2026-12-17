@@ -15,7 +15,6 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
-import { StatusCornerBand } from '@/components/StatusCornerBand';
 import { Text } from '@/components/Text';
 import type { AppNotification, NotificationKind } from '@/features/notifications/api';
 import { notificationTarget, notificationText, thoughtOfMeToday } from '@/features/notifications/display';
@@ -24,6 +23,7 @@ import { formatPostDate } from '@/features/posts/display';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { useIncomingRequests, usePersonAction } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
+import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
 type Filter = 'all' | 'tribe' | 'like' | 'comment';
@@ -202,6 +202,7 @@ export default function NotificationsScreen() {
   const { mutate: markRead } = useMarkAllRead();
   const { refetch } = notifications;
   const [filter, setFilter] = useState<Filter>('all');
+  const corner = useStatusCorner();
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
   useFocusEffect(
@@ -225,12 +226,19 @@ export default function NotificationsScreen() {
   };
 
   const header = (
-    <View style={styles.header}>
-      <StatusCornerBand justify="flex-end">
-        <Text variant="title" accessibilityRole="header" style={styles.title}>
-          {fr.notifications.title}
-        </Text>
-      </StatusCornerBand>
+    // iPhone Duo : tout l'en-tête (titre, bannière, filtres) se range à gauche de la pastille de
+    // l'heure, dès le haut de l'écran, et la liste commence sous la pastille.
+    <View
+      style={[
+        styles.header,
+        corner.height > 0 ? { paddingRight: corner.width, minHeight: corner.height + space[2] } : null,
+      ]}>
+      <Text
+        variant="title"
+        accessibilityRole="header"
+        style={[styles.title, corner.height > 0 ? styles.titleDuo : null]}>
+        {fr.notifications.title}
+      </Text>
       {people.length > 0 ? <Banner people={people} /> : null}
       {all.length > 0 ? (
         <ScrollView
@@ -310,6 +318,7 @@ const styles = StyleSheet.create({
   list: { flexGrow: 1, paddingHorizontal: space[5], paddingBottom: space[8] },
   header: { gap: space[3], paddingBottom: space[5] },
   title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34, paddingTop: space[3] },
+  titleDuo: { paddingTop: space[6] },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
