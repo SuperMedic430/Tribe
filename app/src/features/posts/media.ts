@@ -30,8 +30,8 @@ async function allow(source: MediaSource): Promise<void> {
  * appliquée aux pixels), et c'est sur cette image qu'on mesure largeur et hauteur. On ne se fie pas aux
  * dimensions annoncées par le sélecteur, qui peuvent être celles du capteur, donc couchées.
  */
-async function preparePhoto(asset: ImagePicker.ImagePickerAsset): Promise<Omit<DraftMedia, 'slot'>> {
-  let image = await ImageManipulator.manipulate(asset.uri).renderAsync();
+export async function preparePhoto(uri: string): Promise<Omit<DraftMedia, 'slot'>> {
+  let image = await ImageManipulator.manipulate(uri).renderAsync();
   const target = fitWithin(image.width, image.height, MAX_IMAGE_EDGE);
   if (target.width !== image.width || target.height !== image.height) {
     image = await ImageManipulator.manipulate(image).resize(target).renderAsync();
@@ -63,7 +63,7 @@ export async function pickPhotos(source: MediaSource, limit: number): Promise<Om
         });
   if (result.canceled) return [];
   // Sur Android, la limite de sélection n'est pas toujours respectée : on coupe ici.
-  return Promise.all(result.assets.slice(0, limit).map(preparePhoto));
+  return Promise.all(result.assets.slice(0, limit).map((asset) => preparePhoto(asset.uri)));
 }
 
 /** Fait filmer ou choisir une vidéo. La durée est vérifiée ensuite par les règles de publication. */
