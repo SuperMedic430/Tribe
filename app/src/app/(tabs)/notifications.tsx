@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import {
@@ -12,8 +13,8 @@ import {
 } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
+import { ArcheVide } from '@/components/ArcheVide';
 import { ErrorText } from '@/components/ErrorText';
-import { FeuCalme } from '@/components/FeuCalme';
 import { NotificationScenes } from '@/components/NotificationScenes';
 import { Text } from '@/components/Text';
 import type { AppNotification, NotificationKind } from '@/features/notifications/api';
@@ -195,6 +196,7 @@ function TimelineRow({ notification, first, last, requestId, onOpen, onProfile }
 }
 
 const SCENE_HEIGHT = 48;
+const BANDEAU = 150;
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -210,6 +212,9 @@ export default function NotificationsScreen() {
   // jour faite à l'ouverture de l'onglet, iOS la montrait aussi : la liste partait trop bas, puis
   // remontait d'un coup.
   const [pulled, setPulled] = useState(false);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [bandeauWidth, setBandeauWidth] = useState(0);
+  const insets = useSafeAreaInsets();
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
   useFocusEffect(
@@ -220,6 +225,7 @@ export default function NotificationsScreen() {
   );
 
   const all = useMemo(() => notifications.data ?? [], [notifications.data]);
+  const empty = !notifications.isPending && !notifications.isError && all.length === 0;
   const people = useMemo(() => thoughtOfMeToday(all, new Date()), [all]);
   const shown = filter === 'all' ? all : all.filter((item) => FILTER_KINDS[filter].includes(item.kind));
   const pendingByActor = new Map((requests.data ?? []).map((request) => [request.from.id, request.id]));
@@ -243,7 +249,10 @@ export default function NotificationsScreen() {
     <View
       style={[
         styles.header,
-        corner.height > 0 ? { paddingRight: corner.width, minHeight: corner.height + space[2] } : null,
+        // Téléphone ordinaire : sous l'heure et la caméra. Duo : à gauche de la pastille.
+        corner.height > 0
+          ? { paddingRight: corner.width, minHeight: corner.height + space[2] }
+          : { paddingTop: insets.top },
       ]}>
       <View style={[styles.titleRow, corner.height > 0 ? styles.titleDuo : null]}>
         <Text variant="title" accessibilityRole="header" style={styles.title}>
@@ -252,7 +261,8 @@ export default function NotificationsScreen() {
         <View
           style={styles.scenes}
           onLayout={(event) => setSceneWidth(Math.round(event.nativeEvent.layout.width))}>
-          <NotificationScenes width={sceneWidth} height={SCENE_HEIGHT} />
+          {/* Page vide : le décor de la grotte suffit, pas de petites scènes par-dessus. */}
+          {empty ? null : <NotificationScenes width={sceneWidth} height={SCENE_HEIGHT} />}
         </View>
       </View>
       {people.length > 0 ? <Banner people={people} /> : null}
@@ -274,12 +284,32 @@ export default function NotificationsScreen() {
         </ScrollView>
       ) : null}
       {/* Tout est déjà vu : la tribu se repose autour du feu, au-dessus des anciennes notifications. */}
-      {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? <FeuCalme compact /> : null}
+      {/* Tout est déjà vu : le décor de la grotte, en bandeau, au-dessus des anciennes notifications. */}
+      {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? (
+        <View style={[styles.bandeau, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View
+            style={styles.bandeauDecor}
+            onLayout={(event) => setBandeauWidth(Math.round(event.nativeEvent.layout.width))}>
+            <ArcheVide width={bandeauWidth} height={BANDEAU} variant="bandeau" />
+          </View>
+          <View style={styles.bandeauTexte}>
+            <Text variant="bodyStrong">{fr.notifications.calmTitle}</Text>
+            <Text tone="muted">{fr.notifications.calmBody}</Text>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <View
+      style={[styles.root, { backgroundColor: colors.background }]}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setSize({ width: Math.round(width), height: Math.round(height) });
+      }}>
+      {/* Aucune notification : la page entière devient le décor peint de la connexion. */}
+      {empty ? <ArcheVide width={size.width} height={size.height} duo={corner.height > 0} /> : null}
       <FlatList
         data={shown}
         keyExtractor={(notification) => notification.id}
@@ -318,7 +348,10 @@ export default function NotificationsScreen() {
             </Text>
           ) : (
             <View style={styles.empty}>
-              <FeuCalme />
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>{fr.notifications.calmTitle}</Text>
+              <Text tone="muted" style={styles.emptyBody}>
+                {fr.notifications.calmBody}
+              </Text>
             </View>
           )
         }
@@ -370,5 +403,10 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   action: { minHeight: 40, paddingHorizontal: space[4] },
   note: { gap: space[4], paddingTop: space[6] },
-  empty: { flex: 1, minHeight: 420 },
+  empty: { alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
+  emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30, textAlign: 'center' },
+  emptyBody: { textAlign: 'center', maxWidth: 320 },
+  bandeau: { borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden' },
+  bandeauDecor: { height: BANDEAU },
+  bandeauTexte: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3] },
 });
