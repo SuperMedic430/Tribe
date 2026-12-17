@@ -29,13 +29,13 @@ import { VideoPlayer } from './VideoPlayer';
 
 type PostCardProps = {
   post: Post;
-  /** Sur l'écran de la publication elle-même, le bouton « Commenter » n'ouvre rien de plus. */
+  /** Sur l'écran de la publication elle-même, l'icône de commentaire n'ouvre rien de plus. */
   standalone?: boolean;
   /** Appelé quand la publication n'est plus là pour moi : supprimée, ou signalée. */
   onDeleted?: () => void;
 };
 
-/** Une publication : son auteur, son texte, ses photos (à faire défiler) ou sa vidéo, puis J'aime et Commenter. */
+/** Une publication : son auteur, son texte, ses photos (à faire défiler) ou sa vidéo, puis J'aime et l'icône de commentaire. */
 export function PostCard({ post, standalone = false, onDeleted }: PostCardProps) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -148,10 +148,9 @@ export function PostCard({ post, standalone = false, onDeleted }: PostCardProps)
             onPress={openPost}
             accessibilityRole="button"
             accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
-            hitSlop={6}
+            hitSlop={10}
             style={styles.action}>
             <CommenterIcon size={iconSize.lg} color={colors.text} />
-            <Text variant="caption">{post.hasComments ? fr.post.comments : fr.post.comment}</Text>
           </Pressable>
         )}
         <View style={styles.spacer} />
