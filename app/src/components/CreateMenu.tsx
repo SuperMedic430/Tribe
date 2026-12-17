@@ -13,10 +13,11 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { PhotoIcon, TexteIcon, VideoIcon, type IconProps } from '@/brand/generated/icons';
 import { fr } from '@/i18n/fr';
-import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
+import { iconSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -60,10 +61,15 @@ function Glass({ children }: { children: ReactNode }) {
   );
 }
 
-const OPEN_MS = 420;
-const CLOSE_MS = 220;
-const STAGGER_MS = 70;
-const BLUR_MAX = 55;
+// L'ouverture se fait en deux temps : les choix glissent vers le haut (0 à RISE_END),
+// puis le fond se floute et prend la teinte de la grotte (BLUR_START à 1).
+const OPEN_MS = 760;
+const CLOSE_MS = 300;
+const RISE_END = 0.62;
+const BLUR_START = 0.42;
+const BLUR_MAX = 60;
+const EMBER = 640;
+const settle = Easing.out(Easing.back(1.6));
 const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
 
 /** Un choix qui monte depuis le + et prend sa place, l'un après l'autre. */
@@ -78,18 +84,22 @@ function Rising({
 }) {
   const style = useAnimatedStyle(() => {
     // Le dernier choix (le plus près du +) part en premier.
-    const delay = (OPTIONS.length - 1 - index) * 0.14;
-    const local = Math.min(1, Math.max(0, (progress.value - delay) / (1 - delay)));
+    const delay = (OPTIONS.length - 1 - index) * 0.16;
+    const rise = Math.min(1, progress.value / RISE_END);
+    const local = Math.min(1, Math.max(0, (rise - delay) / (1 - delay)));
+    // Un léger dépassement puis la pastille se pose : un geste doux, pas un saut.
+    const eased = settle(local);
     return {
-      opacity: local,
-      transform: [{ translateY: (1 - local) * (36 + index * 6) }, { scale: 0.9 + local * 0.1 }],
+      opacity: Math.min(1, local * 1.8),
+      transform: [{ translateY: (1 - eased) * (64 + index * 10) }, { scale: 0.92 + eased * 0.08 }],
     };
   });
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /**
- * Le menu du + : l'arrière-plan se floute doucement, puis trois choix montent, « Photo », « Vidéo », « Texte ».
+ * Le menu du + : trois choix glissent vers le haut, « Photo », « Vidéo », « Texte », puis l'arrière-plan
+ * se floute dans la teinte de la grotte.
  */
 export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
   const { colors, scheme } = useTheme();
@@ -104,10 +114,7 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
     if (visible) {
       progress.value = reduceMotion
         ? 1
-        : withTiming(1, {
-            duration: OPEN_MS + STAGGER_MS * OPTIONS.length,
-            easing: Easing.out(Easing.cubic),
-          });
+        : withTiming(1, { duration: OPEN_MS, easing: Easing.out(Easing.quad) });
       return;
     }
     if (reduceMotion) {
@@ -119,8 +126,13 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
     });
   }, [visible, reduceMotion, progress]);
 
-  const blurProps = useAnimatedProps(() => ({ intensity: Math.min(1, progress.value * 1.6) * BLUR_MAX }));
-  const dimStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value * 1.6) }));
+  // Le flou arrive après les choix ; à la fermeture, il part en premier.
+  const blurProps = useAnimatedProps(() => ({
+    intensity: Math.max(0, (progress.value - BLUR_START) / (1 - BLUR_START)) * BLUR_MAX,
+  }));
+  const dimStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, (progress.value - BLUR_START) / (1 - BLUR_START)),
+  }));
 
   return (
     <Modal
@@ -135,7 +147,24 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
         blurMethod="dimezisBlurViewSdk31Plus"
         style={styles.backdrop}
       />
-      <Animated.View style={[styles.backdrop, styles.dim, dimStyle]} />
+      {/* La teinte de la grotte : charbon la nuit, calcaire le jour, une braise d'ocre près du +. */}
+      <Animated.View style={[styles.backdrop, dimStyle]} pointerEvents="none">
+        <View
+          style={[
+            styles.backdrop,
+            { backgroundColor: scheme === 'dark' ? 'rgba(31, 26, 23, 0.55)' : 'rgba(228, 214, 190, 0.45)' },
+          ]}
+        />
+        <Svg style={styles.ember} width={EMBER} height={EMBER}>
+          <Defs>
+            <RadialGradient id="braise" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor={pigments.ocreRouge} stopOpacity={0.32} />
+              <Stop offset="1" stopColor={pigments.ocreRouge} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={EMBER / 2} cy={EMBER / 2} r={EMBER / 2} fill="url(#braise)" />
+        </Svg>
+      </Animated.View>
       <Pressable
         style={styles.backdrop}
         onPress={onClose}
@@ -188,7 +217,7 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
 
 const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
-  dim: { backgroundColor: 'rgba(20, 17, 15, 0.28)' },
+  ember: { position: 'absolute', alignSelf: 'center', bottom: -EMBER / 2 },
   // Des choix courts, centrés au-dessus du + : un mot et une icône bien visible.
   sheet: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: space[3] },
   option: {
