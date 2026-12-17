@@ -9,6 +9,7 @@ import {
   MAX_VIDEO_BYTES,
   mediaContentType,
   mediaPath,
+  moveItem,
   type DraftMedia,
 } from '../rules';
 
@@ -152,5 +153,20 @@ describe('photoFrameCrop', () => {
   });
   it('ignore une image vide', () => {
     expect(photoFrameCrop(0, 0)).toBeNull();
+  });
+});
+
+describe('moveItem', () => {
+  it('déplace une photo vers la droite ou la gauche', () => {
+    expect(moveItem(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+    expect(moveItem(['a', 'b', 'c', 'd'], 3, 1)).toEqual(['a', 'd', 'b', 'c']);
+  });
+
+  it('reste dans la liste et ne touche pas à l’original', () => {
+    const items = ['a', 'b', 'c'];
+    expect(moveItem(items, 1, 10)).toEqual(['a', 'c', 'b']);
+    expect(moveItem(items, 1, -4)).toEqual(['b', 'a', 'c']);
+    expect(moveItem(items, 7, 0)).toEqual(['a', 'b', 'c']);
+    expect(items).toEqual(['a', 'b', 'c']);
   });
 });

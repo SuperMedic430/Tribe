@@ -3,8 +3,8 @@ import { render } from '@testing-library/react-native';
 import { icons } from '../generated/icons';
 
 describe('icônes de marque', () => {
-  it('fournit les 20 icônes du kit', () => {
-    expect(Object.keys(icons)).toHaveLength(20);
+  it('fournit les 21 icônes du kit', () => {
+    expect(Object.keys(icons)).toHaveLength(21);
   });
 
   it('garde les dimensions des formes (la silhouette de « Profil »)', async () => {

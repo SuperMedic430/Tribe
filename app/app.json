@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tribu",
     "slug": "tribe",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/brand/app-icon.png",
     "scheme": "tribe",
@@ -70,6 +70,15 @@
           "microphonePermission": "Tribu utilise le micro pour enregistrer le son de tes vidéos.",
           "recordAudioAndroid": true,
           "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Tribu affiche ta dernière photo sur le bouton de ta bibliothèque, pour que tu la choisisses plus vite.",
+          "savePhotosPermission": false,
+          "preventAutomaticLimitedAccessAlert": true,
+          "granularPermissions": ["photo", "video"]
         }
       ]
     ],

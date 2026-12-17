@@ -6,12 +6,14 @@ import {
   type CameraType,
 } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { PhotoIcon, RetourIcon } from '@/brand/generated/icons';
+import { BibliothequeIcon, RetourIcon } from '@/brand/generated/icons';
+import { useLastPhoto } from '@/features/posts/last-photo';
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS } from '@/features/posts/rules';
 import { useStatusCorner } from '@/lib/status-corner';
 import { fr } from '@/i18n/fr';
@@ -107,6 +109,7 @@ export function CameraCapture({
   const insets = useSafeAreaInsets();
   // iPhone Duo : l'heure et le réseau occupent le coin en haut à droite ; les boutons restent à côté.
   const corner = useStatusCorner();
+  const lastPhoto = useLastPhoto();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [microphone, requestMicrophone] = useMicrophonePermissions();
@@ -310,7 +313,12 @@ export function CameraCapture({
               accessibilityLabel={fr.camera.gallery}
               hitSlop={8}
               style={[styles.gallery, recording && styles.hidden]}>
-              <PhotoIcon size={iconSize.lg} color={dark.text} />
+              {/* Ta dernière photo, comme sur Instagram ; sans accès à la pellicule, l'icône. */}
+              {lastPhoto ? (
+                <Image source={{ uri: lastPhoto }} style={styles.galleryThumb} contentFit="cover" />
+              ) : (
+                <BibliothequeIcon size={iconSize.lg} color={dark.text} />
+              )}
             </Pressable>
           </View>
 
@@ -458,7 +466,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.35)',
+    overflow: 'hidden',
   },
+  galleryThumb: { width: '100%', height: '100%' },
   shutter: {
     width: SHUTTER,
     height: SHUTTER,

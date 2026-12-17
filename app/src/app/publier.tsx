@@ -1,15 +1,15 @@
 import { randomUUID } from 'expo-crypto';
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
-import { RetourIcon } from '@/brand/generated/icons';
 import { Button } from '@/components/Button';
 import { CameraCapture, type CaptureMode, type RecordedVideo } from '@/components/CameraCapture';
 import { ErrorText } from '@/components/ErrorText';
 import { FormScreen } from '@/components/FormScreen';
+import { MediaReview } from '@/components/MediaReview';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { VideoPlayer } from '@/components/VideoPlayer';
@@ -23,12 +23,13 @@ import {
   isComposeKind,
   MAX_BODY_LENGTH,
   MAX_PHOTOS,
+  moveItem,
   type DraftMedia,
 } from '@/features/posts/rules';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { useStatusCorner } from '@/lib/status-corner';
-import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
+import { iconSize, space, touchTarget, useTheme } from '@/theme';
 
 export default function ComposeScreen() {
   const params = useLocalSearchParams<{ type?: string }>();
@@ -100,6 +101,7 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
   const [media, setMedia] = useState<DraftMedia[]>([]);
   const [stage, setStage] = useState<'camera' | 'review'>('camera');
   const [selected, setSelected] = useState(0);
+  const [retakeSlot, setRetakeSlot] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
   const publish = usePublish();
@@ -113,6 +115,15 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
 
   const addPhotos = (photos: Omit<DraftMedia, 'slot'>[]) => {
     if (photos.length === 0) return;
+    if (retakeSlot !== null) {
+      // La photo reprise remplace l'ancienne, à la même place.
+      const [photo] = photos;
+      const slot = retakeSlot;
+      setRetakeSlot(null);
+      setMedia((current) => current.map((item) => (item.slot === slot && photo ? { ...photo, slot } : item)));
+      setStage('review');
+      return;
+    }
     // La dernière photo ajoutée s'affiche en grand (l'index est ramené dans la liste à l'affichage).
     setSelected(MAX_PHOTOS);
     setMedia((current) => {
@@ -154,7 +165,7 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
           setStage('review');
         }
       } else {
-        addPhotos(await pickPhotos('library', MAX_PHOTOS - media.length));
+        addPhotos(await pickPhotos('library', retakeSlot !== null ? 1 : MAX_PHOTOS - media.length));
       }
     });
 
@@ -182,6 +193,40 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
     if (next.length === 0) setStage('camera');
   };
 
+  /** Reprendre une photo : la nouvelle prend sa place dans le carrousel. Une vidéo se reprend en entier. */
+  const retake = (slot: number) => {
+    if (mode === 'video') {
+      backToCamera();
+      return;
+    }
+    publish.reset();
+    setPickError(null);
+    setRetakeSlot(slot);
+    setStage('camera');
+  };
+
+  const addMore = () => {
+    setRetakeSlot(null);
+    backToCamera();
+  };
+
+  const move = (from: number, to: number) => {
+    setMedia((items) => moveItem(items, from, to));
+    setSelected(Math.max(0, Math.min(media.length - 1, to)));
+  };
+
+  // Annuler : on quitte sans publier. Avec plusieurs photos, on demande d'abord.
+  const cancel = () => {
+    if (media.length < 2) {
+      router.back();
+      return;
+    }
+    Alert.alert(fr.compose.cancelTitle, fr.compose.cancelBody(media.length), [
+      { text: fr.compose.keep, style: 'cancel' },
+      { text: fr.compose.cancel, style: 'destructive', onPress: () => router.back() },
+    ]);
+  };
+
   if (stage === 'camera') {
     return (
       <CameraCapture
@@ -191,16 +236,28 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
         onPhoto={onPhoto}
         onVideo={onVideo}
         onGallery={openGallery}
-        onClose={() => (media.length > 0 ? setStage('review') : router.back())}
+        onClose={() => {
+          setRetakeSlot(null);
+          if (media.length > 0) setStage('review');
+          else router.back();
+        }}
         busy={picking}
         error={pickError}
       />
     );
   }
 
-  const shown = Math.min(selected, media.length - 1);
-  const current = media[shown];
   const problemMessage = problem === null || problem === 'empty' ? null : fr.compose.problems[problem];
+  const duo = corner.width > 0;
+  const publishLabel =
+    publish.isPending || publish.isError
+      ? publishLabelFor(publish)
+      : mode === 'photo'
+        ? fr.compose.publishPhotos(media.length)
+        : fr.compose.publish;
+  const doPublish = () =>
+    publish.mutate({ postId, body: '', media }, { onSuccess: () => router.replace('/profil') });
+  const canPublish = problem === null && !busy;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -211,98 +268,74 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
           { paddingTop: insets.top + space[2], paddingRight: space[4] + corner.width },
         ]}>
         <Pressable
-          onPress={backToCamera}
+          onPress={cancel}
           disabled={publish.isPending}
           accessibilityRole="button"
-          accessibilityLabel={mode === 'video' ? fr.camera.retake : fr.common.back}
+          accessibilityLabel={fr.compose.cancel}
           hitSlop={8}
-          style={styles.headerButton}>
-          <RetourIcon size={iconSize.lg} color={colors.text} />
+          style={styles.cancel}>
+          <CloseGlyph color={colors.text} />
+          <Text variant="bodyStrong">{fr.compose.cancel}</Text>
         </Pressable>
-        <Text variant="heading" accessibilityRole="header">
-          {mode === 'video' ? fr.compose.titleVideo : fr.compose.titlePhoto}
-        </Text>
-        <View style={styles.headerButton} />
+        {duo ? null : (
+          <Text variant="bodyStrong" tone="muted" accessibilityRole="header">
+            {mode === 'video'
+              ? fr.compose.titleVideo
+              : fr.compose.position(Math.min(selected, media.length - 1) + 1, media.length)}
+          </Text>
+        )}
+        {duo ? (
+          <View />
+        ) : (
+          <Button
+            // Dans l'en-tête, un seul mot ; le nombre de photos se lit déjà au centre.
+            label={publish.isPending || publish.isError ? publishLabel : fr.compose.publish}
+            variant="accent"
+            loading={publish.isPending}
+            disabled={!canPublish}
+            onPress={doPublish}
+            style={styles.headerPublish}
+          />
+        )}
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {current?.kind === 'video' ? (
-          <VideoPlayer
-            key={current.uri}
-            uri={current.uri}
-            // L'aperçu a la forme de la vidéo : debout si elle a été filmée debout.
-            style={{ aspectRatio: mediaAspectRatio(current, 9 / 16), maxHeight: 560, alignSelf: 'center' }}
-            // Certains appareils ne donnent pas la durée : on prend celle que le lecteur mesure.
-            onDuration={(seconds) =>
-              setMedia((items) =>
-                items[0] && !(items[0].durationSeconds && items[0].durationSeconds > 0)
-                  ? [{ ...items[0], durationSeconds: seconds }]
-                  : items,
-              )
-            }
-          />
-        ) : current ? (
-          <Image
-            source={{ uri: current.uri }}
-            style={[styles.preview, { aspectRatio: mediaAspectRatio(current) }]}
-            contentFit="cover"
-            accessibilityLabel={fr.post.photo(shown + 1, media.length)}
-          />
-        ) : null}
+      <View style={[styles.body, { paddingRight: space[3] + corner.width }]}>
+        <MediaReview
+          media={media}
+          selected={selected}
+          onSelect={setSelected}
+          onRetake={retake}
+          onRemove={mode === 'photo' ? remove : undefined}
+          onMove={mode === 'photo' ? move : undefined}
+          onAdd={mode === 'photo' ? addMore : undefined}
+          disabled={busy}
+          renderVideo={(item, size) => (
+            <VideoPlayer
+              key={item.uri}
+              uri={item.uri}
+              // L'aperçu a la forme de la vidéo : debout si elle a été filmée debout.
+              style={{
+                aspectRatio: mediaAspectRatio(item, 9 / 16),
+                maxWidth: size.width,
+                maxHeight: size.height,
+                height: size.height,
+              }}
+              // Certains appareils ne donnent pas la durée : on prend celle que le lecteur mesure.
+              onDuration={(seconds) =>
+                setMedia((items) =>
+                  items[0] && !(items[0].durationSeconds && items[0].durationSeconds > 0)
+                    ? [{ ...items[0], durationSeconds: seconds }]
+                    : items,
+                )
+              }
+            />
+          )}
+        />
+      </View>
 
-        {mode === 'photo' ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-            {media.map((item, index) => (
-              <View key={item.slot} style={styles.thumb}>
-                <Pressable
-                  onPress={() => setSelected(index)}
-                  accessibilityRole="button"
-                  accessibilityLabel={fr.post.photo(index + 1, media.length)}
-                  accessibilityState={{ selected: index === shown }}>
-                  <Image
-                    source={{ uri: item.uri }}
-                    style={[
-                      styles.thumbImage,
-                      { borderColor: index === shown ? colors.text : 'transparent' },
-                    ]}
-                    contentFit="cover"
-                  />
-                </Pressable>
-                <Pressable
-                  onPress={() => remove(item.slot)}
-                  disabled={busy}
-                  accessibilityRole="button"
-                  accessibilityLabel={fr.compose.removePhoto(index + 1)}
-                  hitSlop={8}
-                  style={[styles.remove, { backgroundColor: colors.text }]}>
-                  <Text variant="bodyStrong" style={{ color: colors.background }}>
-                    ×
-                  </Text>
-                </Pressable>
-              </View>
-            ))}
-            {media.length < MAX_PHOTOS ? (
-              <Pressable
-                onPress={backToCamera}
-                disabled={busy}
-                accessibilityRole="button"
-                accessibilityLabel={fr.camera.addAnother}
-                style={[styles.add, { borderColor: colors.border }]}>
-                <Text variant="title" tone="muted">
-                  +
-                </Text>
-              </Pressable>
-            ) : null}
-          </ScrollView>
-        ) : null}
-        {mode === 'photo' ? (
-          <Text tone="muted" variant="caption">
-            {fr.compose.photoCount(media.length, MAX_PHOTOS)}
-          </Text>
-        ) : null}
-
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space[3] }]}>
         {picking ? (
-          <Text tone="muted" accessibilityLiveRegion="polite">
+          <Text tone="muted" variant="caption" accessibilityLiveRegion="polite">
             {fr.compose.preparing}
           </Text>
         ) : null}
@@ -311,56 +344,40 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
         <ErrorText
           message={publish.isError ? `${errorMessage(publish.error)} ${fr.compose.retryHint}` : null}
         />
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space[4] }]}>
-        <Button
-          label={publishLabelFor(publish)}
-          loading={publish.isPending}
-          disabled={problem !== null || busy}
-          onPress={() =>
-            publish.mutate({ postId, body: '', media }, { onSuccess: () => router.replace('/profil') })
-          }
-        />
+        {duo ? (
+          <Button
+            label={publishLabel}
+            variant="accent"
+            loading={publish.isPending}
+            disabled={!canPublish}
+            onPress={doPublish}
+          />
+        ) : null}
       </View>
     </View>
   );
 }
 
-const THUMB = 64;
+function CloseGlyph({ color }: { color: string }) {
+  return (
+    <Svg width={iconSize.md} height={iconSize.md} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 6l12 12M18 6L6 18" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
-    paddingHorizontal: space[4],
+    paddingHorizontal: space[3],
+    paddingBottom: space[2],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space[2],
   },
-  headerButton: { width: touchTarget, height: touchTarget, justifyContent: 'center' },
-  content: { paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[4], gap: space[3] },
-  preview: { width: '100%', borderRadius: radius.lg },
-  strip: { gap: space[3], paddingTop: space[2], paddingRight: space[2] },
-  thumb: { width: THUMB, height: THUMB },
-  thumbImage: { width: THUMB, height: THUMB, borderRadius: radius.md, borderWidth: 2 },
-  add: {
-    width: THUMB,
-    height: THUMB,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  remove: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footer: { paddingHorizontal: space[4], paddingTop: space[2] },
+  cancel: { flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: touchTarget },
+  headerPublish: { minHeight: touchTarget, paddingHorizontal: space[4] },
+  body: { flex: 1, paddingLeft: space[3] },
+  footer: { paddingHorizontal: space[3], paddingTop: space[2], gap: space[2] },
 });
