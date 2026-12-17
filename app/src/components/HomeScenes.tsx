@@ -28,12 +28,12 @@ export type SceneName = (typeof SCENES)[number];
 export const SCENE_MS = 9000;
 const FADE_MS = 700;
 
-type Palette = { ink: string; ink2: string; line: string; background: string; star: string };
+export type Palette = { ink: string; ink2: string; line: string; background: string; star: string };
 
-type SceneProps = { width: number; height: number; palette: Palette; still: boolean };
+export type SceneProps = { width: number; height: number; palette: Palette; still: boolean };
 
 /** Une valeur qui va de 0 à 1 en boucle. Immobile (0) quand on réduit les animations. */
-function useLoop(duration: number, still: boolean, delay = 0, easing = Easing.linear) {
+export function useLoop(duration: number, still: boolean, delay = 0, easing = Easing.linear) {
   const progress = useSharedValue(0);
   useEffect(() => {
     if (still) return;
@@ -44,7 +44,7 @@ function useLoop(duration: number, still: boolean, delay = 0, easing = Easing.li
 }
 
 /** Une couche positionnée dans la scène, animée selon une boucle. */
-function Layer({
+export function Layer({
   left,
   top,
   width,
@@ -560,7 +560,7 @@ const COMPONENTS: Record<SceneName, (props: SceneProps) => ReactNode> = {
 };
 
 /** Une scène qui apparaît en fondu, joue, puis s'efface avant la suivante. */
-function Fading({ still, children }: { still: boolean; children: ReactNode }) {
+export function Fading({ still, children }: { still: boolean; children: ReactNode }) {
   const opacity = useSharedValue(still ? 1 : 0);
   useEffect(() => {
     if (still) return;
