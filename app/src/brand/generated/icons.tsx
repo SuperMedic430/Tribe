@@ -25,6 +25,13 @@ export function AccueilIcon({ size = 24, color, label }: IconProps) {
   );
 }
 
+export function CameraIcon({ size = 24, color, label }: IconProps) {
+  const accessibility = a11y(label);
+  return (
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M8 23 L8 49 C8 51 9 52 11 52 L53 52 C55 52 56 51 56 49 L56 23 C56 21 55 20 53 20 L44 20 L40 13 L24 13 L20 20 L11 20 C9 20 8 21 8 23 Z" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="32" cy="36" r="9" stroke={color} strokeWidth="5.5" fill="none" /></Svg>
+  );
+}
+
 export function ChercherIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
@@ -50,6 +57,13 @@ export function DecouverteIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
     <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Ellipse cx="22" cy="40" rx="7" ry="11" fill={color} transform="rotate(-10 22 40)" /><Ellipse cx="42" cy="28" rx="7" ry="11" fill={color} transform="rotate(10 42 28)" /><Circle cx="17" cy="25" r="2.6" fill="#A0452E" /><Circle cx="22" cy="24" r="2.6" fill="#A0452E" /><Circle cx="27" cy="25" r="2.6" fill="#A0452E" /><Circle cx="37" cy="13" r="2.6" fill="#A0452E" /><Circle cx="42" cy="12" r="2.6" fill="#A0452E" /><Circle cx="47" cy="13" r="2.6" fill="#A0452E" /></Svg>
+  );
+}
+
+export function EcrireIcon({ size = 24, color, label }: IconProps) {
+  const accessibility = a11y(label);
+  return (
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M7 50 L20 15 L33 50 M12 38 L28 38" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="46" cy="41" r="8.5" stroke={color} strokeWidth="5.5" fill="none" /><Path d="M54.5 31 L54.5 50" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
   );
 }
 
@@ -146,10 +160,12 @@ export function VideoIcon({ size = 24, color, label }: IconProps) {
 
 export const icons = {
   accueil: AccueilIcon,
+  camera: CameraIcon,
   chercher: ChercherIcon,
   commenter: CommenterIcon,
   creer: CreerIcon,
   decouverte: DecouverteIcon,
+  ecrire: EcrireIcon,
   inviter: InviterIcon,
   jaimePlein: JaimePleinIcon,
   jaime: JaimeIcon,
