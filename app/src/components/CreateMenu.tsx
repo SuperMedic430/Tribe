@@ -30,6 +30,7 @@ const OPTIONS: readonly { kind: CreateKind; label: string; icon: ComponentType<I
 
 // Le menu s'ouvre juste au-dessus de la barre du bas et de son bouton +.
 const MENU_OFFSET = 112;
+const OPTION_WIDTH = 176;
 
 type CreateMenuProps = {
   visible: boolean;
@@ -164,7 +165,9 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
                   transform: [{ scale: pressed ? 0.98 : 1 }],
                 })}>
                 <Glass>
-                  <Icon size={iconSize.lg} color={colors.text} />
+                  <View style={[styles.iconBadge, { backgroundColor: colors.accent }]}>
+                    <Icon size={iconSize.lg} color={colors.onAccent} />
+                  </View>
                   <Text variant="heading" style={styles.optionLabel}>
                     {label}
                   </Text>
@@ -186,15 +189,25 @@ export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {
 const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
   dim: { backgroundColor: 'rgba(20, 17, 15, 0.28)' },
-  sheet: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space[6], gap: space[3] },
+  // Des choix courts, centrés au-dessus du + : un mot et une icône bien visible.
+  sheet: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: space[3] },
   option: {
-    minHeight: touchTarget + space[5],
+    width: OPTION_WIDTH,
+    minHeight: touchTarget + space[4],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[4],
-    paddingHorizontal: space[5],
+    gap: space[3],
+    paddingLeft: space[2],
+    paddingRight: space[5],
     borderRadius: radius.pill,
     overflow: 'hidden',
   },
-  optionLabel: { flex: 1 },
+  iconBadge: {
+    width: touchTarget,
+    height: touchTarget,
+    borderRadius: touchTarget / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionLabel: { flexShrink: 1 },
 });
