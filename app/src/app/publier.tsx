@@ -27,6 +27,7 @@ import {
 } from '@/features/posts/rules';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
+import { useStatusCorner } from '@/lib/status-corner';
 import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
 
 export default function ComposeScreen() {
@@ -92,6 +93,7 @@ function TextCompose() {
 function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const corner = useStatusCorner();
   const { colors } = useTheme();
   const [postId] = useState(() => randomUUID());
   const [mode, setMode] = useState<CaptureMode>(initialMode);
@@ -156,7 +158,8 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
       }
     });
 
-  const onPhoto = (uri: string) => void run(async () => addPhotos([await preparePhoto(uri)]));
+  const onPhoto = (uri: string) =>
+    void run(async () => addPhotos([await preparePhoto(uri, { frame: true })]));
 
   const onVideo = (video: RecordedVideo) => {
     setPickError(null);
@@ -201,7 +204,12 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top + space[2] }]}>
+      <View
+        style={[
+          styles.header,
+          // iPhone Duo : l'en-tête s'arrête avant le coin de l'heure et du réseau.
+          { paddingTop: insets.top + space[2], paddingRight: space[4] + corner.width },
+        ]}>
         <Pressable
           onPress={backToCamera}
           disabled={publish.isPending}

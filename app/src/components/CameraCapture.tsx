@@ -7,12 +7,13 @@ import {
 } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { PhotoIcon, RetourIcon } from '@/brand/generated/icons';
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS } from '@/features/posts/rules';
+import { useStatusCorner } from '@/lib/status-corner';
 import { fr } from '@/i18n/fr';
 import { iconSize, pigments, radius, space, themes, touchTarget } from '@/theme';
 
@@ -63,6 +64,27 @@ function FlipIcon({ size, color }: { size: number; color: string }) {
   );
 }
 
+type ZoomLens = { deviceType: string; label: string; order: number };
+
+// Les objectifs connus, du plus large au plus serré. Le téléobjectif change d'un iPhone à l'autre
+// (2×, 3×, 5×) et iOS ne dit pas lequel : il s'appelle « Télé ».
+const KNOWN_LENSES: Record<string, { label: string; order: number }> = {
+  AVCaptureDeviceTypeBuiltInUltraWideCamera: { label: '0,5×', order: 0 },
+  AVCaptureDeviceTypeBuiltInWideAngleCamera: { label: '1×', order: 1 },
+  AVCaptureDeviceTypeBuiltInTelephotoCamera: { label: fr.camera.tele, order: 2 },
+};
+
+function zoomLenses(available: readonly { deviceType: string }[]): ZoomLens[] {
+  return available
+    .flatMap(({ deviceType }) => {
+      const known = KNOWN_LENSES[deviceType];
+      return known ? [{ deviceType, ...known }] : [];
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+const WIDE = 'AVCaptureDeviceTypeBuiltInWideAngleCamera';
+
 function formatSeconds(total: number): string {
   const seconds = Math.max(0, Math.floor(total));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -83,10 +105,16 @@ export function CameraCapture({
   error,
 }: CameraCaptureProps) {
   const insets = useSafeAreaInsets();
+  // iPhone Duo : l'heure et le réseau occupent le coin en haut à droite ; les boutons restent à côté.
+  const corner = useStatusCorner();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [microphone, requestMicrophone] = useMicrophonePermissions();
   const [facing, setFacing] = useState<CameraType>('back');
+  const { width: screenWidth } = useWindowDimensions();
+  // Les objectifs de l'iPhone (ultra grand-angle, grand-angle, téléobjectif) : de vrais zooms optiques.
+  const [lenses, setLenses] = useState<ZoomLens[]>([]);
+  const [lens, setLens] = useState<string | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const [mountError, setMountError] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -148,6 +176,19 @@ export function CameraCapture({
     }
   };
 
+  // Vidéo : une touche démarre et arrête ; ou on maintient enfoncé et on lâche pour arrêter.
+  const held = useRef(false);
+  const hold = () => {
+    if (mode !== 'video' || recording) return;
+    held.current = true;
+    void startRecording();
+  };
+  const release = () => {
+    if (!held.current) return;
+    held.current = false;
+    camera.current?.stopRecording();
+  };
+
   const shutter = () => {
     if (mode === 'photo') {
       void takePhoto();
@@ -166,8 +207,23 @@ export function CameraCapture({
       {granted && !mountError ? (
         <CameraView
           ref={camera}
-          style={StyleSheet.absoluteFill}
+          // Photo : un cadre 3:4, comme la photo qui sera publiée. Vidéo : 9:16, comme la vidéo filmée.
+          style={[
+            styles.preview,
+            {
+              top: insets.top + touchTarget + space[3],
+              height: Math.round(screenWidth * (mode === 'photo' ? 4 / 3 : 16 / 9)),
+            },
+          ]}
           facing={facing}
+          selectedLens={facing === 'back' ? lens : undefined}
+          onAvailableLensesChanged={({ lenses: available }) => {
+            const found = zoomLenses(available);
+            setLenses(found);
+            setLens(
+              (current) => current ?? (found.some((item) => item.deviceType === WIDE) ? WIDE : undefined),
+            );
+          }}
           mode={mode === 'photo' ? 'picture' : 'video'}
           mute={muted}
           // Vidéo en 720p : une minute tient largement sous la limite de 100 Mo.
@@ -208,7 +264,7 @@ export function CameraCapture({
       )}
 
       {/* Haut : retour, durée de la vidéo, caméra avant ou arrière. */}
-      <View style={[styles.topBar, { paddingTop: top }]}>
+      <View style={[styles.topBar, { paddingTop: top, paddingRight: space[4] + corner.width }]}>
         <Pressable
           onPress={onClose}
           disabled={recording}
@@ -246,18 +302,23 @@ export function CameraCapture({
           </View>
         ) : null}
         <View style={styles.controls}>
-          <Pressable
-            onPress={onGallery}
-            disabled={locked}
-            accessibilityRole="button"
-            accessibilityLabel={fr.camera.gallery}
-            hitSlop={8}
-            style={[styles.gallery, recording && styles.hidden]}>
-            <PhotoIcon size={iconSize.lg} color={dark.text} />
-          </Pressable>
+          <View style={styles.side}>
+            <Pressable
+              onPress={onGallery}
+              disabled={locked}
+              accessibilityRole="button"
+              accessibilityLabel={fr.camera.gallery}
+              hitSlop={8}
+              style={[styles.gallery, recording && styles.hidden]}>
+              <PhotoIcon size={iconSize.lg} color={dark.text} />
+            </Pressable>
+          </View>
 
           <Pressable
             onPress={shutter}
+            onLongPress={hold}
+            delayLongPress={250}
+            onPressOut={release}
             disabled={busy || !granted || !ready}
             accessibilityRole="button"
             accessibilityLabel={
@@ -276,8 +337,31 @@ export function CameraCapture({
             )}
           </Pressable>
 
-          {/* Équilibre la rangée : le déclencheur reste au centre. */}
-          <View style={styles.gallerySpacer} />
+          {/* Les zooms de l'appareil (caméra arrière seulement). */}
+          <View style={[styles.side, styles.sideEnd]}>
+            {facing === 'back' && lenses.length > 1 && !recording ? (
+              <View style={styles.zooms}>
+                {lenses.map((item) => {
+                  const active = (lens ?? WIDE) === item.deviceType;
+                  return (
+                    <Pressable
+                      key={item.deviceType}
+                      onPress={() => setLens(item.deviceType)}
+                      disabled={busy}
+                      accessibilityRole="button"
+                      accessibilityLabel={fr.camera.zoom(item.label)}
+                      accessibilityState={{ selected: active }}
+                      hitSlop={4}
+                      style={[styles.zoom, active && styles.zoomActive]}>
+                      <Text variant="label" style={{ color: active ? pigments.ocreJauneVif : dark.text }}>
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <View style={[styles.modes, (recording || !onModeChange) && styles.hidden]}>
@@ -344,7 +428,27 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: 'rgba(0,0,0,0.6)',
   },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  preview: { position: 'absolute', left: 0, right: 0 },
+  controls: { flexDirection: 'row', alignItems: 'center' },
+  // Trois colonnes égales : le déclencheur reste exactement au centre.
+  side: { flex: 1, alignItems: 'flex-start' },
+  sideEnd: { alignItems: 'flex-end' },
+  zooms: {
+    flexDirection: 'row',
+    gap: space[1],
+    padding: 3,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  zoom: {
+    minWidth: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  zoomActive: { backgroundColor: 'rgba(0,0,0,0.6)' },
   gallery: {
     width: 52,
     height: 52,
@@ -355,7 +459,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
-  gallerySpacer: { width: 52, height: 52 },
   shutter: {
     width: SHUTTER,
     height: SHUTTER,

@@ -15,17 +15,17 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { PhotoIcon, TexteIcon, VideoIcon, type IconProps } from '@/brand/generated/icons';
+import { PhotoIcon, TexteIcon, type IconProps } from '@/brand/generated/icons';
 import { fr } from '@/i18n/fr';
 import { iconSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
-export type CreateKind = 'photo' | 'video' | 'text';
+/** « Caméra » ouvre l'appareil photo (photo ou vidéo s'y choisissent) ; « Texte » ouvre l'écriture. */
+export type CreateKind = 'photo' | 'text';
 
 const OPTIONS: readonly { kind: CreateKind; label: string; icon: ComponentType<IconProps> }[] = [
-  { kind: 'photo', label: fr.create.photo, icon: PhotoIcon },
-  { kind: 'video', label: fr.create.video, icon: VideoIcon },
+  { kind: 'photo', label: fr.create.camera, icon: PhotoIcon },
   { kind: 'text', label: fr.create.text, icon: TexteIcon },
 ];
 
@@ -98,7 +98,7 @@ function Rising({
 }
 
 /**
- * Le menu du + : trois choix glissent vers le haut, « Photo », « Vidéo », « Texte », puis l'arrière-plan
+ * Le menu du + : deux choix glissent vers le haut, « Caméra » et « Texte », puis l'arrière-plan
  * se floute dans la teinte de la grotte.
  */
 export function CreateMenu({ visible, onClose, onSelect }: CreateMenuProps) {

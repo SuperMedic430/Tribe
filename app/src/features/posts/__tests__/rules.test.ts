@@ -3,6 +3,7 @@ import {
   canComment,
   draftProblem,
   fitWithin,
+  photoFrameCrop,
   freeSlot,
   isComposeKind,
   MAX_VIDEO_BYTES,
@@ -135,5 +136,21 @@ describe('canComment', () => {
     expect(canComment('Beau !')).toBe(true);
     expect(canComment('a'.repeat(1000))).toBe(true);
     expect(canComment('a'.repeat(1001))).toBe(false);
+  });
+});
+
+describe('photoFrameCrop', () => {
+  it('garde une photo déjà en 3:4 ou 4:3', () => {
+    expect(photoFrameCrop(3024, 4032)).toBeNull();
+    expect(photoFrameCrop(4032, 3024)).toBeNull();
+  });
+  it('recadre au centre une photo debout trop haute en 3:4', () => {
+    expect(photoFrameCrop(1080, 1920)).toEqual({ originX: 0, originY: 240, width: 1080, height: 1440 });
+  });
+  it('recadre au centre une photo couchée trop large en 4:3', () => {
+    expect(photoFrameCrop(1920, 1080)).toEqual({ originX: 240, originY: 0, width: 1440, height: 1080 });
+  });
+  it('ignore une image vide', () => {
+    expect(photoFrameCrop(0, 0)).toBeNull();
   });
 });
