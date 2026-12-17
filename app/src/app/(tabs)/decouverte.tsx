@@ -17,6 +17,7 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
+import { StatusCornerBand } from '@/components/StatusCornerBand';
 import { Text } from '@/components/Text';
 import { inviteLink } from '@/features/invite/link';
 import { formatPostDate } from '@/features/posts/display';
@@ -30,7 +31,6 @@ import {
 } from '@/features/tribe/hooks';
 import { spotsLeft } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
-import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, fontSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
 const FIGURES = 7;
@@ -90,7 +90,6 @@ export default function DiscoverScreen() {
   const router = useRouter();
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const corner = useStatusCorner();
   const [input, setInput] = useState('');
   const search = useSearchProfiles(input);
   const results = search.data ?? [];
@@ -135,14 +134,14 @@ export default function DiscoverScreen() {
             scheme === 'dark' ? { borderColor: colors.border, borderWidth: 1, borderTopWidth: 0 } : null,
           ]}>
           <View style={[styles.glow]} />
-          <View style={{ paddingRight: corner.width }}>
+          <StatusCornerBand justify="flex-end">
             <Text variant="title" accessibilityRole="header" style={styles.title}>
               {fr.discover.title}
             </Text>
             <Text variant="display" style={styles.tagline}>
               {fr.discover.tagline(left)}
             </Text>
-          </View>
+          </StatusCornerBand>
           <View style={styles.chain} accessible accessibilityLabel={fr.tribe.count(count, max)}>
             {Array.from({ length: FIGURES }, (_, index) => (
               <Figure key={index} lit={index < lit} />

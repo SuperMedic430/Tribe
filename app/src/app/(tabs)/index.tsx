@@ -9,9 +9,9 @@ import { fr } from '@/i18n/fr';
 import { useStatusCorner } from '@/lib/status-corner';
 import { space } from '@/theme';
 
-// Avec la marge du haut de la liste, la première carte commence à 76 points : son texte tombe
-// juste sous le coin d'état (158 points).
-const DUO_HEADER = 68;
+// Avec la marge du haut de la liste, la première carte commence à 92 points : sa photo commence
+// sous le coin d'état (158 points), pour que la pastille de l'heure ne la cache jamais.
+const DUO_HEADER = 84;
 
 export default function HomeScreen() {
   const feed = useFeed();
