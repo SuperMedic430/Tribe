@@ -79,6 +79,26 @@ export function fitWithin(width: number, height: number, max: number): { width: 
   return { width: Math.max(1, Math.round(width * ratio)), height: Math.max(1, Math.round(height * ratio)) };
 }
 
+/**
+ * Le cadre d'une photo prise dans l'app : 3:4 debout, 4:3 couchée (le sens vient de l'image).
+ * Rend la zone centrale à garder, ou `null` si l'image a déjà ce format.
+ */
+export function photoFrameCrop(
+  width: number,
+  height: number,
+): { originX: number; originY: number; width: number; height: number } | null {
+  if (width <= 0 || height <= 0) return null;
+  const ratio = width >= height ? 4 / 3 : 3 / 4;
+  let w = width;
+  let h = Math.round(width / ratio);
+  if (h > height) {
+    h = height;
+    w = Math.round(height * ratio);
+  }
+  if (Math.abs(w - width) <= 1 && Math.abs(h - height) <= 1) return null;
+  return { originX: Math.floor((width - w) / 2), originY: Math.floor((height - h) / 2), width: w, height: h };
+}
+
 /** Le premier numéro libre entre 0 et 9, ou `null` s'il n'y a plus de place. */
 export function freeSlot(media: readonly Pick<DraftMedia, 'slot'>[]): number | null {
   for (let slot = 0; slot < MAX_PHOTOS; slot += 1) {

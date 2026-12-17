@@ -158,7 +158,8 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
       }
     });
 
-  const onPhoto = (uri: string) => void run(async () => addPhotos([await preparePhoto(uri)]));
+  const onPhoto = (uri: string) =>
+    void run(async () => addPhotos([await preparePhoto(uri, { frame: true })]));
 
   const onVideo = (video: RecordedVideo) => {
     setPickError(null);

@@ -59,6 +59,8 @@ export const fr = {
     openSettings: 'Ouvrir les réglages',
     unavailable: 'L’appareil photo ne démarre pas. Choisis dans tes photos avec le bouton en bas.',
     retake: 'Reprendre',
+    tele: 'Télé',
+    zoom: (label: string) => `Zoom ${label}`,
     addAnother: 'Ajouter une photo',
   },
   post: {

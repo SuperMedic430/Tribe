@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { fitWithin, MAX_IMAGE_EDGE, MAX_VIDEO_SECONDS, type DraftMedia } from './rules';
+import { fitWithin, MAX_IMAGE_EDGE, MAX_VIDEO_SECONDS, photoFrameCrop, type DraftMedia } from './rules';
 
 export type MediaSource = 'camera' | 'library';
 
@@ -30,8 +30,14 @@ async function allow(source: MediaSource): Promise<void> {
  * appliquée aux pixels), et c'est sur cette image qu'on mesure largeur et hauteur. On ne se fie pas aux
  * dimensions annoncées par le sélecteur, qui peuvent être celles du capteur, donc couchées.
  */
-export async function preparePhoto(uri: string): Promise<Omit<DraftMedia, 'slot'>> {
+export async function preparePhoto(
+  uri: string,
+  { frame = false }: { frame?: boolean } = {},
+): Promise<Omit<DraftMedia, 'slot'>> {
   let image = await ImageManipulator.manipulate(uri).renderAsync();
+  // Photo prise dans l'app : cadre 3:4 debout ou 4:3 couchée, comme l'aperçu.
+  const crop = frame ? photoFrameCrop(image.width, image.height) : null;
+  if (crop) image = await ImageManipulator.manipulate(image).crop(crop).renderAsync();
   const target = fitWithin(image.width, image.height, MAX_IMAGE_EDGE);
   if (target.width !== image.width || target.height !== image.height) {
     image = await ImageManipulator.manipulate(image).resize(target).renderAsync();
