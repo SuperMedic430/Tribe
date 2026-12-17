@@ -12,6 +12,8 @@ const variants = {
   },
   title: { fontFamily: fonts.headingHeavy, fontSize: fontSize.xl, lineHeight: fontSize.xl * 1.2 },
   heading: { fontFamily: fonts.heading, fontSize: fontSize.lg, lineHeight: fontSize.lg * 1.25 },
+  /** Une publication de texte seul : plus gros que le texte courant. */
+  lead: { fontFamily: fonts.bodyMedium, fontSize: fontSize.xl, lineHeight: fontSize.xl * 1.32 },
   body: { fontFamily: fonts.body, fontSize: fontSize.md, lineHeight: fontSize.md * lineHeight.normal },
   bodyStrong: {
     fontFamily: fonts.bodySemibold,

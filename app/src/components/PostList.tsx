@@ -24,10 +24,20 @@ type PostListProps = {
   onRefresh?: () => void;
   /** Commence la liste à cette publication : ce qui est plus récent reste au-dessus, hors de l'écran. */
   startAtId?: string;
+  /** Place à laisser à droite du haut de la première publication (coin d'état de l'iPhone Duo). */
+  firstPostRightInset?: number;
 };
 
-/** Une liste de publications : tirer pour rafraîchir, et la suite se charge en descendant. */
-export function PostList({ query, header, empty, errorMessage, onRefresh, startAtId }: PostListProps) {
+/** Une liste de publications, pleine largeur : tirer pour rafraîchir, et la suite se charge en descendant. */
+export function PostList({
+  query,
+  header,
+  empty,
+  errorMessage,
+  onRefresh,
+  startAtId,
+  firstPostRightInset = 0,
+}: PostListProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // Sans en-tête, la première publication commence sous le coin d'état (iPhone Duo).
@@ -45,7 +55,9 @@ export function PostList({ query, header, empty, errorMessage, onRefresh, startA
     <FlatList
       data={posts}
       keyExtractor={(post) => post.id}
-      renderItem={({ item }) => <PostCard post={item} />}
+      renderItem={({ item, index }) => (
+        <PostCard post={item} topRightInset={index === 0 && header ? firstPostRightInset : 0} />
+      )}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[styles.content, { paddingTop: top }]}
       ItemSeparatorComponent={Separator}
@@ -83,12 +95,14 @@ export function PostList({ query, header, empty, errorMessage, onRefresh, startA
 }
 
 function Separator() {
-  return <View style={styles.separator} />;
+  const { colors } = useTheme();
+  return <View style={[styles.separator, { backgroundColor: colors.border }]} />;
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingHorizontal: space[4], paddingBottom: space[8] },
-  separator: { height: space[4] },
-  note: { gap: space[4], paddingTop: space[6] },
+  // Les publications vont d'un bord à l'autre : pas de marge sur les côtés.
+  content: { flexGrow: 1, paddingBottom: space[8] },
+  separator: { height: StyleSheet.hairlineWidth, marginBottom: space[3] },
+  note: { gap: space[4], paddingTop: space[6], paddingHorizontal: space[4] },
   more: { paddingVertical: space[5] },
 });

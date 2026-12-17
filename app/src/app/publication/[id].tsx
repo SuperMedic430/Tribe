@@ -149,7 +149,10 @@ export default function PostScreen() {
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }]}>
-      <PostCard post={post.data} standalone onDeleted={() => router.back()} />
+      {/* La publication va d'un bord à l'autre, comme dans le fil. */}
+      <View style={styles.bleed}>
+        <PostCard post={post.data} standalone onDeleted={() => router.back()} />
+      </View>
 
       <Text variant="heading" accessibilityRole="header">
         {fr.comments.title}
@@ -194,6 +197,7 @@ export default function PostScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: space[4], paddingTop: space[3], gap: space[4] },
+  bleed: { marginHorizontal: -space[4] },
   comment: { flexDirection: 'row', gap: space[3] },
   commentBody: { flex: 1, gap: 2 },
   commentFooter: { flexDirection: 'row', alignItems: 'center', gap: space[4] },

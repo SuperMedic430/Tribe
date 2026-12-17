@@ -7,9 +7,9 @@ describe('icônes de marque', () => {
     expect(Object.keys(icons)).toHaveLength(20);
   });
 
-  it('garde les dimensions des formes (la main de « Mon profil »)', async () => {
+  it('garde les dimensions des formes (la silhouette de « Profil »)', async () => {
     const view = await render(<icons.moi color="#1F1A17" />);
-    expect(JSON.stringify(view.toJSON())).toContain('"width":"48"');
+    expect(JSON.stringify(view.toJSON())).toContain('"r":"10"');
   });
 
   it.each(Object.entries(icons))('%s s’affiche', async (_name, Icon) => {

@@ -42,7 +42,7 @@ export function ChercherIcon({ size = 24, color, label }: IconProps) {
 export function CommenterIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M12 14 L52 14 L52 40 L28 40 L16 52 L18 40 L12 40 Z" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Path d="M20 24 L44 24 M20 32 L36 32" stroke="#A0452E" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M51.3 25.6 A21 21 0 0 1 22.1 50 L11 55 L11.3 38.2 A21 21 0 0 1 36.4 10.7" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="46.5" cy="15.5" r="6" fill="#A0452E" /></Svg>
   );
 }
 
@@ -56,7 +56,7 @@ export function CreerIcon({ size = 24, color, label }: IconProps) {
 export function DecouverteIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Ellipse cx="22" cy="40" rx="7" ry="11" fill={color} transform="rotate(-10 22 40)" /><Ellipse cx="42" cy="28" rx="7" ry="11" fill={color} transform="rotate(10 42 28)" /><Circle cx="17" cy="25" r="2.6" fill="#A0452E" /><Circle cx="22" cy="24" r="2.6" fill="#A0452E" /><Circle cx="27" cy="25" r="2.6" fill="#A0452E" /><Circle cx="37" cy="13" r="2.6" fill="#A0452E" /><Circle cx="42" cy="12" r="2.6" fill="#A0452E" /><Circle cx="47" cy="13" r="2.6" fill="#A0452E" /></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Circle cx="32" cy="32" r="23" stroke={color} strokeWidth="5.5" fill="none" /><Path d="M32 15 L39 32 L32 49 L25 32 Z" stroke={color} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Path d="M32 15 L39 32 L25 32 Z" fill="#A0452E" /></Svg>
   );
 }
 
@@ -91,7 +91,7 @@ export function JaimeIcon({ size = 24, color, label }: IconProps) {
 export function MoiIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M32 8 C46 8 56 19 56 32 C56 46 45 56 32 56 C18 56 8 45 8 32 C8 18 19 8 32 8 Z" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><G transform="translate(32 33) scale(0.33) translate(-50 -62)" fill="#A0452E"><Rect x="26" y="52" width="48" height="50" rx="20" /><Rect x="28" y="14" width="11" height="48" rx="5.5" transform="rotate(-6 33 60)" /><Rect x="41" y="6" width="11" height="54" rx="5.5" /><Rect x="54" y="12" width="11" height="50" rx="5.5" transform="rotate(5 59 60)" /><Rect x="64" y="28" width="10" height="38" rx="5" transform="rotate(14 69 64)" /><Rect x="24" y="52" width="11" height="38" rx="5.5" transform="rotate(-38 29 88)" /><Rect x="33" y="92" width="34" height="22" rx="8" /></G></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Circle cx="32" cy="22" r="10" fill="#A0452E" /><Path d="M12 54 C13 42 21 35 32 35 C43 35 51 42 52 54" stroke={color} strokeWidth="5.5" strokeLinecap="round" fill="none" /></Svg>
   );
 }
 
