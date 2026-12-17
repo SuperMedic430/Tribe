@@ -53,7 +53,8 @@ export const fr = {
     modeVideo: 'VIDÉO',
     timer: (elapsed: string, max: string) => `${elapsed} / ${max}`,
     permissionTitle: 'L’appareil photo',
-    permissionBody: 'Autorise l’appareil photo pour prendre une photo ou filmer. Tu peux aussi choisir dans tes photos avec le bouton en bas.',
+    permissionBody:
+      'Autorise l’appareil photo pour prendre une photo ou filmer. Tu peux aussi choisir dans tes photos avec le bouton en bas.',
     allow: 'Autoriser l’appareil photo',
     openSettings: 'Ouvrir les réglages',
     unavailable: 'L’appareil photo ne démarre pas. Choisis dans tes photos avec le bouton en bas.',

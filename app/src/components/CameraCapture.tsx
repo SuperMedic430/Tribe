@@ -305,7 +305,12 @@ export function CameraCapture({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
-  blocked: { alignItems: 'center', justifyContent: 'center', gap: space[4], backgroundColor: dark.background },
+  blocked: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[4],
+    backgroundColor: dark.background,
+  },
   topBar: {
     position: 'absolute',
     left: 0,
@@ -360,7 +365,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  shutterPhoto: { width: SHUTTER - 18, height: SHUTTER - 18, borderRadius: (SHUTTER - 18) / 2, backgroundColor: dark.text },
+  shutterPhoto: {
+    width: SHUTTER - 18,
+    height: SHUTTER - 18,
+    borderRadius: (SHUTTER - 18) / 2,
+    backgroundColor: dark.text,
+  },
   shutterVideo: {
     width: SHUTTER - 18,
     height: SHUTTER - 18,
