@@ -70,7 +70,7 @@ export function DecouverteIcon({ size = 24, color, label }: IconProps) {
 export function EcrireIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M7 50 L20 15 L33 50 M12 38 L28 38" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="46" cy="41" r="8.5" stroke={color} strokeWidth="5.5" fill="none" /><Path d="M54.5 31 L54.5 50" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M12 52 L15 40 L43 12 C45 10 47 10 49 12 L52 15 C54 17 54 19 52 21 L24 49 Z" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Path d="M37 18 L46 27 M15 40 L24 49" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
   );
 }
 

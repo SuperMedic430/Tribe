@@ -23,14 +23,15 @@ import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { Button } from './Button';
+import { CommentsSheet } from './CommentsSheet';
 import { ErrorText } from './ErrorText';
 import { Text } from './Text';
 import { VideoPlayer } from './VideoPlayer';
 
 type PostCardProps = {
   post: Post;
-  /** Sur l'écran de la publication elle-même, l'icône de commentaire n'ouvre rien de plus. */
-  standalone?: boolean;
+  /** Ouvre le panneau des commentaires dès l'arrivée (depuis une notification de commentaire). */
+  commentsOpenAtStart?: boolean;
   /** Appelé quand la publication n'est plus là pour moi : supprimée, ou signalée. */
   onDeleted?: () => void;
   /** Place à laisser à droite de la rangée de l'auteur (coin d'état de l'iPhone Duo). */
@@ -42,7 +43,7 @@ type PostCardProps = {
  * (à faire défiler) ou sa vidéo, puis J'aime et Commenter, et le texte dessous. Un texte seul est
  * montré en grand dans un bloc teinté.
  */
-export function PostCard({ post, standalone = false, onDeleted, topRightInset = 0 }: PostCardProps) {
+export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRightInset = 0 }: PostCardProps) {
   const router = useRouter();
   const { colors } = useTheme();
   const { session } = useSession();
@@ -55,6 +56,8 @@ export function PostCard({ post, standalone = false, onDeleted, topRightInset = 
   const [confirming, setConfirming] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [width, setWidth] = useState(0);
+  // Les commentaires s'ouvrent par-dessus, dans un panneau : la publication reste visible.
+  const [commentsOpen, setCommentsOpen] = useState(commentsOpenAtStart);
 
   const name = post.author.displayName || post.author.username;
   const first = post.media[0];
@@ -67,7 +70,6 @@ export function PostCard({ post, standalone = false, onDeleted, topRightInset = 
     mine
       ? router.navigate('/profil')
       : router.push({ pathname: '/personne/[id]', params: { id: post.author.id } });
-  const openPost = () => router.push({ pathname: '/publication/[id]', params: { id: post.id } });
 
   const askMore = () => (mine ? setConfirming(true) : setReporting(true));
 
@@ -86,16 +88,14 @@ export function PostCard({ post, standalone = false, onDeleted, topRightInset = 
           <JaimeIcon size={iconSize.lg} color={colors.text} />
         )}
       </Pressable>
-      {standalone ? null : (
-        <Pressable
-          onPress={openPost}
-          accessibilityRole="button"
-          accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
-          hitSlop={4}
-          style={styles.action}>
-          <CommenterIcon size={iconSize.lg} color={colors.text} />
-        </Pressable>
-      )}
+      <Pressable
+        onPress={() => setCommentsOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
+        hitSlop={4}
+        style={styles.action}>
+        <CommenterIcon size={iconSize.lg} color={colors.text} />
+      </Pressable>
     </View>
   );
 
@@ -185,6 +185,13 @@ export function PostCard({ post, standalone = false, onDeleted, topRightInset = 
       </View>
 
       {first && post.body ? <Text style={styles.caption}>{post.body}</Text> : null}
+
+      <CommentsSheet
+        postId={post.id}
+        postAuthorId={post.author.id}
+        visible={commentsOpen}
+        onClose={() => setCommentsOpen(false)}
+      />
 
       <View style={styles.padded}>
         <ErrorText message={like.isError ? errorMessage(like.error) : null} />

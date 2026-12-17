@@ -222,7 +222,12 @@ export default function NotificationsScreen() {
     const target = notificationTarget(notification);
     if (target.screen === 'tribe') router.push('/ma-tribu');
     else if (target.screen === 'person') openPerson(target.id);
-    else router.push({ pathname: '/publication/[id]', params: { id: target.id } });
+    else
+      router.push({
+        pathname: '/publication/[id]',
+        // Une notification de commentaire ouvre directement le panneau des commentaires.
+        params: notification.kind === 'comment' ? { id: target.id, commentaires: '1' } : { id: target.id },
+      });
   };
 
   const header = (
