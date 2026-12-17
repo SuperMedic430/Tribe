@@ -235,14 +235,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"onboarded_at": string | null,"updated_at": string,"username": string
+                    "avatar_path": string | null,"bio": string,"cover_path": string | null,"created_at": string,"display_name": string,"id": string,"onboarded_at": string | null,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id": string,"onboarded_at"?: string | null,"updated_at"?: string,"username": string
+                    "avatar_path"?: string | null,"bio"?: string,"cover_path"?: string | null,"created_at"?: string,"display_name"?: string,"id": string,"onboarded_at"?: string | null,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"onboarded_at"?: string | null,"updated_at"?: string,"username"?: string
+                    "avatar_path"?: string | null,"bio"?: string,"cover_path"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"onboarded_at"?: string | null,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     
@@ -289,6 +289,7 @@ isOneToOne: false
 { Args: { "p_display_name": string,"p_username": string }; Returns: {
               "avatar_path": string | null,
 "bio": string,
+"cover_path": string | null,
 "created_at": string,
 "display_name": string,
 "id": string,
@@ -352,6 +353,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "avatar_path": string | null,
 "bio": string,
+"cover_path": string | null,
 "created_at": string,
 "display_name": string,
 "id": string,
@@ -398,6 +400,7 @@ isOneToOne: false
 { Args: { "p_query": string }; Returns: {
               "avatar_path": string | null,
 "bio": string,
+"cover_path": string | null,
 "created_at": string,
 "display_name": string,
 "id": string,

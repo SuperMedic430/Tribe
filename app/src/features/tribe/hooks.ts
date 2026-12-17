@@ -12,6 +12,7 @@ import {
   fetchIncomingRequests,
   fetchMaxLinks,
   fetchMyTribe,
+  fetchOutgoingRequests,
   fetchTribeHealth,
   fetchRelationship,
   removeLink,
@@ -87,6 +88,16 @@ export function useIncomingRequests() {
   return useQuery({
     queryKey: [...tribeRoot, 'incoming', userId],
     queryFn: () => fetchIncomingRequests(userId as string),
+    enabled: userId !== undefined,
+  });
+}
+
+export function useOutgoingRequests() {
+  const { session } = useSession();
+  const userId = session?.user.id;
+  return useQuery({
+    queryKey: [...tribeRoot, 'outgoing', userId],
+    queryFn: () => fetchOutgoingRequests(userId as string),
     enabled: userId !== undefined,
   });
 }

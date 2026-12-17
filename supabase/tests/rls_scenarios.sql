@@ -198,7 +198,8 @@ select pg_temp.expect_error($$update profiles set onboarded_at = null$$,'permiss
 select pg_temp.expect_error($$update profiles set created_at = now()$$,'permission denied');
 select pg_temp.expect_error($$update profiles set username = 'Support'$$,'username_reserved');
 select pg_temp.expect_error($$update profiles set avatar_path = '00000000-0000-0000-0000-00000000000c/a.jpg'$$,'profiles_avatar_in_own_folder');
-update profiles set avatar_path = '00000000-0000-0000-0000-00000000000d/a.jpg', bio = 'Bonjour' where id = auth.uid();
+select pg_temp.expect_error($$update profiles set cover_path = '00000000-0000-0000-0000-00000000000c/f.jpg'$$,'profiles_cover_in_own_folder');
+update profiles set avatar_path = '00000000-0000-0000-0000-00000000000d/a.jpg', bio = 'Bonjour', cover_path = '00000000-0000-0000-0000-00000000000d/cover.jpg' where id = auth.uid();
 -- ma tribu : recherche, relation, liste (a et c sont liés, a a bloqué b, d a une demande en attente vers a)
 select pg_temp.as_user('c');
 select pg_temp.expect_true((select (complete_profile('carol.ok', 'Carol Roy')).onboarded_at is not null), 'c termine son profil');
