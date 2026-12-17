@@ -11,8 +11,7 @@ export const fr = {
   },
   create: {
     title: 'Créer une publication',
-    photo: 'Photo',
-    video: 'Vidéo',
+    camera: 'Caméra',
     text: 'Texte',
     close: 'Fermer',
     soon: 'Bientôt',
@@ -47,7 +46,7 @@ export const fr = {
     flip: 'Changer de caméra',
     gallery: 'Ouvrir mes photos',
     shoot: 'Prendre la photo',
-    record: 'Commencer à filmer',
+    record: 'Filmer : touche pour commencer, ou maintiens enfoncé',
     stop: 'Arrêter de filmer',
     modePhoto: 'PHOTO',
     modeVideo: 'VIDÉO',

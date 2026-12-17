@@ -176,6 +176,19 @@ export function CameraCapture({
     }
   };
 
+  // Vidéo : une touche démarre et arrête ; ou on maintient enfoncé et on lâche pour arrêter.
+  const held = useRef(false);
+  const hold = () => {
+    if (mode !== 'video' || recording) return;
+    held.current = true;
+    void startRecording();
+  };
+  const release = () => {
+    if (!held.current) return;
+    held.current = false;
+    camera.current?.stopRecording();
+  };
+
   const shutter = () => {
     if (mode === 'photo') {
       void takePhoto();
@@ -303,6 +316,9 @@ export function CameraCapture({
 
           <Pressable
             onPress={shutter}
+            onLongPress={hold}
+            delayLongPress={250}
+            onPressOut={release}
             disabled={busy || !granted || !ready}
             accessibilityRole="button"
             accessibilityLabel={
