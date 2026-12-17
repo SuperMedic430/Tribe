@@ -10,12 +10,18 @@ import { tokens } from '@/brand/generated/tokens';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { CoverCropper } from '@/components/CoverCropper';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
 import { usePostCount, usePostsBy } from '@/features/posts/hooks';
-import { PhotoPermissionError, pickCover } from '@/features/profile/avatar-image';
+import {
+  cropCover,
+  PhotoPermissionError,
+  pickCoverSource,
+  type CoverSource,
+} from '@/features/profile/avatar-image';
 import { useAvatarUrl, useMyProfile, useSaveCover } from '@/features/profile/hooks';
 import { useIncomingRequests, useMaxLinks, useMyTribe } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
@@ -75,6 +81,8 @@ export default function ProfileScreen() {
   const max = useMaxLinks();
   const [tab, setTab] = useState<Tab>('posts');
   const [coverError, setCoverError] = useState<string | null>(null);
+  const [coverSource, setCoverSource] = useState<CoverSource | null>(null);
+  const [cropping, setCropping] = useState(false);
 
   if (!profile) return <View style={[styles.root, { backgroundColor: colors.background }]} />;
 
@@ -94,16 +102,36 @@ export default function ProfileScreen() {
   const changeCover = async () => {
     setCoverError(null);
     try {
-      const picked = await pickCover();
-      if (picked)
-        saveCover.mutate(
-          { profile, image: picked.data },
-          { onError: () => setCoverError(fr.profile.coverError) },
-        );
+      const source = await pickCoverSource();
+      if (source) setCoverSource(source);
     } catch (error) {
       setCoverError(
         error instanceof PhotoPermissionError ? fr.editProfile.photoPermission : fr.profile.coverError,
       );
+    }
+  };
+
+  // La personne a choisi son cadre : on découpe la photo, puis on l'enregistre.
+  const confirmCover = async (rect: Parameters<typeof cropCover>[1]) => {
+    if (!coverSource) return;
+    setCropping(true);
+    try {
+      const picked = await cropCover(coverSource, rect);
+      saveCover.mutate(
+        { profile, image: picked.data },
+        {
+          onSuccess: () => setCoverSource(null),
+          onError: () => {
+            setCoverSource(null);
+            setCoverError(fr.profile.coverError);
+          },
+          onSettled: () => setCropping(false),
+        },
+      );
+    } catch {
+      setCropping(false);
+      setCoverSource(null);
+      setCoverError(fr.profile.coverError);
     }
   };
 
@@ -173,6 +201,18 @@ export default function ProfileScreen() {
         {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
         <ErrorText message={coverError} />
       </View>
+      {coverSource ? (
+        <CoverCropper
+          source={coverSource}
+          frameHeight={coverHeight}
+          name={name}
+          avatarUri={avatar.data}
+          avatarSize={AVATAR}
+          saving={cropping}
+          onCancel={() => setCoverSource(null)}
+          onConfirm={(rect) => void confirmCover(rect)}
+        />
+      ) : null}
 
       <View accessibilityRole="tablist" style={[styles.tabs, { borderBottomColor: colors.border }]}>
         {tabButton('posts', fr.profile.tabPosts(published), fr.profile.postsLabel(published))}

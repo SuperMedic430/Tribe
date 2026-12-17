@@ -314,6 +314,12 @@ export const fr = {
         : `Ma tribu, ${count} ${count > 1 ? 'personnes' : 'personne'}`,
     changeCover: 'Changer l’image de fond',
     coverError: 'L’image n’a pas pu être enregistrée. Réessaie.',
+    cropTitle: 'Ton image de fond',
+    cropHint: 'Glisse la photo pour choisir le cadre. Pince pour l’agrandir.',
+    cropArea: 'Cadre de l’image de fond. Glisse pour déplacer la photo, pince pour l’agrandir.',
+    zoomIn: 'Agrandir la photo',
+    zoomOut: 'Réduire la photo',
+    cropConfirm: 'Utiliser ce cadre',
     requestsWaiting: (requests: number) =>
       requests > 1 ? `${requests} demandes en attente` : '1 demande en attente',
     see: 'Voir',
