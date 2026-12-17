@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tribu",
     "slug": "tribe",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/brand/app-icon.png",
     "scheme": "tribe",
@@ -62,7 +62,16 @@
           "microphonePermission": "Tribu utilise le micro pour enregistrer le son de tes vidéos."
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Tribu utilise l’appareil photo quand tu prends une photo ou filmes une vidéo à publier.",
+          "microphonePermission": "Tribu utilise le micro pour enregistrer le son de tes vidéos.",
+          "recordAudioAndroid": true,
+          "barcodeScannerEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
