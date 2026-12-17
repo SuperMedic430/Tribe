@@ -43,12 +43,7 @@ type PostCardProps = {
  * (à faire défiler) ou sa vidéo, puis J'aime et Commenter, et le texte dessous. Un texte seul est
  * montré en grand dans un bloc teinté.
  */
-export function PostCard({
-  post,
-  commentsOpenAtStart = false,
-  onDeleted,
-  topRightInset = 0,
-}: PostCardProps) {
+export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRightInset = 0 }: PostCardProps) {
   const router = useRouter();
   const { colors } = useTheme();
   const { session } = useSession();

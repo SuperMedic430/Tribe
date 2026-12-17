@@ -274,10 +274,7 @@ function SheetBody({
         </View>
       ) : null}
       <View
-        style={[
-          styles.composer,
-          { borderTopColor: colors.border, paddingBottom: space[2] + bottomInset },
-        ]}>
+        style={[styles.composer, { borderTopColor: colors.border, paddingBottom: space[2] + bottomInset }]}>
         <Avatar uri={myAvatar.data} name={myName} size={32} />
         <View style={[styles.inputBox, { backgroundColor: colors.surfaceSunken }]}>
           <TextInput
@@ -450,5 +447,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     paddingVertical: Platform.OS === 'ios' ? 10 : 6,
   },
-  sendButton: { minHeight: touchTarget, minWidth: touchTarget, justifyContent: 'center', alignItems: 'center' },
+  sendButton: {
+    minHeight: touchTarget,
+    minWidth: touchTarget,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
