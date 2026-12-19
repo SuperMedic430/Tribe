@@ -21,10 +21,12 @@ import {
   fetchPost,
   fetchPosts,
   reportContent,
+  setCommentLike,
   setLike,
   signedMediaUrls,
   updatePostBody,
   uploadMedia,
+  type Comment,
   type Post,
   type PostCursor,
   type PostPage,
@@ -173,10 +175,31 @@ export function useReportComment(postId: string) {
 }
 
 export function useComments(postId: string | undefined) {
+  const { session } = useSession();
+  const myId = session?.user.id;
   return useQuery({
     queryKey: commentsKey(postId),
-    queryFn: () => fetchComments(postId as string),
+    queryFn: () => fetchComments(postId as string, myId),
     enabled: postId !== undefined,
+  });
+}
+
+/** Aimer un commentaire, ou retirer mon J'aime. Le cœur change tout de suite. */
+export function useToggleCommentLike(postId: string) {
+  const queryClient = useQueryClient();
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const patch = (commentId: string, liked: boolean) =>
+    queryClient.setQueryData<Comment[]>(commentsKey(postId), (comments) =>
+      comments?.map((comment) => (comment.id === commentId ? { ...comment, likedByMe: liked } : comment)),
+    );
+  return useMutation({
+    mutationFn: ({ commentId, liked }: { commentId: string; liked: boolean }) => {
+      if (!userId) throw new Error('not_authenticated');
+      return setCommentLike(commentId, userId, liked);
+    },
+    onMutate: ({ commentId, liked }) => patch(commentId, liked),
+    onError: (_error, { commentId, liked }) => patch(commentId, !liked),
   });
 }
 

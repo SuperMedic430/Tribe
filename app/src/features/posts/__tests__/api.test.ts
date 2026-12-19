@@ -4,6 +4,7 @@ import {
   deleteComment,
   deletePost,
   discardUploads,
+  commentLikes,
   fetchComments,
   fetchPost,
   fetchPosts,
@@ -257,16 +258,19 @@ describe('commentaires', () => {
         created_at: '2026-12-16T10:00:00Z',
         author_id: 'b',
         profiles: { username: 'bob', display_name: 'Bob', avatar_path: null },
+        comment_likes: [{ user_id: 'moi', created_at: '2026-12-16T10:05:00Z', profiles: null }],
       },
       { id: 'c2', body: 'Fantôme', created_at: '2026-12-16T10:01:00Z', author_id: 'x', profiles: null },
     ];
-    const comments = await fetchComments('p1');
+    const comments = await fetchComments('p1', 'moi');
     expect(comments).toEqual([
       {
         id: 'c1',
         body: 'Salut',
         createdAt: '2026-12-16T10:00:00Z',
         author: { id: 'b', username: 'bob', displayName: 'Bob', avatarPath: null },
+        likedByMe: true,
+        likedBy: [],
       },
     ]);
     expect(calls).toEqual(['comments post_id=p1', 'ordre created_at croissant']);
@@ -328,5 +332,33 @@ describe('updatePostBody', () => {
   it('refuse quand la publication n’est plus là ou n’est pas à moi', async () => {
     rows = [];
     await expect(updatePostBody('p1', 'Salut')).rejects.toThrow('post_invalid');
+  });
+});
+
+describe('commentLikes', () => {
+  it('rend mon J’aime et les noms des autres, du plus récent au plus ancien, sans compteur', () => {
+    expect(
+      commentLikes(
+        [
+          {
+            user_id: 'a',
+            created_at: '2026-12-19T10:00:00Z',
+            profiles: { username: 'alice', display_name: 'Alice' },
+          },
+          {
+            user_id: 'moi',
+            created_at: '2026-12-19T10:01:00Z',
+            profiles: { username: 'moi', display_name: 'Moi' },
+          },
+          {
+            user_id: 'b',
+            created_at: '2026-12-19T10:02:00Z',
+            profiles: { username: 'bob', display_name: '' },
+          },
+        ],
+        'moi',
+      ),
+    ).toEqual({ likedByMe: true, likedBy: ['bob', 'Alice'] });
+    expect(commentLikes([], 'moi')).toEqual({ likedByMe: false, likedBy: [] });
   });
 });
