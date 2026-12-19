@@ -10,6 +10,7 @@ import {
   reportContent,
   setLike,
   signedMediaUrls,
+  updatePostBody,
   uploadMedia,
 } from '../api';
 import { formatPostDate, mediaAspectRatio } from '../display';
@@ -62,6 +63,10 @@ const mockSupabase = {
       },
       delete: () => {
         calls.push(`${table} delete`);
+        return chain;
+      },
+      update: (values: unknown) => {
+        calls.push(`${table} update ${JSON.stringify(values)}`);
         return chain;
       },
       eq: (column: string, value: string) => {
@@ -308,5 +313,18 @@ describe('affichage', () => {
     expect(mediaAspectRatio({ width: 1280, height: 720 })).toBeCloseTo(16 / 9);
     expect(mediaAspectRatio({ width: null, height: null }, 3 / 4)).toBe(3 / 4);
     expect(mediaAspectRatio({ width: null, height: null })).toBe(1);
+  });
+});
+
+describe('updatePostBody', () => {
+  it('enregistre la légende nettoyée de ma publication', async () => {
+    rows = [{ id: 'p1' }];
+    expect(await updatePostBody('p1', '  Au chalet  ')).toBe('Au chalet');
+    expect(calls).toEqual(['posts update {"body":"Au chalet"}', 'posts id=p1']);
+  });
+
+  it('refuse quand la publication n’est plus là ou n’est pas à moi', async () => {
+    rows = [];
+    await expect(updatePostBody('p1', 'Salut')).rejects.toThrow('post_invalid');
   });
 });

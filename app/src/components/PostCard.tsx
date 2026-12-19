@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,22 +10,31 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
 import type { Post } from '@/features/posts/api';
 import { formatPostDate, mediaAspectRatio } from '@/features/posts/display';
-import { useDeletePost, useMediaUrls, useReportPost, useToggleLike } from '@/features/posts/hooks';
+import { useMediaUrls, useToggleLike } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { maxMediaHeight } from '@/lib/status-corner';
-import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
+import { iconSize, space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
-import { Button } from './Button';
 import { CommentsSheet } from './CommentsSheet';
 import { ErrorText } from './ErrorText';
+import { PostOptionsSheet } from './PostOptionsSheet';
 import { Text } from './Text';
 import { VideoPlayer } from './VideoPlayer';
 
@@ -39,9 +49,10 @@ type PostCardProps = {
 };
 
 /**
- * Une publication, d'un bord à l'autre : l'auteur (et « ⋯ » pour supprimer ou signaler), ses photos
- * (à faire défiler) ou sa vidéo, puis J'aime et Commenter, et le texte dessous. Un texte seul est
- * montré en grand dans un bloc teinté.
+ * Une publication, d'un bord à l'autre : l'auteur (et « ⋯ » qui ouvre un petit menu par-dessus :
+ * modifier la légende, supprimer ou signaler), ses photos (à faire défiler) ou sa vidéo, puis
+ * J'aime et Commenter, et le texte dessous. Un texte seul est montré en grand dans un bloc teinté.
+ * Toucher deux fois une photo (ou un texte seul) l'aime.
  */
 export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRightInset = 0 }: PostCardProps) {
   const router = useRouter();
@@ -51,10 +62,8 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
   const avatar = useAvatarUrl(post.author.avatarPath);
   const urls = useMediaUrls(post.media.map((item) => item.path));
   const like = useToggleLike();
-  const remove = useDeletePost();
-  const report = useReportPost();
-  const [confirming, setConfirming] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  // Le menu « ⋯ ». Le numéro change à chaque ouverture : le panneau repart toujours du menu.
+  const [options, setOptions] = useState({ open: false, turn: 0 });
   const [width, setWidth] = useState(0);
   // Les commentaires s'ouvrent par-dessus, dans un panneau : la publication reste visible.
   const [commentsOpen, setCommentsOpen] = useState(commentsOpenAtStart);
@@ -71,7 +80,29 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
       ? router.navigate('/profil')
       : router.push({ pathname: '/personne/[id]', params: { id: post.author.id } });
 
-  const askMore = () => (mine ? setConfirming(true) : setReporting(true));
+  // Toucher deux fois aime la publication (sans jamais retirer un J'aime), et un cœur le confirme.
+  const burst = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+  const likeByDoubleTap = () => {
+    if (!post.likedByMe) like.mutate({ postId: post.id, liked: true });
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    burst.value = reduceMotion
+      ? withSequence(withTiming(1, { duration: 0 }), withDelay(600, withTiming(0, { duration: 0 })))
+      : withSequence(
+          // Le cœur surgit en dépassant un peu sa taille, tient un instant, puis s'efface.
+          withTiming(1, { duration: 200, easing: Easing.out(Easing.back(2.2)) }),
+          withDelay(380, withTiming(0, { duration: 220 })),
+        );
+  };
+  const burstStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, Math.min(1, burst.value * 1.4)),
+    transform: [{ scale: 0.4 + burst.value * 0.6 }],
+  }));
+  const heart = (
+    <Animated.View pointerEvents="none" style={[styles.burst, burstStyle]}>
+      <JaimePleinIcon size={96} color={colors.accent} />
+    </Animated.View>
+  );
 
   const actions = (
     <View style={styles.actions}>
@@ -117,19 +148,16 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
             </Text>
           </View>
         </Pressable>
-        {/* Supprimer (ma publication) ou Signaler (celle d'un autre), rangés derrière « ⋯ ». */}
-        {confirming || reporting ? null : (
-          <Pressable
-            onPress={askMore}
-            accessibilityRole="button"
-            accessibilityLabel={mine ? fr.post.delete : fr.post.reportLabel(name)}
-            accessibilityHint={fr.post.more}
-            style={styles.more}>
-            {[0, 1, 2].map((dot) => (
-              <View key={dot} style={[styles.dot, { backgroundColor: colors.textMuted }]} />
-            ))}
-          </Pressable>
-        )}
+        {/* Modifier ou supprimer (ma publication), signaler (celle d'un autre) : derrière « ⋯ ». */}
+        <Pressable
+          onPress={() => setOptions((current) => ({ open: true, turn: current.turn + 1 }))}
+          accessibilityRole="button"
+          accessibilityLabel={mine ? fr.post.more : fr.post.reportLabel(name)}
+          style={styles.more}>
+          {[0, 1, 2].map((dot) => (
+            <View key={dot} style={[styles.dot, { backgroundColor: colors.textMuted }]} />
+          ))}
+        </Pressable>
       </View>
 
       {first ? (
@@ -153,26 +181,31 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
               showsHorizontalScrollIndicator={false}
               scrollEnabled={post.media.length > 1}>
               {post.media.map((item, index) => (
-                <Image
-                  key={item.id}
-                  source={urls.data?.[item.path] ? { uri: urls.data[item.path] } : null}
-                  style={{ width, height: width / ratio }}
-                  // Dans un carrousel, une photo d'une autre orientation que la première est montrée
-                  // en entier plutôt que recadrée.
-                  contentFit={Math.abs(mediaAspectRatio(item) - ratio) < 0.02 ? 'cover' : 'contain'}
-                  transition={150}
-                  cachePolicy="memory"
-                  accessibilityLabel={fr.post.photo(index + 1, post.media.length)}
-                />
+                <DoubleTap key={item.id} onDoubleTap={likeByDoubleTap}>
+                  <Image
+                    source={urls.data?.[item.path] ? { uri: urls.data[item.path] } : null}
+                    style={{ width, height: width / ratio }}
+                    // Dans un carrousel, une photo d'une autre orientation que la première est montrée
+                    // en entier plutôt que recadrée.
+                    contentFit={Math.abs(mediaAspectRatio(item) - ratio) < 0.02 ? 'cover' : 'contain'}
+                    transition={150}
+                    cachePolicy="memory"
+                    accessibilityLabel={fr.post.photo(index + 1, post.media.length)}
+                  />
+                </DoubleTap>
               ))}
             </ScrollView>
           )}
+          {first.kind === 'image' ? heart : null}
         </View>
       ) : post.body ? (
         // Texte seul : un bloc teinté d'un bord à l'autre, en plus gros.
-        <View style={[styles.textBlock, { backgroundColor: colors.surfaceSunken }]}>
-          <Text variant="lead">{post.body}</Text>
-        </View>
+        <DoubleTap onDoubleTap={likeByDoubleTap}>
+          <View style={[styles.textBlock, { backgroundColor: colors.surfaceSunken }]}>
+            <Text variant="lead">{post.body}</Text>
+            {heart}
+          </View>
+        </DoubleTap>
       ) : null}
 
       <View style={styles.footer}>
@@ -197,46 +230,39 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
         <ErrorText message={like.isError ? errorMessage(like.error) : null} />
       </View>
 
-      {confirming ? (
-        <View style={[styles.confirm, { borderColor: colors.accent }]}>
-          <Text variant="bodyStrong">{fr.post.deleteTitle}</Text>
-          <Text>{fr.post.deleteBody}</Text>
-          <ErrorText message={remove.isError ? errorMessage(remove.error) : null} />
-          <Button
-            label={fr.post.deleteConfirm}
-            variant="accent"
-            loading={remove.isPending}
-            onPress={() => remove.mutate(post, { onSuccess: onDeleted })}
-          />
-          <Button
-            label={fr.common.cancel}
-            variant="ghost"
-            disabled={remove.isPending}
-            onPress={() => setConfirming(false)}
-          />
-        </View>
-      ) : null}
-
-      {reporting ? (
-        <View style={[styles.confirm, { borderColor: colors.accent }]}>
-          <Text variant="bodyStrong">{fr.post.reportTitle}</Text>
-          <Text>{fr.post.reportBody}</Text>
-          <ErrorText message={report.isError ? errorMessage(report.error) : null} />
-          <Button
-            label={fr.post.reportConfirm}
-            variant="accent"
-            loading={report.isPending}
-            onPress={() => report.mutate(post.id, { onSuccess: onDeleted })}
-          />
-          <Button
-            label={fr.common.cancel}
-            variant="ghost"
-            disabled={report.isPending}
-            onPress={() => setReporting(false)}
-          />
-        </View>
-      ) : null}
+      <PostOptionsSheet
+        key={options.turn}
+        post={post}
+        mine={mine}
+        visible={options.open}
+        onClose={() => setOptions((current) => ({ ...current, open: false }))}
+        onGone={onDeleted}
+      />
     </View>
+  );
+}
+
+// Deux touchers rapprochés au même endroit comptent comme un double toucher.
+const DOUBLE_TAP_MS = 280;
+
+/** Repère un double toucher sur ce qu'il entoure, sans gêner le défilement des photos. */
+function DoubleTap({ onDoubleTap, children }: { onDoubleTap: () => void; children: ReactNode }) {
+  const last = useRef(0);
+  return (
+    <Pressable
+      onPress={() => {
+        const now = Date.now();
+        if (now - last.current < DOUBLE_TAP_MS) {
+          last.current = 0;
+          onDoubleTap();
+        } else {
+          last.current = now;
+        }
+      }}
+      // Pour un lecteur d'écran, le bouton J'aime fait le travail : la photo reste une image.
+      accessible={false}>
+      {children}
+    </Pressable>
   );
 }
 
@@ -270,12 +296,5 @@ const styles = StyleSheet.create({
   action: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingHorizontal: space[4] },
   padded: { paddingHorizontal: space[4] },
-  confirm: {
-    gap: space[3],
-    padding: space[4],
-    marginHorizontal: space[4],
-    marginTop: space[2],
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-  },
+  burst: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

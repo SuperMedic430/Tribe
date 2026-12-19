@@ -23,6 +23,7 @@ import {
   reportContent,
   setLike,
   signedMediaUrls,
+  updatePostBody,
   uploadMedia,
   type Post,
   type PostCursor,
@@ -137,6 +138,15 @@ export function useDeletePost() {
       patchPost(queryClient, post.id, () => null);
       void queryClient.invalidateQueries({ queryKey: countKey(post.author.id) });
     },
+  });
+}
+
+/** Modifier le texte (la légende) de ma publication : il change partout où elle est affichée. */
+export function useEditPost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, body }: { postId: string; body: string }) => updatePostBody(postId, body),
+    onSuccess: (body, { postId }) => patchPost(queryClient, postId, (post) => ({ ...post, body })),
   });
 }
 
