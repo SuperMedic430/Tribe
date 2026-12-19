@@ -167,7 +167,7 @@ export function useReportComment(postId: string) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
       const left = queryClient.getQueryData<unknown[]>(commentsKey(postId));
-      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: (left?.length ?? 0) > 0 }));
+      patchPost(queryClient, postId, (post) => ({ ...post, commentCount: left?.length ?? 0 }));
     },
   });
 }
@@ -189,9 +189,11 @@ export function useAddComment(postId: string) {
       if (!userId) throw new Error('not_authenticated');
       return addComment(postId, userId, body);
     },
-    onSuccess: () => {
-      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: true }));
-      return queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+    onSuccess: async () => {
+      patchPost(queryClient, postId, (post) => ({ ...post, commentCount: post.commentCount + 1 }));
+      await queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+      const all = queryClient.getQueryData<unknown[]>(commentsKey(postId));
+      if (all) patchPost(queryClient, postId, (post) => ({ ...post, commentCount: all.length }));
     },
   });
 }
@@ -203,7 +205,7 @@ export function useDeleteComment(postId: string) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
       const left = queryClient.getQueryData<unknown[]>(commentsKey(postId));
-      patchPost(queryClient, postId, (post) => ({ ...post, hasComments: (left?.length ?? 0) > 0 }));
+      patchPost(queryClient, postId, (post) => ({ ...post, commentCount: left?.length ?? 0 }));
     },
   });
 }

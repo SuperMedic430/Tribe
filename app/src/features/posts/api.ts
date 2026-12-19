@@ -30,8 +30,8 @@ export type Post = {
   media: PostMedia[];
   /** Vrai si J'AI aimé. On ne sait jamais combien de J'aime une publication a reçus. */
   likedByMe: boolean;
-  /** Vrai s'il y a au moins un commentaire, sans en donner le nombre. */
-  hasComments: boolean;
+  /** Combien de commentaires je peux lire dessous. Jamais de compteur de J'aime. */
+  commentCount: number;
 };
 
 /** Où reprendre la liste : juste après la dernière publication reçue. */
@@ -146,7 +146,8 @@ export async function fetchPosts({ authorId, postId, cursor }: PostQuery = {}): 
     createdAt: row.created_at,
     media: asMedia(row.media),
     likedByMe: row.liked_by_me,
-    hasComments: row.has_comments,
+    // Une base pas encore à jour ne rend que has_comments : on compte alors 1 s'il y en a.
+    commentCount: row.comment_count ?? (row.has_comments ? 1 : 0),
   }));
   const last = rows[rows.length - 1];
   // Une page pleine laisse penser qu'il y en a une autre.

@@ -172,6 +172,7 @@ const row = (id: string, extra: Record<string, unknown> = {}) => ({
   author_avatar_path: null,
   liked_by_me: false,
   has_comments: false,
+  comment_count: 0,
   media: [],
   ...extra,
 });
@@ -182,6 +183,7 @@ describe('fetchPosts', () => {
       row('01', {
         liked_by_me: true,
         has_comments: true,
+        comment_count: 3,
         media: [
           { id: 'm1', kind: 'image', path: 'a/p/0.jpg', width: 3, height: 4, duration: null },
           { id: 'm2', kind: 'inconnu', path: 'x' },
@@ -199,7 +201,7 @@ describe('fetchPosts', () => {
         createdAt: '2026-12-16T10:00:01Z',
         media: [{ id: 'm1', kind: 'image', path: 'a/p/0.jpg', width: 3, height: 4, durationSeconds: null }],
         likedByMe: true,
-        hasComments: true,
+        commentCount: 3,
       },
     ]);
     // Une page incomplète : il n'y a pas de suite.

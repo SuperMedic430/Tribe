@@ -296,7 +296,9 @@ function GroupRow({ group, thumbUri, now, onOpen }: RowProps) {
 }
 
 const SCENE_HEIGHT = 48;
-const BANDEAU = 150;
+// Le petit coin de grotte de la carte « Tu as tout vu ».
+const BANDEAU_W = 72;
+const BANDEAU_H = 44;
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -313,7 +315,6 @@ export default function NotificationsScreen() {
   // remontait d'un coup.
   const [pulled, setPulled] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [bandeauWidth, setBandeauWidth] = useState(0);
   const insets = useSafeAreaInsets();
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
@@ -405,16 +406,17 @@ export default function NotificationsScreen() {
       ) : null}
       {/* Tout est déjà vu : le décor de la grotte, en bandeau, au-dessus des anciennes notifications. */}
       {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? (
-        <View style={[styles.bandeau, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <View
-            style={styles.bandeauDecor}
-            onLayout={(event) => setBandeauWidth(Math.round(event.nativeEvent.layout.width))}>
-            <ArcheVide width={bandeauWidth} height={BANDEAU} variant="bandeau" />
+        // Même carte que « … a pensé à toi », en plus discret : un coin du décor de la grotte et un mot.
+        <View
+          accessible
+          accessibilityLabel={fr.notifications.caughtUp}
+          style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={[styles.bandeauDecor, { backgroundColor: colors.surfaceSunken }]}>
+            <ArcheVide width={BANDEAU_W} height={BANDEAU_H} variant="bandeau" />
           </View>
-          <View style={styles.bandeauTexte}>
-            <Text variant="bodyStrong">{fr.notifications.calmTitle}</Text>
-            <Text tone="muted">{fr.notifications.calmBody}</Text>
-          </View>
+          <Text variant="display" style={styles.bannerText}>
+            {fr.notifications.caughtUp}
+          </Text>
         </View>
       ) : null}
       {pending.map((request) => (
@@ -554,9 +556,7 @@ const styles = StyleSheet.create({
   requestButton: { minHeight: 36, paddingHorizontal: space[4] },
   note: { gap: space[4], paddingTop: space[6] },
   empty: { alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
-  emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30, textAlign: 'center' },
+  emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 21, lineHeight: 26, textAlign: 'center' },
   emptyBody: { textAlign: 'center', maxWidth: 320 },
-  bandeau: { borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden' },
-  bandeauDecor: { height: BANDEAU },
-  bandeauTexte: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3] },
+  bandeauDecor: { width: BANDEAU_W, height: BANDEAU_H, borderRadius: radius.md, overflow: 'hidden' },
 });
