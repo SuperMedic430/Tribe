@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
   Keyboard,
   Modal,
@@ -20,7 +20,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardHeight } from '@/lib/keyboard';
-import { radius, space, useTheme } from '@/theme';
+import type { IconProps } from '@/brand/generated/icons';
+import { iconSize, radius, space, touchTarget, useTheme } from '@/theme';
+
+import { Text } from './Text';
 
 type BottomSheetProps = {
   visible: boolean;
@@ -74,7 +77,11 @@ export function BottomSheet({ visible, onClose, closeLabel, children }: BottomSh
   const pan = useMemo(
     () =>
       PanResponder.create({
+        // Tout le panneau se tire vers le bas, pas seulement la poignée. On prend le geste avant
+        // ce qu'il contient (boutons, liste), mais seulement s'il descend nettement.
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.5,
         onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_, g) => {
           drag.set(Math.max(0, g.dy));
         },
@@ -120,6 +127,7 @@ export function BottomSheet({ visible, onClose, closeLabel, children }: BottomSh
       />
       <Animated.View
         accessibilityViewIsModal
+        {...pan.panHandlers}
         style={[
           styles.sheet,
           {
@@ -131,12 +139,39 @@ export function BottomSheet({ visible, onClose, closeLabel, children }: BottomSh
           },
           sheetStyle,
         ]}>
-        <View {...pan.panHandlers} style={styles.grab}>
+        <View style={styles.grab}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
         </View>
         {shown ? children : null}
       </Animated.View>
     </Modal>
+  );
+}
+
+/** Une rangée du menu d'un panneau : une icône et ce qu'elle fait. */
+export function SheetRow({
+  icon: Icon,
+  label,
+  color,
+  onPress,
+}: {
+  icon: ComponentType<IconProps>;
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
+      <Icon size={iconSize.md} color={color} />
+      <Text variant="bodyStrong" style={{ color }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -154,4 +189,11 @@ const styles = StyleSheet.create({
   },
   grab: { paddingTop: space[2], paddingBottom: space[3] },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 2.5 },
+  row: {
+    minHeight: touchTarget + space[2],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    paddingHorizontal: space[5],
+  },
 });

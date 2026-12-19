@@ -136,6 +136,7 @@ insert into comments (post_id, author_id, body) values ('20000000-0000-0000-0000
 select pg_temp.expect_error($$insert into comments (post_id, author_id, body) values ('20000000-0000-0000-0000-000000000001', auth.uid(), '   ')$$,'comments_body_not_blank');
 select pg_temp.expect_error($$insert into comments (post_id, author_id, body) values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'usurpation')$$,'row-level security');
 select pg_temp.expect_true((select liked_by_me and has_comments from list_posts(p_post => '20000000-0000-0000-0000-000000000001')), 'c voit son J''aime et qu''il y a des commentaires');
+select pg_temp.expect_true((select comment_count = 1 from list_posts(p_post => '20000000-0000-0000-0000-000000000001')), 'c voit combien de commentaires il y a');
 -- notifications : créées toutes seules, lisibles par leur destinataire seulement
 select pg_temp.expect_true((select count(*) = 0 from notifications where recipient_id = '00000000-0000-0000-0000-00000000000a'), 'c ne lit pas les notifications de a');
 select mark_notifications_read();

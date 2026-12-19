@@ -76,12 +76,15 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
   // 0 : fermé (sous l'écran) ; 1 : ouvert. drag : le doigt qui tire le panneau vers le bas.
   const progress = useSharedValue(0);
   const drag = useSharedValue(0);
+  // La liste est-elle tout en haut ? Alors tirer vers le bas ferme le panneau au lieu de défiler.
+  const listAtTop = useSharedValue(true);
   const [shown, setShown] = useState(visible);
   if (visible && !shown) setShown(true);
 
   useEffect(() => {
     if (visible) {
       drag.set(0);
+      listAtTop.set(true);
       progress.value = reduceMotion
         ? 1
         : withTiming(1, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) });
@@ -95,12 +98,17 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
     progress.value = withTiming(0, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
       if (finished) runOnJS(setShown)(false);
     });
-  }, [visible, reduceMotion, progress, drag]);
+  }, [visible, reduceMotion, progress, drag, listAtTop]);
 
   const pan = useMemo(
     () =>
       PanResponder.create({
+        // Tout le panneau se tire vers le bas, pas seulement la poignée. On prend le geste avant
+        // ce qu'il contient (boutons, liste), mais seulement s'il descend nettement et que la liste est tout en haut.
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          listAtTop.get() && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.5,
         onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_, g) => {
           drag.set(Math.max(0, g.dy));
         },
@@ -112,7 +120,7 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
           drag.set(withSpring(0, { damping: 20, stiffness: 220 }));
         },
       }),
-    [drag, onClose],
+    [drag, onClose, listAtTop],
   );
 
   const sheetStyle = useAnimatedStyle(() => ({
@@ -146,6 +154,7 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
       />
       <Animated.View
         accessibilityViewIsModal
+        {...pan.panHandlers}
         style={[
           styles.sheet,
           {
@@ -156,7 +165,7 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
           },
           sheetStyle,
         ]}>
-        <View {...pan.panHandlers} style={styles.grab}>
+        <View style={styles.grab}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <Text variant="heading" align="center" accessibilityRole="header">
             {fr.comments.title}
@@ -169,6 +178,7 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
             postAuthorId={postAuthorId}
             bottomInset={keyboard > 0 ? 0 : insets.bottom}
             onLeave={onClose}
+            onAtTop={(atTop) => listAtTop.set(atTop)}
           />
         ) : null}
       </Animated.View>
@@ -182,11 +192,13 @@ function SheetBody({
   postAuthorId,
   bottomInset,
   onLeave,
+  onAtTop,
 }: {
   postId: string;
   postAuthorId: string;
   bottomInset: number;
   onLeave: () => void;
+  onAtTop: (atTop: boolean) => void;
 }) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -236,6 +248,11 @@ function SheetBody({
         data={comments.data ?? []}
         keyExtractor={(comment) => comment.id}
         keyboardShouldPersistTaps="handled"
+        // Tout en haut, la liste ne rebondit pas : c'est le panneau qui suit le doigt vers le bas.
+        bounces={false}
+        overScrollMode="never"
+        scrollEventThrottle={32}
+        onScroll={(event) => onAtTop(event.nativeEvent.contentOffset.y <= 1)}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           comments.isPending ? undefined : (
@@ -274,7 +291,14 @@ function SheetBody({
         </View>
       ) : null}
       <View
-        style={[styles.composer, { borderTopColor: colors.border, paddingBottom: space[2] + bottomInset }]}>
+        style={[
+          styles.composer,
+          {
+            borderTopColor: colors.border,
+            backgroundColor: colors.surface,
+            paddingBottom: space[2] + bottomInset,
+          },
+        ]}>
         <Avatar uri={myAvatar.data} name={myName} size={32} />
         <View style={[styles.inputBox, { backgroundColor: colors.surfaceSunken }]}>
           <TextInput
@@ -418,7 +442,7 @@ const styles = StyleSheet.create({
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 2.5 },
   rule: { height: StyleSheet.hairlineWidth },
   body: { flex: 1 },
-  list: { flex: 1 },
+  list: { flex: 1, overflow: 'hidden' },
   listContent: { flexGrow: 1, paddingVertical: space[3], gap: space[4] },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2], padding: space[4] },
   error: { paddingHorizontal: space[4] },

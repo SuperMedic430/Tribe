@@ -22,6 +22,7 @@ import Animated, {
 
 import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
+import Svg, { Path } from 'react-native-svg';
 import type { Post } from '@/features/posts/api';
 import { formatPostDate, mediaAspectRatio } from '@/features/posts/display';
 import { useMediaUrls, useToggleLike } from '@/features/posts/hooks';
@@ -29,7 +30,7 @@ import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { maxMediaHeight } from '@/lib/status-corner';
-import { iconSize, space, touchTarget, useTheme } from '@/theme';
+import { space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { CommentsSheet } from './CommentsSheet';
@@ -65,6 +66,8 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
   // Le menu « ⋯ ». Le numéro change à chaque ouverture : le panneau repart toujours du menu.
   const [options, setOptions] = useState({ open: false, turn: 0 });
   const [width, setWidth] = useState(0);
+  // La photo du carrousel qu'on regarde : le point allumé sous la photo.
+  const [page, setPage] = useState(0);
   // Les commentaires s'ouvrent par-dessus, dans un panneau : la publication reste visible.
   const [commentsOpen, setCommentsOpen] = useState(commentsOpenAtStart);
 
@@ -104,6 +107,7 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
     </Animated.View>
   );
 
+  const comments = post.commentCount;
   const actions = (
     <View style={styles.actions}>
       <Pressable
@@ -114,18 +118,28 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
         hitSlop={4}
         style={styles.action}>
         {post.likedByMe ? (
-          <JaimePleinIcon size={iconSize.lg} color={colors.accent} />
+          <JaimePleinIcon size={ACTION_ICON} color={colors.accent} />
         ) : (
-          <JaimeIcon size={iconSize.lg} color={colors.text} />
+          <JaimeIcon size={ACTION_ICON} color={colors.text} />
         )}
       </Pressable>
       <Pressable
         onPress={() => setCommentsOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={post.hasComments ? fr.post.seeComments : fr.post.comment}
+        accessibilityLabel={comments > 0 ? fr.post.seeCommentsCount(comments) : fr.post.comment}
         hitSlop={4}
-        style={styles.action}>
-        <CommenterIcon size={iconSize.lg} color={colors.text} />
+        style={[styles.action, comments > 0 ? styles.actionWithCount : null]}>
+        {/* Le point ocre n'apparaît que s'il y a des commentaires, avec leur nombre à côté. */}
+        {comments > 0 ? (
+          <CommenterIcon size={ACTION_ICON} color={colors.text} />
+        ) : (
+          <EmptyBubbleIcon size={ACTION_ICON} color={colors.text} />
+        )}
+        {comments > 0 ? (
+          <Text variant="bodyStrong" style={styles.count}>
+            {comments}
+          </Text>
+        ) : null}
       </Pressable>
     </View>
   );
@@ -179,7 +193,13 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              scrollEnabled={post.media.length > 1}>
+              scrollEnabled={post.media.length > 1}
+              scrollEventThrottle={32}
+              onScroll={(event) => {
+                if (width <= 0) return;
+                const next = Math.round(event.nativeEvent.contentOffset.x / width);
+                if (next !== page) setPage(next);
+              }}>
               {post.media.map((item, index) => (
                 <DoubleTap key={item.id} onDoubleTap={likeByDoubleTap}>
                   <Image
@@ -210,14 +230,33 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
 
       <View style={styles.footer}>
         {actions}
-        {post.media.length > 1 ? (
-          <Text variant="caption" tone="muted">
-            {fr.post.photos(post.media.length)}
-          </Text>
+        {/* Carrousel : de petits points sous la photo, comme sur Instagram. */}
+        {post.media.length > 1 && first?.kind === 'image' ? (
+          <View
+            pointerEvents="none"
+            style={styles.pager}
+            accessible
+            accessibilityLabel={fr.post.photo(page + 1, post.media.length)}>
+            {post.media.map((item, index) => (
+              <View
+                key={item.id}
+                style={[
+                  styles.pagerDot,
+                  { backgroundColor: index === page ? colors.accent : colors.border },
+                  index === page ? styles.pagerDotOn : null,
+                ]}
+              />
+            ))}
+          </View>
         ) : null}
       </View>
 
       {first && post.body ? <Text style={styles.caption}>{post.body}</Text> : null}
+      {comments > 0 ? (
+        <Pressable onPress={() => setCommentsOpen(true)} accessibilityRole="button" style={styles.seeAll}>
+          <Text tone="muted">{fr.post.seeCommentsCount(comments)}</Text>
+        </Pressable>
+      ) : null}
 
       <CommentsSheet
         postId={post.id}
@@ -239,6 +278,24 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
         onGone={onDeleted}
       />
     </View>
+  );
+}
+
+// Les icônes J'aime et Commenter : assez grandes pour le pouce, sans prendre toute la rangée.
+const ACTION_ICON = 26;
+
+/** La bulle de commentaire, fermée et sans point : personne n'a encore commenté. */
+function EmptyBubbleIcon({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size}>
+      <Path
+        d="M51.3 25.6 A21 21 0 0 1 22.1 50 L11 55 L11.3 38.2 A21 21 0 0 1 51.3 25.6 Z"
+        stroke={color}
+        strokeWidth={5.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
 
@@ -291,10 +348,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingRight: space[4],
   },
-  // Seulement J'aime et Commenter, en icônes.
-  actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[1] },
-  action: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  // Seulement J'aime et Commenter, en icônes, serrées à gauche.
+  actions: { flexDirection: 'row', alignItems: 'center', paddingLeft: space[2] },
+  action: { minWidth: 40, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  actionWithCount: { flexDirection: 'row', gap: 5, paddingRight: space[1] },
+  count: { fontSize: 15, lineHeight: 18 },
+  pager: {
+    ...StyleSheet.absoluteFill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  pagerDot: { width: 6, height: 6, borderRadius: 3 },
+  pagerDotOn: { width: 7, height: 7, borderRadius: 3.5 },
   caption: { paddingHorizontal: space[4] },
+  seeAll: { paddingHorizontal: space[4], paddingTop: space[1], alignSelf: 'flex-start' },
   padded: { paddingHorizontal: space[4] },
   burst: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -82,7 +82,8 @@ export const fr = {
     like: 'J’aime',
     unlike: 'Je n’aime plus',
     comment: 'Commenter',
-    seeComments: 'Voir les commentaires',
+    seeCommentsCount: (count: number) =>
+      count > 1 ? `Voir les ${count} commentaires` : 'Voir le commentaire',
     comments: 'Commentaires',
     delete: 'Supprimer',
     deleteAction: 'Supprimer la publication',
@@ -249,6 +250,7 @@ export const fr = {
   notifications: {
     title: 'Notifications',
     calmTitle: 'Rien de nouveau pour l’instant',
+    caughtUp: 'Tu as tout vu',
     calmBody: 'Ta tribu est dehors, à vivre. On te fait signe dès que quelqu’un pense à toi.',
     loadError: 'Impossible de charger tes notifications.',
     unreadBadge: 'Nouvelles notifications',
@@ -402,6 +404,11 @@ export const fr = {
     deleteConfirm: 'Supprimer pour toujours',
     deleteTypeLabel: (word: string) => `Écris ${word} pour confirmer`,
     deleteWord: 'SUPPRIMER',
+    menuLabel: 'Réglages',
+    closeMenu: 'Fermer les réglages',
+    more: 'Compte et confidentialité',
+    signOutTitle: 'Te déconnecter ?',
+    signOutBody: 'Pour revenir, on t’enverra un code par courriel.',
   },
   validation: {
     emailInvalid: 'Ce courriel ne semble pas valide.',

@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { CoverCropper } from '@/components/CoverCropper';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
+import { SettingsSheet } from '@/components/SettingsSheet';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
 import { usePostCount, usePostsBy } from '@/features/posts/hooks';
@@ -83,6 +84,8 @@ export default function ProfileScreen() {
   const [coverError, setCoverError] = useState<string | null>(null);
   const [coverSource, setCoverSource] = useState<CoverSource | null>(null);
   const [cropping, setCropping] = useState(false);
+  // Le panneau des réglages. Le numéro change à chaque ouverture : il repart toujours du menu.
+  const [settings, setSettings] = useState({ open: false, turn: 0 });
 
   if (!profile) return <View style={[styles.root, { backgroundColor: colors.background }]} />;
 
@@ -158,6 +161,11 @@ export default function ProfileScreen() {
 
   const header = (
     <View>
+      <SettingsSheet
+        key={settings.turn}
+        visible={settings.open}
+        onClose={() => setSettings((current) => ({ ...current, open: false }))}
+      />
       <View style={[styles.cover, { height: coverHeight, backgroundColor: colors.surfaceSunken }]}>
         {cover.data ? (
           <Image
@@ -170,7 +178,9 @@ export default function ProfileScreen() {
           />
         ) : null}
         <View style={[styles.coverButton, { top: settingsTop, right: settingsRight }]}>
-          <CoverButton label={fr.profile.settings} onPress={() => router.push('/reglages')}>
+          <CoverButton
+            label={fr.profile.settings}
+            onPress={() => setSettings((turn) => ({ open: true, turn: turn.turn + 1 }))}>
             <ReglagesIcon size={22} color={tokens.color.dark.text} />
           </CoverButton>
         </View>

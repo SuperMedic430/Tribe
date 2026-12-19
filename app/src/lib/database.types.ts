@@ -338,7 +338,7 @@ isOneToOne: false
                            },
 "list_posts":
 { Args: { "p_author"?: string,"p_before"?: string,"p_before_id"?: string,"p_limit"?: number,"p_post"?: string }; Returns: {
-              "author_avatar_path": string,"author_display_name": string,"author_id": string,"author_username": string,"body": string,"created_at": string,"has_comments": boolean,"id": string,"liked_by_me": boolean,"media": Json
+              "author_avatar_path": string,"author_display_name": string,"author_id": string,"author_username": string,"body": string,"comment_count": number,"created_at": string,"has_comments": boolean,"id": string,"liked_by_me": boolean,"media": Json
             }[]
                            },
 "mark_notifications_read":
