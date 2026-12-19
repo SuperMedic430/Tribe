@@ -13,8 +13,11 @@ Les textes des fiches App Store et Google Play sont dans [../stores/](../stores/
 
 | Sujet | Réponse |
 | --- | --- |
-| Exploitant | Jean-Christophe, fondateur, **à titre personnel** (pas de société pour l'instant). Projet non commercial. |
-| Responsable de la protection des renseignements personnels | Jean-Christophe, fondateur |
+| Exploitant | Jean-Christophe Roy, fondateur, **à titre personnel** (pas de société pour l'instant). Projet non commercial. |
+| Titulaire des droits (copyright) | **Jean-Christophe Roy** (décidé par JC le 2026-12-19). Champ Copyright d'App Store Connect : `2026 Jean-Christophe Roy`. Fichier [LICENSE](../../LICENSE) : tous droits réservés. |
+| Compte de publication Apple | Compte développeur de **9080-9351 Québec inc.** (SuperMedic), affiché comme vendeur. Conditions §12 : distributeur technique seulement, aucun droit sur l'app. Transfert possible plus tard vers un autre compte (voir [APP_STORE.md](../stores/APP_STORE.md)). |
+| Contributions des codéveloppeurs | Code écrit aussi par des amis : pour que les droits soient vraiment à JC, chacun signe la [cession](CESSION_CONTRIBUTIONS.md) (une cession de droit d'auteur doit être écrite et signée, Loi sur le droit d'auteur, art. 13(4)). |
+| Responsable de la protection des renseignements personnels | Jean-Christophe Roy, fondateur |
 | Courriels | `soutien@matribuapp.com` (aide, signalements graves, suppression de compte) et `confidentialite@matribuapp.com` (vie privée). ⚠️ Alias à créer pour qu'ils arrivent dans une boîte lue. |
 | Adresse postale | Aucune publiée (la Loi 25 n'en exige pas ; un courriel suffit). Une case postale reste possible. |
 | Données | Hébergées par Supabase au Canada. Aucune vente ni exploitation des données. L'usager autorise le stockage de ses publications. |

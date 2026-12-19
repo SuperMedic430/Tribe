@@ -17,7 +17,7 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **URL de soutien** | https://matribuapp.com/aide | |
 | **URL marketing** | https://matribuapp.com | |
 | **URL de confidentialité** | https://matribuapp.com/confidentialite | |
-| **Copyright** | © 2026 Jean-Christophe | |
+| **Copyright** | `2026 Jean-Christophe Roy` (Apple affiche le ©). À son nom même si l'app est publiée par le compte développeur de 9080-9351 Québec inc. (décidé par JC le 2026-12-19) ; concorde avec [LICENSE](../../LICENSE) et les conditions §5 et §12. | |
 
 Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 
@@ -81,7 +81,7 @@ amis,famille,privé,cercle,partage,photos,vidéos,chronologique,sans pub,communa
 
 > Première version de Tribu. Bienvenue dans ta tribu.
 
-Numéro de version : celui de `app/app.json` (`0.1.0` pour l'instant). Le numéro de build est géré par EAS.
+Numéro de version : celui de `app/app.json`. Il passe à **`1.0.0`** pour la soumission à l'App Store (Apple refuse ce qui ressemble à une bêta ; `runtimeVersion` suit la version, donc nouveau build et mises à jour EAS pour le runtime 1.0.0). Le numéro de build est géré par EAS.
 
 ## Cote d'âge : 18+
 
@@ -144,6 +144,8 @@ Notes (en anglais, la révision se fait en anglais) :
 > ACCOUNT DELETION (Guideline 5.1.1): Mon profil > gear icon (Réglages) > "Supprimer mon compte". Deletion is immediate and permanent.
 >
 > PRIVACY: data is hosted in Canada (Supabase, ca-central-1). No tracking, no third-party analytics or advertising SDKs.
+>
+> UNLISTED DISTRIBUTION: this app is intended for unlisted distribution. It is meant for a limited audience (the invited members of a private group of friends and family), who receive the direct App Store link together with their invitation. We are submitting an unlisted app distribution request for it.
 
 ## Autres réponses demandées par App Store Connect
 
@@ -154,12 +156,13 @@ Notes (en anglais, la révision se fait en anglais) :
 | Identifiant publicitaire (IDFA) | Non |
 | Achats intégrés | Aucun |
 | Disponibilité | **Canada seulement** pour commencer |
+| Méthode de distribution | **App non répertoriée** (décidé par JC le 2026-12-19) : invisible dans la recherche, les catégories et les classements ; installable seulement par le lien direct. Si Apple refuse la demande, repli sur une publication publique. |
 | Prix | Gratuit |
 | Publication après approbation | Manuelle, pour choisir le moment |
 
 ## Captures d'écran
 
-Générées par Claude à partir de l'app (données de démonstration), fichiers dans le projet : `tribe/app-store/captures/`.
+Générées par Claude à partir de l'app, avec les publications et photos du compte démo (choix de JC le 2026-12-19), fichiers dans le projet : `tribe/app-store/captures/`.
 
 | Format | Taille | Statut Apple |
 | --- | --- | --- |
@@ -182,6 +185,24 @@ Pas d'iPad : l'app est réservée à l'iPhone (`supportsTablet: false`).
 1. JC crée l'utilisateur `demo@matribuapp.com` avec un mot de passe dans Supabase (projet Tribu Canada, Authentication > Users > Add user, « Auto Confirm User » coché).
 2. Variable EAS `EXPO_PUBLIC_DEMO_EMAIL=demo@matribuapp.com` (environnement production), puis build.
 3. Dans l'app, se connecter avec ce compte, remplir le profil, le lier à un ou deux vrais comptes et publier trois ou quatre publications, pour que la révision voie un fil vivant.
+
+## Distribution non répertoriée : marche à suivre
+
+Source : [Apple, distribution des apps non répertoriées](https://developer.apple.com/fr/support/unlisted-app-distribution/).
+
+1. Soumettre la version 1.0.0 à App Review avec le paragraphe « UNLISTED DISTRIBUTION » dans les notes ci-dessus.
+2. Envoyer la demande par le formulaire d'Apple : https://developer.apple.com/contact/request/unlisted-app/ (nom de l'app, Apple ID de l'app `6848337678`, public visé : groupe privé d'amis et de proches, sur invitation).
+3. Une fois acceptée, **Tarifs et disponibilité** affiche « App non répertoriée » pour toutes les versions suivantes, avec un lien direct à envoyer aux invités.
+4. Apple refuse les bêtas et les préversions en distribution non répertoriée : la version publiée doit être finale.
+
+## Transférer l'app vers un autre compte (plus tard)
+
+Sources : [critères](https://developer.apple.com/help/app-store-connect/transfer-an-app/app-transfer-criteria), [aperçu](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer).
+
+- Possible seulement après la sortie d'au moins une version sur l'App Store, sans version en attente ou en révision.
+- Avant le transfert : désactiver TestFlight, retirer tous les builds et testeurs, effacer les infos de test de chaque langue.
+- Suivent l'app : bundle ID `ca.tribe.app`, avis et notes, disponibilité, mises à jour pour les usagers.
+- Le compte receveur crée ses propres certificats EAS. La session Supabase est gardée dans le trousseau (expo-secure-store), lié à l'équipe Apple : chaque usager se reconnecte une fois après la première mise à jour publiée par le nouveau compte.
 
 ## Version anglaise (plus tard)
 

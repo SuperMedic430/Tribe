@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tribu",
     "slug": "tribe",
-    "version": "0.3.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/brand/app-icon.png",
     "scheme": "tribe",
