@@ -29,7 +29,7 @@ import { useMediaUrls, useToggleLike } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { maxMediaHeight } from '@/lib/status-corner';
+import { maxMediaHeight, useStatusCorner } from '@/lib/status-corner';
 import { space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
@@ -74,9 +74,10 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
   const name = post.author.displayName || post.author.username;
   const first = post.media[0];
   const window = useWindowDimensions();
+  const duo = useStatusCorner().height > 0;
   const natural = first ? mediaAspectRatio(first) : 1;
   // Sur un écran presque carré, une image verticale est montrée en entier, mais moins haute.
-  const ratio = width > 0 ? Math.max(natural, width / maxMediaHeight(window.height)) : natural;
+  const ratio = width > 0 ? Math.max(natural, width / maxMediaHeight(window.height, duo)) : natural;
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
   const openAuthor = () =>
     mine

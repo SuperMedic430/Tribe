@@ -33,5 +33,7 @@ describe('maxMediaHeight', () => {
     // 9:16 dans une carte de 358 points de large : 636 points de haut.
     expect(maxMediaHeight(844)).toBeGreaterThanOrEqual(636);
     expect(maxMediaHeight(678)).toBeLessThan(600);
+    // Duo : le nom, la photo et J'aime tiennent ensemble à l'écran.
+    expect(maxMediaHeight(678, true)).toBeLessThanOrEqual(380);
   });
 });
