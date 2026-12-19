@@ -51,6 +51,14 @@ const row = {
   post_id: 'p1',
   actor_id: 'u2',
   actor: { username: 'bob', display_name: 'Bob', avatar_path: null },
+  post: {
+    body: '',
+    post_media: [
+      { kind: 'image', storage_path: 'u1/p1/b.jpg', position: 1 },
+      { kind: 'image', storage_path: 'u1/p1/a.jpg', position: 0 },
+    ],
+  },
+  comment: null,
 };
 
 describe('fetchNotifications', () => {
@@ -65,11 +73,13 @@ describe('fetchNotifications', () => {
         read: false,
         actor: { id: 'u2', username: 'bob', displayName: 'Bob', avatarPath: null },
         postId: 'p1',
+        post: { body: '', media: { kind: 'image', path: 'u1/p1/a.jpg' } },
+        commentBody: null,
       },
       expect.objectContaining({ id: 'n2', read: true }),
     ]);
     expect(calls).toContain('from:notifications');
-    expect(calls).toContain('limit:50');
+    expect(calls).toContain('limit:150');
   });
 
   it('cache une notification dont l’auteur n’est plus visible', async () => {

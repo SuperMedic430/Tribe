@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -9,23 +10,36 @@ import {
   InviterIcon,
   JaimePleinIcon,
   TribuIcon,
+  VideoIcon,
   type IconProps,
 } from '@/brand/generated/icons';
+import { tokens } from '@/brand/generated/tokens';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { ArcheVide } from '@/components/ArcheVide';
 import { ErrorText } from '@/components/ErrorText';
 import { NotificationScenes } from '@/components/NotificationScenes';
 import { Text } from '@/components/Text';
-import type { AppNotification, NotificationKind } from '@/features/notifications/api';
-import { notificationTarget, notificationText, thoughtOfMeToday } from '@/features/notifications/display';
+import type { AppNotification, NotificationKind, NotificationPost } from '@/features/notifications/api';
+import { notificationTarget, thoughtOfMeToday } from '@/features/notifications/display';
+import {
+  actorNames,
+  groupAction,
+  groupNotifications,
+  groupSentence,
+  latestComment,
+  shortAgo,
+  type NotificationGroup,
+  type Section,
+} from '@/features/notifications/groups';
 import { useMarkAllRead, useNotifications } from '@/features/notifications/hooks';
-import { formatPostDate } from '@/features/posts/display';
+import { useMediaUrls } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
+import type { IncomingRequest } from '@/features/tribe/api';
 import { useIncomingRequests, usePersonAction } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
 import { useStatusCorner } from '@/lib/status-corner';
-import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
+import { fonts, radius, space, useTheme } from '@/theme';
 
 type Filter = 'all' | 'tribe' | 'like' | 'comment';
 const FILTERS: Filter[] = ['all', 'tribe', 'like', 'comment'];
@@ -35,8 +49,15 @@ const FILTER_KINDS: Record<Exclude<Filter, 'all'>, NotificationKind[]> = {
   comment: ['comment'],
 };
 
-const MARK = 36;
 const BANNER_FACES = 4;
+/** La place des visages à gauche d'une ligne. */
+const FACES = 48;
+/** Deux visages qui se chevauchent dans cette place. */
+const PAIR = 32;
+const REQUEST_FACE = 40;
+const THUMB = 48;
+
+type Item = { type: 'section'; section: Section } | { type: 'group'; group: NotificationGroup };
 
 const ICONS: Record<NotificationKind, (props: IconProps) => React.JSX.Element> = {
   link_request: InviterIcon,
@@ -112,91 +133,172 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
   );
 }
 
-type RowProps = {
-  notification: AppNotification;
-  first: boolean;
-  last: boolean;
-  requestId: string | null;
-  onOpen: () => void;
-  onProfile: () => void;
-};
-
-function TimelineRow({ notification, first, last, requestId, onOpen, onProfile }: RowProps) {
+/** Le petit rond sur la photo de la personne, qui dit ce qui s'est passé. */
+function KindBadge({ kind }: { kind: NotificationKind }) {
   const { colors } = useTheme();
-  const act = usePersonAction();
-  const Icon = ICONS[notification.kind];
-  const fresh = !notification.read;
-  const tint = notification.kind === 'comment' ? colors.highlight : colors.accent;
-  const text = notificationText(notification);
-  const name = notification.actor.displayName || notification.actor.username;
-  const rest = text.startsWith(name) ? text.slice(name.length) : ` · ${text}`;
-
+  const Icon = ICONS[kind];
+  const tint = kind === 'comment' ? colors.highlight : colors.accent;
   return (
-    <View style={styles.row}>
-      {/* La ligne de la paroi : elle relie les marques, du premier événement au dernier. */}
-      <View
-        style={[
-          styles.rail,
-          { backgroundColor: colors.border, top: first ? MARK / 2 : 0, bottom: last ? undefined : 0 },
-          last ? { height: MARK / 2 } : null,
-        ]}
-      />
-      <View
-        style={[
-          styles.mark,
-          { backgroundColor: colors.background, borderColor: fresh ? tint : colors.border },
-        ]}>
-        <Icon size={18} color={fresh ? tint : colors.textMuted} />
-      </View>
-      <View style={styles.rowBody}>
-        <Pressable
-          onPress={onOpen}
-          accessibilityRole="button"
-          accessibilityLabel={fresh ? `${fr.notifications.isNew}. ${text}` : text}
-          style={({ pressed }) => [styles.rowText, { opacity: pressed ? 0.7 : 1 }]}>
-          <Text style={{ color: fresh ? colors.text : colors.textMuted }}>
-            <Text variant="bodyStrong" style={{ color: fresh ? colors.text : colors.textMuted }}>
-              {name}
-            </Text>
-            {rest}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {formatPostDate(notification.createdAt)}
-          </Text>
-        </Pressable>
-        {notification.kind === 'link_request' && requestId ? (
-          <View style={styles.actions}>
-            <Button
-              label={fr.notifications.accept}
-              variant="accent"
-              loading={act.isPending}
-              onPress={() => act.mutate({ action: 'accept', personId: notification.actor.id, requestId })}
-              style={styles.action}
-            />
-            <Button
-              label={fr.notifications.seeProfile}
-              variant="secondary"
-              onPress={onProfile}
-              style={styles.action}
-            />
-          </View>
-        ) : notification.kind === 'comment' && notification.postId ? (
-          <View style={styles.actions}>
-            <Button
-              label={fr.notifications.reply}
-              variant="secondary"
-              onPress={onOpen}
-              style={styles.action}
-            />
-          </View>
-        ) : null}
-      </View>
+    <View style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.background }]}>
+      <Icon size={12} color={tint} />
     </View>
   );
 }
 
+/** Une personne, ou deux qui se chevauchent quand plusieurs ont réagi. */
+function Faces({ actors, kind }: { actors: AppNotification['actor'][]; kind: NotificationKind }) {
+  const { colors } = useTheme();
+  const [first, second] = actors;
+  return (
+    <View style={styles.rowFaces}>
+      {second ? (
+        <>
+          <View style={styles.faceBack}>
+            <Face actor={second} size={PAIR} ring={colors.background} />
+          </View>
+          <View style={styles.faceFront}>
+            <Face actor={first!} size={PAIR} ring={colors.background} />
+          </View>
+        </>
+      ) : (
+        <Face actor={first!} size={FACES - 4} ring={colors.background} />
+      )}
+      <KindBadge kind={kind} />
+    </View>
+  );
+}
+
+/** La miniature de la publication, à droite : la photo, la vidéo, ou les premiers mots d'un texte. */
+function PostThumb({ post, uri }: { post: NotificationPost | null; uri: string | undefined }) {
+  const { colors } = useTheme();
+  if (!post) return null;
+  const frame = [styles.thumb, { backgroundColor: colors.surfaceSunken, borderColor: colors.border }];
+  if (post.media?.kind === 'image') {
+    return (
+      <View style={frame}>
+        <Image
+          source={uri ? { uri } : null}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={150}
+          cachePolicy="memory"
+        />
+      </View>
+    );
+  }
+  if (post.media?.kind === 'video') {
+    return (
+      <View style={[frame, styles.thumbCenter, { backgroundColor: tokens.color.dark.background }]}>
+        <VideoIcon size={20} color={tokens.color.dark.text} />
+      </View>
+    );
+  }
+  return (
+    <View style={[frame, styles.thumbText]}>
+      <Text variant="display" numberOfLines={3} style={[styles.thumbWords, { color: colors.text }]}>
+        {post.body}
+      </Text>
+    </View>
+  );
+}
+
+/** Une demande de lien, mise en relief tout en haut : on y répond sans quitter l'écran. */
+function RequestCard({ request, onProfile }: { request: IncomingRequest; onProfile: () => void }) {
+  const { colors } = useTheme();
+  const act = usePersonAction();
+  const actor = {
+    id: request.from.id,
+    username: request.from.username,
+    displayName: request.from.display_name,
+    avatarPath: request.from.avatar_path,
+  };
+  const name = actor.displayName || actor.username;
+  return (
+    <View style={[styles.request, { backgroundColor: `${colors.accent}1A`, borderColor: colors.border }]}>
+      <Pressable
+        onPress={onProfile}
+        accessibilityRole="button"
+        accessibilityLabel={fr.notifications.text.link_request(name)}
+        style={({ pressed }) => [styles.requestWho, { opacity: pressed ? 0.7 : 1 }]}>
+        <View style={styles.requestFace}>
+          <Face actor={actor} size={REQUEST_FACE} ring={colors.background} />
+          <KindBadge kind="link_request" />
+        </View>
+        <Text variant="caption" style={styles.requestText}>
+          <Text variant="caption" style={{ fontFamily: fonts.bodySemibold }}>
+            {name}
+          </Text>{' '}
+          {fr.notifications.groupText.link_request}
+        </Text>
+      </Pressable>
+      <Button
+        label={fr.notifications.accept}
+        variant="accent"
+        loading={act.isPending}
+        onPress={() => act.mutate({ action: 'accept', personId: actor.id, requestId: request.id })}
+        style={styles.requestButton}
+      />
+    </View>
+  );
+}
+
+type RowProps = { group: NotificationGroup; thumbUri: string | undefined; now: Date; onOpen: () => void };
+
+/** Une ligne : qui, quoi, quand, l'extrait du dernier commentaire, et la miniature à droite. */
+function GroupRow({ group, thumbUri, now, onOpen }: RowProps) {
+  const { colors } = useTheme();
+  const { names, others } = actorNames(group.actors);
+  const excerpt = latestComment(group);
+  const sentence = groupSentence(group);
+  const strong = { fontFamily: fonts.bodySemibold, color: colors.text };
+
+  return (
+    <Pressable
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={[
+        group.fresh ? fr.notifications.isNew : null,
+        sentence,
+        excerpt ? fr.notifications.excerpt(excerpt.name, excerpt.body) : null,
+      ]
+        .filter(Boolean)
+        .join('. ')}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
+      {group.fresh ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
+      <Faces actors={group.actors} kind={group.kind} />
+      <View style={styles.rowText}>
+        <Text variant="caption" style={[styles.sentence, { color: colors.text }]}>
+          {names.map((name, index) => (
+            <Text key={index}>
+              {index > 0 ? (others > 0 ? ', ' : ` ${fr.notifications.and} `) : ''}
+              <Text style={strong}>{name}</Text>
+            </Text>
+          ))}
+          {others > 0 ? ` ${fr.notifications.andOthers(others)}` : ''} {groupAction(group)}
+          <Text style={{ color: colors.textMuted }}>
+            {' '}
+            ·{'\u00a0'}
+            {shortAgo(group.latest.createdAt, now)}
+          </Text>
+        </Text>
+        {excerpt ? (
+          <Text variant="caption" tone="muted" numberOfLines={group.actors.length > 1 ? 1 : 2}>
+            {group.actors.length > 1 ? (
+              <Text style={{ fontFamily: fonts.bodySemibold }}>{excerpt.name} : </Text>
+            ) : null}
+            « {excerpt.body} »
+          </Text>
+        ) : null}
+      </View>
+      <PostThumb post={group.latest.post} uri={thumbUri} />
+    </Pressable>
+  );
+}
+
 const SCENE_HEIGHT = 48;
-const BANDEAU = 150;
+// Le petit coin de grotte de la carte « Tu as tout vu ».
+const BANDEAU_W = 72;
+const BANDEAU_H = 44;
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -213,7 +315,6 @@ export default function NotificationsScreen() {
   // remontait d'un coup.
   const [pulled, setPulled] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [bandeauWidth, setBandeauWidth] = useState(0);
   const insets = useSafeAreaInsets();
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
@@ -227,8 +328,28 @@ export default function NotificationsScreen() {
   const all = useMemo(() => notifications.data ?? [], [notifications.data]);
   const empty = !notifications.isPending && !notifications.isError && all.length === 0;
   const people = useMemo(() => thoughtOfMeToday(all, new Date()), [all]);
-  const shown = filter === 'all' ? all : all.filter((item) => FILTER_KINDS[filter].includes(item.kind));
-  const pendingByActor = new Map((requests.data ?? []).map((request) => [request.from.id, request.id]));
+  // Les demandes de lien ont leur carte en haut : elles ne se répètent pas dans la liste.
+  const shown = all.filter(
+    (item) => item.kind !== 'link_request' && (filter === 'all' || FILTER_KINDS[filter].includes(item.kind)),
+  );
+  const pending = filter === 'all' || filter === 'tribe' ? (requests.data ?? []) : [];
+  const now = new Date();
+  const groups = groupNotifications(shown, now);
+  const items: Item[] = [];
+  for (const group of groups) {
+    const previous = items[items.length - 1];
+    const section = previous?.type === 'group' ? previous.group.section : previous?.section;
+    if (section !== group.section) items.push({ type: 'section', section: group.section });
+    items.push({ type: 'group', group });
+  }
+  const photoPaths = [
+    ...new Set(
+      groups.flatMap((group) =>
+        group.latest.post?.media?.kind === 'image' ? [group.latest.post.media.path] : [],
+      ),
+    ),
+  ].sort();
+  const thumbs = useMediaUrls(photoPaths);
 
   const openPerson = (id: string) => router.push({ pathname: '/personne/[id]', params: { id } });
   const open = (notification: AppNotification) => {
@@ -283,21 +404,24 @@ export default function NotificationsScreen() {
           ))}
         </ScrollView>
       ) : null}
-      {/* Tout est déjà vu : la tribu se repose autour du feu, au-dessus des anciennes notifications. */}
       {/* Tout est déjà vu : le décor de la grotte, en bandeau, au-dessus des anciennes notifications. */}
       {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? (
-        <View style={[styles.bandeau, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <View
-            style={styles.bandeauDecor}
-            onLayout={(event) => setBandeauWidth(Math.round(event.nativeEvent.layout.width))}>
-            <ArcheVide width={bandeauWidth} height={BANDEAU} variant="bandeau" />
+        // Même carte que « … a pensé à toi », en plus discret : un coin du décor de la grotte et un mot.
+        <View
+          accessible
+          accessibilityLabel={fr.notifications.caughtUp}
+          style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={[styles.bandeauDecor, { backgroundColor: colors.surfaceSunken }]}>
+            <ArcheVide width={BANDEAU_W} height={BANDEAU_H} variant="bandeau" />
           </View>
-          <View style={styles.bandeauTexte}>
-            <Text variant="bodyStrong">{fr.notifications.calmTitle}</Text>
-            <Text tone="muted">{fr.notifications.calmBody}</Text>
-          </View>
+          <Text variant="display" style={styles.bannerText}>
+            {fr.notifications.caughtUp}
+          </Text>
         </View>
       ) : null}
+      {pending.map((request) => (
+        <RequestCard key={request.id} request={request} onProfile={() => openPerson(request.from.id)} />
+      ))}
     </View>
   );
 
@@ -311,18 +435,24 @@ export default function NotificationsScreen() {
       {/* Aucune notification : la page entière devient le décor peint de la connexion. */}
       {empty ? <ArcheVide width={size.width} height={size.height} duo={corner.height > 0} /> : null}
       <FlatList
-        data={shown}
-        keyExtractor={(notification) => notification.id}
-        renderItem={({ item, index }) => (
-          <TimelineRow
-            notification={item}
-            first={index === 0}
-            last={index === shown.length - 1}
-            requestId={pendingByActor.get(item.actor.id) ?? null}
-            onOpen={() => open(item)}
-            onProfile={() => openPerson(item.actor.id)}
-          />
-        )}
+        data={items}
+        keyExtractor={(item) => (item.type === 'section' ? `section:${item.section}` : item.group.key)}
+        renderItem={({ item }) =>
+          item.type === 'section' ? (
+            <Text variant="bodyStrong" accessibilityRole="header" style={styles.section}>
+              {fr.notifications.sections[item.section]}
+            </Text>
+          ) : (
+            <GroupRow
+              group={item.group}
+              now={now}
+              thumbUri={
+                item.group.latest.post?.media ? thumbs.data?.[item.group.latest.post.media.path] : undefined
+              }
+              onOpen={() => open(item.group.latest)}
+            />
+          )
+        }
         ListHeaderComponent={header}
         contentContainerStyle={styles.list}
         contentInsetAdjustmentBehavior="never"
@@ -342,11 +472,11 @@ export default function NotificationsScreen() {
               <ErrorText message={fr.notifications.loadError} />
               <Button label={fr.common.retry} variant="secondary" onPress={() => void refetch()} />
             </View>
-          ) : all.length > 0 ? (
+          ) : all.length > 0 && pending.length === 0 ? (
             <Text tone="muted" style={styles.note}>
               {fr.notifications.filterEmpty}
             </Text>
-          ) : (
+          ) : all.length > 0 ? undefined : (
             <View style={styles.empty}>
               <Text style={[styles.emptyTitle, { color: colors.text }]}>{fr.notifications.calmTitle}</Text>
               <Text tone="muted" style={styles.emptyBody}>
@@ -388,25 +518,45 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     justifyContent: 'center',
   },
-  row: { flexDirection: 'row', gap: space[4], paddingBottom: space[5] },
-  rail: { position: 'absolute', left: MARK / 2 - 1, width: 2, borderRadius: 1 },
-  mark: {
-    width: MARK,
-    height: MARK,
-    borderRadius: MARK / 2,
+  section: { paddingTop: space[2], paddingBottom: space[3] },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingBottom: space[5] },
+  dot: { position: 'absolute', left: -13, top: 19, width: 8, height: 8, borderRadius: 4 },
+  rowFaces: { width: FACES, height: FACES },
+  faceBack: { position: 'absolute', left: 0, top: 0 },
+  faceFront: { position: 'absolute', right: 0, bottom: 0 },
+  badge: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowBody: { flex: 1, gap: space[2], paddingTop: 6 },
-  rowText: { gap: 2, minHeight: touchTarget - 14 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  action: { minHeight: 40, paddingHorizontal: space[4] },
+  rowText: { flex: 1, gap: 3, paddingTop: 2 },
+  sentence: { fontSize: 14.5, lineHeight: 20 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: radius.md, borderWidth: 1, overflow: 'hidden' },
+  thumbCenter: { alignItems: 'center', justifyContent: 'center' },
+  thumbText: { padding: 4, alignItems: 'center', justifyContent: 'center' },
+  thumbWords: { fontSize: 11, lineHeight: 12, textAlign: 'center' },
+  request: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    paddingVertical: space[2] + 2,
+    paddingHorizontal: space[3],
+    borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  requestWho: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  requestFace: { width: REQUEST_FACE + 4, height: REQUEST_FACE + 4 },
+  requestText: { flex: 1 },
+  requestButton: { minHeight: 36, paddingHorizontal: space[4] },
   note: { gap: space[4], paddingTop: space[6] },
   empty: { alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
-  emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30, textAlign: 'center' },
+  emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 21, lineHeight: 26, textAlign: 'center' },
   emptyBody: { textAlign: 'center', maxWidth: 320 },
-  bandeau: { borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden' },
-  bandeauDecor: { height: BANDEAU },
-  bandeauTexte: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3] },
+  bandeauDecor: { width: BANDEAU_W, height: BANDEAU_H, borderRadius: radius.md, overflow: 'hidden' },
 });

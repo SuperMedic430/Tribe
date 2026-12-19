@@ -3,7 +3,7 @@ import { boardColumns, boardTile } from '../board';
 
 const author = { id: 'a', username: 'marie', displayName: 'Marie', avatarPath: null };
 function post(id: string, body: string, media: Post['media'] = []): Post {
-  return { id, author, body, createdAt: '2026-12-16T00:00:00Z', media, likedByMe: false, hasComments: false };
+  return { id, author, body, createdAt: '2026-12-16T00:00:00Z', media, likedByMe: false, commentCount: 0 };
 }
 function image(width: number | null, height: number | null): Post['media'][number] {
   return { id: 'm', kind: 'image', path: 'p', width, height, durationSeconds: null };

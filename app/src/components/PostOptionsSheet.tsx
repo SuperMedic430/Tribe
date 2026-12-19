@@ -1,5 +1,5 @@
-import { useState, type ComponentType } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { EcrireIcon, SignalerIcon, type IconProps } from '@/brand/generated/icons';
@@ -8,9 +8,9 @@ import { useDeletePost, useEditPost, useReportPost } from '@/features/posts/hook
 import { bodyLength, MAX_BODY_LENGTH } from '@/features/posts/rules';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { iconSize, space, touchTarget, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 
-import { BottomSheet } from './BottomSheet';
+import { BottomSheet, SheetRow } from './BottomSheet';
 import { Button } from './Button';
 import { ErrorText } from './ErrorText';
 import { Text } from './Text';
@@ -124,9 +124,9 @@ function Options({ post, mine, onClose, onGone }: Omit<PostOptionsSheetProps, 'v
     <View style={styles.menu} accessibilityLabel={fr.post.options}>
       {mine ? (
         <>
-          <Row icon={EcrireIcon} label={editLabel} color={colors.text} onPress={() => setStep('edit')} />
+          <SheetRow icon={EcrireIcon} label={editLabel} color={colors.text} onPress={() => setStep('edit')} />
           <View style={[styles.rule, { backgroundColor: colors.border }]} />
-          <Row
+          <SheetRow
             icon={TrashIcon}
             label={fr.post.deleteAction}
             color={colors.accent}
@@ -134,7 +134,7 @@ function Options({ post, mine, onClose, onGone }: Omit<PostOptionsSheetProps, 'v
           />
         </>
       ) : (
-        <Row
+        <SheetRow
           icon={SignalerIcon}
           label={fr.post.report}
           color={colors.accent}
@@ -160,41 +160,8 @@ function TrashIcon({ size = 24, color }: IconProps) {
   );
 }
 
-function Row({
-  icon: Icon,
-  label,
-  color,
-  onPress,
-}: {
-  icon: ComponentType<IconProps>;
-  label: string;
-  color: string;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
-      <Icon size={iconSize.md} color={color} />
-      <Text variant="bodyStrong" style={{ color }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   menu: { paddingBottom: space[2] },
-  row: {
-    minHeight: touchTarget + space[2],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    paddingHorizontal: space[5],
-  },
   rule: { height: StyleSheet.hairlineWidth, marginHorizontal: space[5] },
   panel: { gap: space[3], paddingHorizontal: space[4], paddingBottom: space[2] },
 });
