@@ -10,9 +10,9 @@ Cette politique explique quels renseignements personnels on collecte, pourquoi, 
 
 ## 1. Qui est responsable de tes renseignements
 
-Tribu est un projet personnel et non commercial, exploité par **Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec)** (« Tribu », « nous »).
+Tribu est un projet personnel et non commercial, exploité par **Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec)** (« Tribu », « nous »).
 
-**Responsable de la protection des renseignements personnels** : Jean-Christophe, fondateur, confidentialite@matribuapp.com.
+**Responsable de la protection des renseignements personnels** : Jean-Christophe Roy, fondateur, confidentialite@matribuapp.com.
 
 Pour toute question sur cette politique ou sur tes renseignements, écris à cette adresse.
 
@@ -131,7 +131,7 @@ Si on modifie cette politique de façon importante, on t'en avise dans l'app ava
 
 ## 12. Nous joindre
 
-Jean-Christophe, fondateur de Tribu
+Jean-Christophe Roy, fondateur de Tribu
 Responsable de la protection des renseignements personnels
 confidentialite@matribuapp.com
 Soutien : soutien@matribuapp.com

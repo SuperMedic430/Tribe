@@ -17,7 +17,7 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **URL de soutien** | https://matribuapp.com/aide | |
 | **URL marketing** | https://matribuapp.com | |
 | **URL de confidentialité** | https://matribuapp.com/confidentialite | |
-| **Copyright** | © 2026 Jean-Christophe Roy (à son nom, même si l'app est publiée par le compte développeur de 9080-9351 Québec inc. ; décidé par JC le 2026-12-19) | |
+| **Copyright** | `2026 Jean-Christophe Roy` (Apple affiche le ©). À son nom même si l'app est publiée par le compte développeur de 9080-9351 Québec inc. (décidé par JC le 2026-12-19) ; concorde avec [LICENSE](../../LICENSE) et les conditions §5 et §12. | |
 
 Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 

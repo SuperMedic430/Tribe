@@ -35,11 +35,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tribu est un projet personnel et non commercial, exploité par Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec) (« Tribu », « nous »)."
+      "text": "Tribu est un projet personnel et non commercial, exploité par Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec) (« Tribu », « nous »)."
     },
     {
       "type": "p",
-      "text": "Responsable de la protection des renseignements personnels : Jean-Christophe, fondateur, confidentialite@matribuapp.com."
+      "text": "Responsable de la protection des renseignements personnels : Jean-Christophe Roy, fondateur, confidentialite@matribuapp.com."
     },
     {
       "type": "p",
@@ -395,7 +395,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Jean-Christophe, fondateur de Tribu Responsable de la protection des renseignements personnels confidentialite@matribuapp.com Soutien : soutien@matribuapp.com Site : matribuapp.com"
+      "text": "Jean-Christophe Roy, fondateur de Tribu Responsable de la protection des renseignements personnels confidentialite@matribuapp.com Soutien : soutien@matribuapp.com Site : matribuapp.com"
     }
   ],
   "conditions": [
@@ -409,11 +409,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Entrée en vigueur : 16 décembre 2026"
+      "text": "Entrée en vigueur : 16 décembre 2026 · Dernière mise à jour : 19 décembre 2026"
     },
     {
       "type": "p",
-      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et Jean-Christophe, fondateur de Tribu, à titre personnel (particulier résidant au Québec), qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
+      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec), qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
     },
     {
       "type": "heading",
@@ -498,6 +498,10 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     {
       "type": "p",
       "text": "Tes droits. Tu restes propriétaire de ce que tu publies. En publiant, tu autorises Tribu à le conserver et à l'afficher à ta tribu, comme décrit ci-dessous. Tribu ne vend pas, ne loue pas et n'exploite pas commercialement ton contenu ni tes renseignements. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu dans le but unique de le montrer aux personnes que tu as choisies (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle."
+    },
+    {
+      "type": "p",
+      "text": "Les droits sur Tribu. L'app Tribu, son code, son nom, son logo, ses icônes, ses illustrations et ses textes appartiennent à Jean-Christophe Roy (© 2026 Jean-Christophe Roy, tous droits réservés). Ces conditions te donnent seulement le droit personnel, gratuit, non exclusif et révocable d'utiliser l'app pour ton usage personnel. Tu ne peux pas copier, modifier, revendre ni réutiliser l'app ou ses éléments de marque sans autorisation écrite. Tes publications, elles, restent à toi, comme décrit ci-dessus."
     },
     {
       "type": "p",
@@ -705,7 +709,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Ces conditions sont conclues entre toi et Tribu, pas avec Apple ou Google. Apple et Google ne sont pas responsables de l'app ni de son contenu, et n'ont aucune obligation de soutien à son égard. Tu dois aussi respecter les conditions de l'App Store ou de Google Play. Apple et ses filiales sont des tiers bénéficiaires de ces conditions et peuvent les faire respecter à ton égard."
+      "text": "Ces conditions sont conclues entre toi et Tribu, pas avec Apple ou Google."
+    },
+    {
+      "type": "p",
+      "text": "Publication sur l'App Store. Sur l'App Store, Tribu est publiée par l'entremise du compte développeur Apple de 9080-9351 Québec inc., dont le nom peut apparaître comme vendeur. Cette société agit seulement comme distributeur technique : elle n'exploite pas Tribu, n'est pas partie à ces conditions et n'acquiert aucun droit sur l'app ni sur ton contenu. Ces conditions continuent de s'appliquer si l'app est un jour transférée à un autre compte développeur ou à une société créée pour l'exploiter ; on t'en avise alors dans l'app."
+    },
+    {
+      "type": "p",
+      "text": "Apple et Google ne sont pas responsables de l'app ni de son contenu, et n'ont aucune obligation de soutien à son égard. Tu dois aussi respecter les conditions de l'App Store ou de Google Play. Apple et ses filiales sont des tiers bénéficiaires de ces conditions et peuvent les faire respecter à ton égard."
     },
     {
       "type": "p",
@@ -737,7 +749,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Jean-Christophe, fondateur de Tribu Soutien : soutien@matribuapp.com Vie privée : confidentialite@matribuapp.com Site : matribuapp.com"
+      "text": "Jean-Christophe Roy, fondateur de Tribu Soutien : soutien@matribuapp.com Vie privée : confidentialite@matribuapp.com Site : matribuapp.com"
     }
   ]
 };
