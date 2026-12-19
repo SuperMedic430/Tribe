@@ -84,6 +84,8 @@ type MediaReviewProps = {
   /** Ajouter une photo. Absent pour une vidéo. */
   onAdd?: () => void;
   disabled: boolean;
+  /** Cache les vignettes pour laisser la place à la photo (clavier ouvert). */
+  compact?: boolean;
   /** Le rendu d'une vidéo (lecteur), à la taille donnée. */
   renderVideo: (item: DraftMedia, size: { width: number; height: number }) => ReactNode;
 };
@@ -97,6 +99,7 @@ export function MediaReview({
   onMove,
   onAdd,
   disabled,
+  compact = false,
   renderVideo,
 }: MediaReviewProps) {
   const { colors } = useTheme();
@@ -186,7 +189,7 @@ export function MediaReview({
         ) : null}
       </View>
 
-      {onMove ? (
+      {onMove && !compact ? (
         <Strip
           media={media}
           shown={shown}
