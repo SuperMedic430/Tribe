@@ -17,7 +17,7 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **URL de soutien** | https://matribuapp.com/aide | |
 | **URL marketing** | https://matribuapp.com | |
 | **URL de confidentialité** | https://matribuapp.com/confidentialite | |
-| **Copyright** | © 2026 Jean-Christophe | |
+| **Copyright** | © 2026 Jean-Christophe Roy (à son nom, même si l'app est publiée par le compte développeur de 9080-9351 Québec inc. ; décidé par JC le 2026-12-19) | |
 
 Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 
@@ -162,7 +162,7 @@ Notes (en anglais, la révision se fait en anglais) :
 
 ## Captures d'écran
 
-Générées par Claude à partir de l'app (données de démonstration), fichiers dans le projet : `tribe/app-store/captures/`.
+Générées par Claude à partir de l'app, avec les publications et photos du compte démo (choix de JC le 2026-12-19), fichiers dans le projet : `tribe/app-store/captures/`.
 
 | Format | Taille | Statut Apple |
 | --- | --- | --- |
