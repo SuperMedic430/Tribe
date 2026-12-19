@@ -61,6 +61,14 @@ select pg_temp.as_user('a'); select count(*) as a_voit_jaime_recus from likes;
 -- colonne protégée
 select pg_temp.expect_error($$update posts set removed_at = null$$,'permission denied');
 update posts set body = 'modifié', edited_at = now();
+-- modifier son texte : nettoyé, daté par la base, jamais vide sans média
+update posts set body = '  modifié encore  ' where author_id = auth.uid();
+select pg_temp.expect_true((select bool_and(body = 'modifié encore' and edited_at is not null) from posts where author_id = auth.uid()), 'le texte modifié est nettoyé et daté');
+select pg_temp.expect_error($$update posts set body = '   ' where author_id = auth.uid()$$,'post_empty');
+select pg_temp.as_user('b');
+update posts set body = 'pas à moi' where id = '10000000-0000-0000-0000-000000000001';
+select pg_temp.expect_true((select body = 'modifié encore' from posts where id = '10000000-0000-0000-0000-000000000001'), 'b ne modifie pas la publication de a');
+select pg_temp.as_user('a');
 -- santé
 select pg_temp.as_user('a'); select username, interactions from tribe_health() h join profiles p on p.id=h.member_id;
 -- signalements : seuil 2

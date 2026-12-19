@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -28,8 +28,9 @@ import {
 } from '@/features/posts/rules';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
+import { useKeyboardHeight } from '@/lib/keyboard';
 import { useStatusCorner } from '@/lib/status-corner';
-import { iconSize, space, touchTarget, useTheme } from '@/theme';
+import { fonts, fontSize, iconSize, radius, space, touchTarget, useTheme } from '@/theme';
 
 export default function ComposeScreen() {
   const params = useLocalSearchParams<{ type?: string }>();
@@ -89,7 +90,8 @@ function TextCompose() {
 
 /**
  * Une photo ou une vidéo : on tombe directement sur l'appareil photo, l'album est en bas à gauche.
- * Une fois la photo prise (ou choisie), on la voit en grand et on publie. Pas de légende : la photo suffit.
+ * Une fois la photo prise (ou choisie), on la voit en grand, on peut lui écrire une légende juste
+ * dessous (toujours visible, même sur l'iPhone Duo), et on publie.
  */
 function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
   const router = useRouter();
@@ -99,6 +101,8 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
   const [postId] = useState(() => randomUUID());
   const [mode, setMode] = useState<CaptureMode>(initialMode);
   const [media, setMedia] = useState<DraftMedia[]>([]);
+  const [caption, setCaption] = useState('');
+  const typing = useKeyboardHeight() > 0;
   const [stage, setStage] = useState<'camera' | 'review'>('camera');
   const [selected, setSelected] = useState(0);
   const [retakeSlot, setRetakeSlot] = useState<number | null>(null);
@@ -110,7 +114,7 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
   // Si la personne quitte l'écran sans publier, on efface ce qui avait déjà été envoyé.
   useEffect(() => discard, [discard]);
 
-  const problem = draftProblem(mode, '', media);
+  const problem = draftProblem(mode, caption, media);
   const busy = picking || publish.isPending;
 
   const addPhotos = (photos: Omit<DraftMedia, 'slot'>[]) => {
@@ -256,11 +260,13 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
         ? fr.compose.publishPhotos(media.length)
         : fr.compose.publish;
   const doPublish = () =>
-    publish.mutate({ postId, body: '', media }, { onSuccess: () => router.replace('/profil') });
+    publish.mutate({ postId, body: caption, media }, { onSuccess: () => router.replace('/profil') });
   const canPublish = problem === null && !busy;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={[styles.root, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -309,6 +315,8 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
           onMove={mode === 'photo' ? move : undefined}
           onAdd={mode === 'photo' ? addMore : undefined}
           disabled={busy}
+          // Pendant qu'on écrit la légende, la photo garde toute la place.
+          compact={typing}
           renderVideo={(item, size) => (
             <VideoPlayer
               key={item.uri}
@@ -333,7 +341,20 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
         />
       </View>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space[3] }]}>
+      <View style={[styles.footer, { paddingBottom: (typing ? 0 : insets.bottom) + space[3] }]}>
+        <View style={[styles.captionBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <TextInput
+            value={caption}
+            onChangeText={setCaption}
+            placeholder={fr.compose.captionPlaceholder}
+            placeholderTextColor={colors.textMuted}
+            selectionColor={colors.accent}
+            accessibilityLabel={fr.compose.captionLabel}
+            multiline
+            editable={!publish.isPending}
+            style={[styles.caption, webNoOutline, { color: colors.text }]}
+          />
+        </View>
         {picking ? (
           <Text tone="muted" variant="caption" accessibilityLiveRegion="polite">
             {fr.compose.preparing}
@@ -354,9 +375,12 @@ function MediaCompose({ initialMode }: { initialMode: CaptureMode }) {
           />
         ) : null}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
+
+// Sur le web (aperçu), le cadre du champ sert déjà d'indicateur de focus.
+const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 function CloseGlyph({ color }: { color: string }) {
   return (
@@ -380,4 +404,18 @@ const styles = StyleSheet.create({
   headerPublish: { minHeight: touchTarget, paddingHorizontal: space[4] },
   body: { flex: 1, paddingLeft: space[3] },
   footer: { paddingHorizontal: space[3], paddingTop: space[2], gap: space[2] },
+  // La légende : une ligne au repos, jusqu'à quatre quand on écrit.
+  captionBox: {
+    minHeight: touchTarget,
+    maxHeight: 104,
+    justifyContent: 'center',
+    paddingHorizontal: space[4],
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+  },
+  caption: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.md,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 6,
+  },
 });

@@ -176,6 +176,20 @@ export async function deletePost(post: Pick<Post, 'id' | 'media'>): Promise<void
   await discardUploads(post.media.map((item) => item.path));
 }
 
+/** Change le texte de ma publication (sa légende). La base refuse si ce n'est pas la mienne. */
+export async function updatePostBody(postId: string, body: string): Promise<string> {
+  const cleaned = cleanBody(body);
+  const { data, error } = await getSupabase()
+    .from('posts')
+    .update({ body: cleaned })
+    .eq('id', postId)
+    .select('id');
+  if (error) throw error;
+  // Aucune ligne touchée : la publication n'existe plus, ou n'est pas à moi.
+  if (data.length === 0) throw new Error('post_invalid');
+  return cleaned;
+}
+
 /** Signale une publication ou un commentaire. La base le cache aussitôt à la personne qui signale. */
 export async function reportContent(target: 'post' | 'comment', id: string): Promise<void> {
   const { error } = await getSupabase().rpc('report_content', { p_target_type: target, p_target_id: id });
