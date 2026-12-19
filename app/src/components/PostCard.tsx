@@ -24,7 +24,7 @@ import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
 import Svg, { Path } from 'react-native-svg';
 import type { Post } from '@/features/posts/api';
-import { formatPostDate, mediaAspectRatio } from '@/features/posts/display';
+import { formatAgo, mediaAspectRatio } from '@/features/posts/display';
 import { useMediaUrls, useToggleLike } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
@@ -158,7 +158,7 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
               {name}
             </Text>
             <Text variant="caption" tone="muted">
-              {formatPostDate(post.createdAt)}
+              {formatAgo(post.createdAt)}
             </Text>
           </View>
         </Pressable>

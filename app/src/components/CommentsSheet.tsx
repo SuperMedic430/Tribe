@@ -25,7 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSession } from '@/auth/SessionProvider';
 import type { Comment } from '@/features/posts/api';
-import { formatPostDate } from '@/features/posts/display';
+import { formatShortAgo } from '@/features/posts/display';
 import { useAddComment, useComments, useDeleteComment, useReportComment } from '@/features/posts/hooks';
 import { canComment, MAX_COMMENT_LENGTH } from '@/features/posts/rules';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
@@ -368,7 +368,7 @@ function CommentRow({
           <Text variant="bodyStrong">{name}</Text>
           {'  '}
           <Text variant="caption" tone="muted">
-            {formatPostDate(comment.createdAt)}
+            {formatShortAgo(comment.createdAt)}
           </Text>
         </Text>
         <Text>{comment.body}</Text>

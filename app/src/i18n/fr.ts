@@ -82,6 +82,9 @@ export const fr = {
     like: 'J’aime',
     unlike: 'Je n’aime plus',
     comment: 'Commenter',
+    copyLink: 'Copier le lien',
+    linkCopied: 'Lien copié',
+    copyFailed: 'Impossible de copier le lien.',
     seeCommentsCount: (count: number) =>
       count > 1 ? `Voir les ${count} commentaires` : 'Voir le commentaire',
     comments: 'Commentaires',
