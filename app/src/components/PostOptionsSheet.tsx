@@ -1,9 +1,11 @@
+import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { EcrireIcon, SignalerIcon, type IconProps } from '@/brand/generated/icons';
 import type { Post } from '@/features/posts/api';
+import { postLink } from '@/features/invite/link';
 import { useDeletePost, useEditPost, useReportPost } from '@/features/posts/hooks';
 import { bodyLength, MAX_BODY_LENGTH } from '@/features/posts/rules';
 import { fr } from '@/i18n/fr';
@@ -48,6 +50,18 @@ function Options({ post, mine, onClose, onGone }: Omit<PostOptionsSheetProps, 'v
   const edit = useEditPost();
   const remove = useDeletePost();
   const report = useReportPost();
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
+
+  // Copier le lien de la publication, le montrer un instant, puis refermer le panneau.
+  const copyLink = async () => {
+    try {
+      await Clipboard.setStringAsync(postLink(post.id));
+      setCopied('yes');
+      setTimeout(onClose, 700);
+    } catch {
+      setCopied('failed');
+    }
+  };
 
   const hasMedia = post.media.length > 0;
   const editLabel = !hasMedia ? fr.post.editText : post.body ? fr.post.editCaption : fr.post.addCaption;
@@ -122,6 +136,18 @@ function Options({ post, mine, onClose, onGone }: Omit<PostOptionsSheetProps, 'v
 
   return (
     <View style={styles.menu} accessibilityLabel={fr.post.options}>
+      <SheetRow
+        icon={LinkIcon}
+        label={copied === 'yes' ? fr.post.linkCopied : fr.post.copyLink}
+        color={colors.text}
+        onPress={() => void copyLink()}
+      />
+      {copied === 'failed' ? (
+        <View style={styles.panel}>
+          <ErrorText message={fr.post.copyFailed} />
+        </View>
+      ) : null}
+      <View style={[styles.rule, { backgroundColor: colors.border }]} />
       {mine ? (
         <>
           <SheetRow icon={EcrireIcon} label={editLabel} color={colors.text} onPress={() => setStep('edit')} />
@@ -142,6 +168,21 @@ function Options({ post, mine, onClose, onGone }: Omit<PostOptionsSheetProps, 'v
         />
       )}
     </View>
+  );
+}
+
+/** Deux maillons de chaîne au trait, de la même épaisseur que les icônes du kit. */
+function LinkIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+      <Path
+        d="M28 36 C24 32 24 26 28 22 L36 14 C40 10 46 10 50 14 C54 18 54 24 50 28 L46 32 M36 28 C40 32 40 38 36 42 L28 50 C24 54 18 54 14 50 C10 46 10 40 14 36 L18 32"
+        stroke={color}
+        strokeWidth={5.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
 

@@ -27,6 +27,14 @@ export function inviteLink(username: string, base: string = inviteBase()): strin
   return `${base}u/${encodeURIComponent(username)}`;
 }
 
+/**
+ * Le lien d'une publication : « …/publication/<id> ». Comme le lien d'invitation, il ne donne aucun
+ * droit : seules les personnes de la tribu de l'auteur peuvent voir la publication en l'ouvrant.
+ */
+export function postLink(postId: string, base: string = inviteBase()): string {
+  return `${base}publication/${encodeURIComponent(postId)}`;
+}
+
 /** Le nom d'utilisateur contenu dans un lien d'invitation, ou null si ce n'en est pas un. */
 export function parseInviteLink(link: string | null | undefined): string | null {
   if (!link) return null;
