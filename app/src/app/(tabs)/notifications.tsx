@@ -275,7 +275,11 @@ function GroupRow({ group, thumbUri, now, onOpen }: RowProps) {
             </Text>
           ))}
           {others > 0 ? ` ${fr.notifications.andOthers(others)}` : ''} {groupAction(group)}
-          <Text style={{ color: colors.textMuted }}> ·{'\u00a0'}{shortAgo(group.latest.createdAt, now)}</Text>
+          <Text style={{ color: colors.textMuted }}>
+            {' '}
+            ·{'\u00a0'}
+            {shortAgo(group.latest.createdAt, now)}
+          </Text>
         </Text>
         {excerpt ? (
           <Text variant="caption" tone="muted" numberOfLines={group.actors.length > 1 ? 1 : 2}>

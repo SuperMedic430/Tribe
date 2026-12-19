@@ -264,7 +264,13 @@ export const fr = {
     sections: { today: 'Aujourd’hui', week: 'Cette semaine', earlier: 'Plus tôt' },
     and: 'et',
     andOthers: (count: number) => (count > 1 ? `et ${count} autres` : 'et 1 autre'),
-    nouns: { photo: 'ta photo', photos: 'tes photos', video: 'ta vidéo', text: 'ton texte', post: 'ta publication' },
+    nouns: {
+      photo: 'ta photo',
+      photos: 'tes photos',
+      video: 'ta vidéo',
+      text: 'ton texte',
+      post: 'ta publication',
+    },
     groupText: {
       like: (plural: boolean, noun: string) => (plural ? `aiment ${noun}.` : `aime ${noun}.`),
       comment: (plural: boolean, noun: string) => (plural ? `ont commenté ${noun}.` : `a commenté ${noun}.`),

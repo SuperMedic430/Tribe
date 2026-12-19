@@ -63,11 +63,7 @@ describe('groupNotifications', () => {
 
   it('ne mêle pas les nouvelles et les déjà vues, ni deux sections', () => {
     const groups = groupNotifications(
-      [
-        notif({}),
-        notif({ read: true }),
-        notif({ read: true, createdAt: '2026-12-17T10:00:00' }),
-      ],
+      [notif({}), notif({ read: true }), notif({ read: true, createdAt: '2026-12-17T10:00:00' })],
       now,
     );
     expect(groups.map((group) => [group.fresh, group.section])).toEqual([
