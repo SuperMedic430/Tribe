@@ -9,16 +9,38 @@ export type AppNotification = {
   read: boolean;
   actor: { id: string; username: string; displayName: string; avatarPath: string | null };
   postId: string | null;
+  /** Ce dont on parle : de quoi montrer la miniature de la publication à droite. */
+  post: NotificationPost | null;
+  /** Le texte du commentaire laissé, pour en montrer un extrait. */
+  commentBody: string | null;
 };
 
-const PAGE_SIZE = 50;
+export type NotificationPost = {
+  body: string;
+  /** Le premier média de la publication, s'il y en a un. */
+  media: { kind: 'image' | 'video'; path: string } | null;
+};
+
+// Assez pour regrouper une vingtaine de commentaires sans perdre le reste de la semaine.
+const PAGE_SIZE = 150;
+
+type RawPost = {
+  body: string;
+  post_media: { kind: 'image' | 'video'; storage_path: string; position: number }[] | null;
+} | null;
+
+function asPost(post: RawPost): NotificationPost | null {
+  if (!post) return null;
+  const first = [...(post.post_media ?? [])].sort((a, b) => a.position - b.position)[0];
+  return { body: post.body, media: first ? { kind: first.kind, path: first.storage_path } : null };
+}
 
 /** Mes notifications, de la plus récente à la plus ancienne. La base ne rend que les miennes. */
 export async function fetchNotifications(): Promise<AppNotification[]> {
   const { data, error } = await getSupabase()
     .from('notifications')
     .select(
-      'id, kind, created_at, read_at, post_id, actor_id, actor:profiles!notifications_actor_id_fkey (username, display_name, avatar_path)',
+      'id, kind, created_at, read_at, post_id, actor_id, actor:profiles!notifications_actor_id_fkey (username, display_name, avatar_path), post:posts!notifications_post_id_fkey (body, post_media (kind, storage_path, position)), comment:comments!notifications_comment_id_fkey (body)',
     )
     .order('created_at', { ascending: false })
     .limit(PAGE_SIZE);
@@ -39,6 +61,8 @@ export async function fetchNotifications(): Promise<AppNotification[]> {
               avatarPath: row.actor.avatar_path,
             },
             postId: row.post_id,
+            post: asPost(row.post),
+            commentBody: row.comment?.body ?? null,
           },
         ]
       : [],
