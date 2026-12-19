@@ -1,17 +1,23 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  FlatList,
   Keyboard,
   Modal,
-  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
   TextInput,
   useWindowDimensions,
   View,
+  type FlatList as RNFlatList,
 } from 'react-native';
+import {
+  FlatList,
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+  type PanGesture,
+} from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   runOnJS,
@@ -26,9 +32,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/SessionProvider';
 import type { Comment } from '@/features/posts/api';
 import { formatShortAgo } from '@/features/posts/display';
-import { useAddComment, useComments, useDeleteComment, useReportComment } from '@/features/posts/hooks';
+import {
+  useAddComment,
+  useComments,
+  useDeleteComment,
+  useReportComment,
+  useToggleCommentLike,
+} from '@/features/posts/hooks';
 import { canComment, MAX_COMMENT_LENGTH } from '@/features/posts/rules';
 import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
+import { JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { fonts, fontSize, radius, space, touchTarget, useTheme } from '@/theme';
@@ -53,7 +66,9 @@ const OPEN_MS = 280;
 const CLOSE_MS = 220;
 // Glisser le panneau de plus de cette distance vers le bas (ou d'un geste vif) le ferme.
 const DISMISS_DISTANCE = 110;
-const DISMISS_VELOCITY = 0.9;
+const COMMENT_LIKE_ICON = 16;
+// Points par seconde.
+const DISMISS_VELOCITY = 900;
 
 /**
  * Les commentaires d'une publication, dans un panneau qui monte du bas de l'écran, comme sur
@@ -100,28 +115,39 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
     });
   }, [visible, reduceMotion, progress, drag, listAtTop]);
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        // Tout le panneau se tire vers le bas, pas seulement la poignée. On prend le geste avant
-        // ce qu'il contient (boutons, liste), mais seulement s'il descend nettement et que la liste est tout en haut.
-        onMoveShouldSetPanResponderCapture: (_, g) =>
-          listAtTop.get() && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.5,
-        onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_, g) => {
-          drag.set(Math.max(0, g.dy));
-        },
-        onPanResponderRelease: (_, g) => {
-          if (g.dy > DISMISS_DISTANCE || g.vy > DISMISS_VELOCITY) onClose();
-          else drag.set(withSpring(0, { damping: 20, stiffness: 220 }));
-        },
-        onPanResponderTerminate: () => {
-          drag.set(withSpring(0, { damping: 20, stiffness: 220 }));
-        },
-      }),
-    [drag, onClose, listAtTop],
-  );
+  // Le point du geste où la liste était tout en haut : le panneau suit le doigt à partir de là.
+  // -1 : pas encore (la liste défile d'abord jusqu'en haut).
+  const pullFrom = useSharedValue(-1);
+
+  // Le geste est reconnu par iOS lui-même (react-native-gesture-handler), en même temps que le
+  // défilement de la liste : on peut tirer le panneau de n'importe où, même par-dessus les
+  // commentaires, dès que la liste est tout en haut.
+  const pan = usePanGesture({
+    activeOffsetY: 8,
+    failOffsetX: [-24, 24],
+    onActivate: () => {
+      'worklet';
+      pullFrom.set(listAtTop.get() ? 0 : -1);
+    },
+    onUpdate: (event) => {
+      'worklet';
+      if (pullFrom.get() < 0) {
+        if (!listAtTop.get()) return;
+        pullFrom.set(event.translationY);
+      }
+      drag.set(Math.max(0, event.translationY - pullFrom.get()));
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const pulled = drag.get();
+      if (pulled > DISMISS_DISTANCE || (pulled > 12 && event.velocityY > DISMISS_VELOCITY)) {
+        runOnJS(onClose)();
+      } else {
+        drag.set(withSpring(0, { damping: 20, stiffness: 220 }));
+      }
+      pullFrom.set(-1);
+    },
+  });
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - progress.value) * (height + 40) + drag.value }],
@@ -137,51 +163,55 @@ export function CommentsSheet({ postId, postAuthorId, visible, onClose }: Commen
       animationType="none"
       statusBarTranslucent
       onRequestClose={onClose}>
-      {/* Un voile léger : la publication reste lisible derrière. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.fill,
-          { backgroundColor: scheme === 'dark' ? 'rgba(0, 0, 0, 0.45)' : 'rgba(31, 26, 23, 0.28)' },
-          backdropStyle,
-        ]}
-      />
-      <Pressable
-        style={styles.fill}
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel={fr.comments.close}
-      />
-      <Animated.View
-        accessibilityViewIsModal
-        {...pan.panHandlers}
-        style={[
-          styles.sheet,
-          {
-            height,
-            bottom: keyboard,
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-          sheetStyle,
-        ]}>
-        <View style={styles.grab}>
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <Text variant="heading" align="center" accessibilityRole="header">
-            {fr.comments.title}
-          </Text>
-        </View>
-        <View style={[styles.rule, { backgroundColor: colors.border }]} />
-        {shown ? (
-          <SheetBody
-            postId={postId}
-            postAuthorId={postAuthorId}
-            bottomInset={keyboard > 0 ? 0 : insets.bottom}
-            onLeave={onClose}
-            onAtTop={(atTop) => listAtTop.set(atTop)}
-          />
-        ) : null}
-      </Animated.View>
+      <GestureHandlerRootView style={styles.fill}>
+        {/* Un voile léger : la publication reste lisible derrière. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.fill,
+            { backgroundColor: scheme === 'dark' ? 'rgba(0, 0, 0, 0.45)' : 'rgba(31, 26, 23, 0.28)' },
+            backdropStyle,
+          ]}
+        />
+        <Pressable
+          style={styles.fill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={fr.comments.close}
+        />
+        <GestureDetector gesture={pan}>
+          <Animated.View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                height,
+                bottom: keyboard,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
+              sheetStyle,
+            ]}>
+            <View style={styles.grab}>
+              <View style={[styles.handle, { backgroundColor: colors.border }]} />
+              <Text variant="heading" align="center" accessibilityRole="header">
+                {fr.comments.title}
+              </Text>
+            </View>
+            <View style={[styles.rule, { backgroundColor: colors.border }]} />
+            {shown ? (
+              <SheetBody
+                postId={postId}
+                postAuthorId={postAuthorId}
+                bottomInset={keyboard > 0 ? 0 : insets.bottom}
+                onLeave={onClose}
+                onAtTop={(atTop) => listAtTop.set(atTop)}
+                sheetPan={pan}
+              />
+            ) : null}
+          </Animated.View>
+        </GestureDetector>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -193,12 +223,15 @@ function SheetBody({
   bottomInset,
   onLeave,
   onAtTop,
+  sheetPan,
 }: {
   postId: string;
   postAuthorId: string;
   bottomInset: number;
   onLeave: () => void;
   onAtTop: (atTop: boolean) => void;
+  /** Le geste qui tire le panneau : la liste défile en même temps que lui. */
+  sheetPan: PanGesture;
 }) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -212,8 +245,9 @@ function SheetBody({
   const add = useAddComment(postId);
   const remove = useDeleteComment(postId);
   const report = useReportComment(postId);
+  const like = useToggleCommentLike(postId);
   const [draft, setDraft] = useState('');
-  const list = useRef<FlatList<Comment>>(null);
+  const list = useRef<RNFlatList<Comment>>(null);
   const mine = postAuthorId === me;
 
   const openAuthor = (authorId: string) => {
@@ -244,6 +278,7 @@ function SheetBody({
     <View style={styles.body}>
       <FlatList
         ref={list}
+        simultaneousWith={sheetPan}
         style={styles.list}
         data={comments.data ?? []}
         keyExtractor={(comment) => comment.id}
@@ -282,6 +317,7 @@ function SheetBody({
             reporting={report.isPending}
             onReport={() => report.mutate(item.id)}
             onOpenAuthor={() => openAuthor(item.author.id)}
+            onToggleLike={() => like.mutate({ commentId: item.id, liked: !item.likedByMe })}
           />
         )}
       />
@@ -342,6 +378,7 @@ type CommentRowProps = {
   reporting: boolean;
   onReport: () => void;
   onOpenAuthor: () => void;
+  onToggleLike: () => void;
 };
 
 function CommentRow({
@@ -353,7 +390,9 @@ function CommentRow({
   reporting,
   onReport,
   onOpenAuthor,
+  onToggleLike,
 }: CommentRowProps) {
+  const { colors } = useTheme();
   // Deux touchers pour signaler : le premier demande confirmation.
   const [confirming, setConfirming] = useState(false);
   const avatar = useAvatarUrl(comment.author.avatarPath);
@@ -372,6 +411,11 @@ function CommentRow({
           </Text>
         </Text>
         <Text>{comment.body}</Text>
+        {comment.likedBy.length > 0 ? (
+          <Text variant="caption" tone="muted">
+            {fr.comments.likedBy(comment.likedBy)}
+          </Text>
+        ) : null}
         {canDelete || canReport ? (
           <View style={styles.commentFooter}>
             {canDelete ? (
@@ -403,6 +447,20 @@ function CommentRow({
           </View>
         ) : null}
       </View>
+      {/* Le cœur à droite, comme sur Instagram : sans compteur. */}
+      <Pressable
+        onPress={onToggleLike}
+        accessibilityRole="button"
+        accessibilityLabel={comment.likedByMe ? fr.comments.unlike(name) : fr.comments.like(name)}
+        accessibilityState={{ selected: comment.likedByMe }}
+        hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
+        style={styles.commentLike}>
+        {comment.likedByMe ? (
+          <JaimePleinIcon size={COMMENT_LIKE_ICON} color={colors.accent} />
+        ) : (
+          <JaimeIcon size={COMMENT_LIKE_ICON} color={colors.textMuted} />
+        )}
+      </Pressable>
     </View>
   );
 }
@@ -451,6 +509,13 @@ const styles = StyleSheet.create({
   commentBody: { flex: 1, gap: 2 },
   commentFooter: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   commentAction: { minHeight: 32, justifyContent: 'center' },
+  commentLike: {
+    width: 32,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 4,
+  },
   composer: {
     flexDirection: 'row',
     alignItems: 'center',

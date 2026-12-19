@@ -233,6 +233,14 @@ export const fr = {
     report: 'Signaler',
     reportConfirm: 'Confirmer le signalement',
     reportLabel: (name: string) => `Signaler le commentaire de ${name}`,
+    like: (name: string) => `Aimer le commentaire de ${name}`,
+    unlike: (name: string) => `Retirer mon J’aime du commentaire de ${name}`,
+    // Jamais de compteur : des noms seulement, et « d’autres » au-delà de trois.
+    likedBy: (names: string[]) => {
+      if (names.length === 1) return `Aimé par ${names[0]}`;
+      if (names.length <= 3) return `Aimé par ${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+      return `Aimé par ${names.slice(0, 3).join(', ')} et d’autres`;
+    },
     loadError: 'Impossible de charger les commentaires.',
   },
   invite: {

@@ -44,6 +44,13 @@ export type Comment = {
   body: string;
   createdAt: string;
   author: PostAuthor;
+  /** Vrai si J'AI aimé ce commentaire. */
+  likedByMe: boolean;
+  /**
+   * Qui a aimé ce commentaire, seulement s'il est de moi (la base ne montre ces J'aime qu'à
+   * l'auteur). Jamais de compteur pour les autres.
+   */
+  likedBy: string[];
 };
 
 /** Un fichier déjà envoyé, prêt à être rattaché à la publication. */
@@ -209,10 +216,12 @@ export async function setLike(postId: string, userId: string, liked: boolean): P
 }
 
 /** Les commentaires d'une publication, du plus ancien au plus récent. */
-export async function fetchComments(postId: string): Promise<Comment[]> {
+export async function fetchComments(postId: string, myId?: string): Promise<Comment[]> {
   const { data, error } = await getSupabase()
     .from('comments')
-    .select('id, body, created_at, author_id, profiles (username, display_name, avatar_path)')
+    .select(
+      'id, body, created_at, author_id, profiles!comments_author_id_fkey (username, display_name, avatar_path), comment_likes (user_id, created_at, profiles (username, display_name))',
+    )
     .eq('post_id', postId)
     .order('created_at', { ascending: true })
     .limit(200);
@@ -231,10 +240,42 @@ export async function fetchComments(postId: string): Promise<Comment[]> {
               displayName: row.profiles.display_name,
               avatarPath: row.profiles.avatar_path,
             },
+            ...commentLikes(row.comment_likes ?? [], myId),
           },
         ]
       : [],
   );
+}
+
+type CommentLikeRow = {
+  user_id: string;
+  created_at: string;
+  profiles: { username: string; display_name: string } | null;
+};
+
+/** Mon J'aime, et les noms de ceux qui ont aimé (la base ne les rend qu'à l'auteur du commentaire). */
+export function commentLikes(
+  rows: CommentLikeRow[],
+  myId: string | undefined,
+): Pick<Comment, 'likedByMe' | 'likedBy'> {
+  const others = rows
+    .filter((row) => row.user_id !== myId && row.profiles)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return {
+    likedByMe: rows.some((row) => row.user_id === myId),
+    likedBy: others.map((row) => row.profiles?.display_name || row.profiles?.username || ''),
+  };
+}
+
+export async function setCommentLike(commentId: string, userId: string, liked: boolean): Promise<void> {
+  const likes = getSupabase().from('comment_likes');
+  const { error } = liked
+    ? await likes.upsert(
+        { comment_id: commentId, user_id: userId },
+        { onConflict: 'comment_id,user_id', ignoreDuplicates: true },
+      )
+    : await likes.delete().eq('comment_id', commentId).eq('user_id', userId);
+  if (error) throw error;
 }
 
 export async function addComment(postId: string, userId: string, body: string): Promise<void> {

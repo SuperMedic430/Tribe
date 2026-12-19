@@ -173,6 +173,16 @@ select pg_temp.expect_error($$insert into likes (post_id, user_id) values ('2000
 select pg_temp.expect_error($$insert into comments (post_id, author_id, body) values ('20000000-0000-0000-0000-000000000001', auth.uid(), 'intrus')$$,'row-level security');
 select pg_temp.as_user('a');
 select pg_temp.expect_true((select count(*) = 1 from comments where post_id = '20000000-0000-0000-0000-000000000001'), 'a lit le commentaire de c');
+-- J'aime sur un commentaire : pas de compteur, l'auteur du commentaire voit qui l'a aimé
+select set_config('tribe.test_comment', (select id::text from comments where post_id = '20000000-0000-0000-0000-000000000001'), false);
+insert into comment_likes (comment_id, user_id) values (current_setting('tribe.test_comment')::uuid, auth.uid());
+select pg_temp.expect_error($$insert into comment_likes (comment_id, user_id) values (current_setting('tribe.test_comment')::uuid, '00000000-0000-0000-0000-00000000000d')$$,'row-level security');
+select pg_temp.as_user('c');
+select pg_temp.expect_true((select count(*) = 1 from comment_likes where user_id = '00000000-0000-0000-0000-00000000000a'), 'c voit que a a aimé son commentaire');
+select pg_temp.as_user('d');
+select pg_temp.expect_true((select count(*) = 0 from comment_likes), 'd ne voit pas les J''aime des commentaires');
+select pg_temp.expect_error($$insert into comment_likes (comment_id, user_id) values (current_setting('tribe.test_comment')::uuid, auth.uid())$$,'row-level security');
+select pg_temp.as_user('a');
 delete from comments where post_id = '20000000-0000-0000-0000-000000000001';
 select pg_temp.expect_true((select not has_comments from list_posts(p_post => '20000000-0000-0000-0000-000000000001')), 'a retire un commentaire sous sa publication');
 select pg_temp.expect_true((select count(*) = 0 from notifications where kind = 'comment'), 'un commentaire supprimé retire sa notification');
