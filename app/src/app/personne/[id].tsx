@@ -1,16 +1,18 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MoiIcon } from '@/brand/generated/icons';
+import { MoiIcon, RetourIcon } from '@/brand/generated/icons';
+import { tokens } from '@/brand/generated/tokens';
 import { Avatar } from '@/components/Avatar';
 import { BackHeader } from '@/components/BackHeader';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
-import { PostGrid } from '@/components/PostGrid';
+import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
 import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
@@ -18,8 +20,12 @@ import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/ho
 import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { useStatusCorner } from '@/lib/status-corner';
-import { radius, space, useTheme } from '@/theme';
+import { fonts, radius, space, useTheme } from '@/theme';
+
+// Comme sur mon profil : l'image de fond en haut, la photo qui la chevauche, le nom à gauche.
+const AVATAR = 96;
+const COVER = 150;
+const ROUND = 44;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -45,12 +51,11 @@ export default function PersonScreen() {
   const relationship = useRelationship(id);
   const act = usePersonAction();
   const avatar = useAvatarUrl(person.data?.avatar_path);
+  const cover = useAvatarUrl(person.data?.cover_path);
   // Les publications ne sont visibles (et demandées) que pour un membre de ma tribu.
   const linked = relationship.data?.status === 'linked';
   const posts = usePostsBy(id, linked);
   const [confirming, setConfirming] = useState<'remove' | 'block' | null>(null);
-  // Coin d'état (iPhone Duo) : le nom reste centré, et à l'écart du coin.
-  const corner = useStatusCorner();
 
   const frame = (children: ReactNode) => (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -117,68 +122,111 @@ export default function PersonScreen() {
   const name = profile.display_name || profile.username;
   const statusLine = status === 'none' ? null : fr.person.status[status];
 
-  const header = (
-    <View style={styles.content}>
-      <View style={[styles.identity, { paddingHorizontal: corner.width }]}>
-        <Avatar uri={avatar.data} name={name} />
-        <Text variant="title" align="center">
+  const coverHeight = insets.top + COVER;
+  const top = (
+    <View>
+      <View style={[styles.cover, { height: coverHeight, backgroundColor: colors.surfaceSunken }]}>
+        {cover.data ? (
+          <Image
+            source={{ uri: cover.data }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={200}
+            cachePolicy="memory"
+            accessible={false}
+          />
+        ) : null}
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={fr.common.back}
+          hitSlop={6}
+          style={({ pressed }) => [
+            styles.round,
+            { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
+          ]}>
+          <RetourIcon size={22} color={tokens.color.dark.text} />
+        </Pressable>
+      </View>
+      <View style={styles.identity}>
+        <View style={[styles.avatarRing, { borderColor: colors.background }]}>
+          <Avatar uri={avatar.data} name={name} size={AVATAR} />
+        </View>
+        <Text variant="title" accessibilityRole="header" style={styles.name}>
           {name}
         </Text>
-        <Text tone="muted" align="center">
-          @{profile.username}
-        </Text>
+        <Text tone="muted">@{profile.username}</Text>
+        {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
       </View>
-      {profile.bio ? <Text align="center">{profile.bio}</Text> : null}
-      {statusLine ? (
-        <Text variant="bodyStrong" tone="accent" align="center" accessibilityLiveRegion="polite">
-          {statusLine}
-        </Text>
-      ) : null}
-
-      <ErrorText message={act.isError ? errorMessage(act.error) : null} />
-
-      {confirming ? (
-        <View style={[styles.confirm, { borderColor: colors.accent, backgroundColor: colors.surface }]}>
-          <Text variant="heading">
-            {confirming === 'remove' ? fr.person.confirm.removeTitle : fr.person.confirm.blockTitle}
-          </Text>
-          <Text>{confirming === 'remove' ? fr.person.confirm.removeBody : fr.person.confirm.blockBody}</Text>
-          <Button
-            label={confirming === 'remove' ? fr.person.confirm.yesRemove : fr.person.confirm.yesBlock}
-            variant="accent"
-            onPress={() => launch(confirming)}
-          />
-          <Button label={fr.common.cancel} variant="ghost" onPress={() => setConfirming(null)} />
-        </View>
-      ) : (
-        <View style={styles.actions}>
-          {actionsFor(status).map((action) => (
-            <Button
-              key={action}
-              label={fr.person.actions[action]}
-              variant={BUTTON_VARIANT[action]}
-              loading={act.isPending && act.variables?.action === action}
-              disabled={act.isPending}
-              onPress={() => press(action)}
-            />
-          ))}
-        </View>
-      )}
-
-      {status === 'linked' ? null : (
-        <View style={[styles.private, { borderColor: colors.border }]}>
-          <Text variant="bodyStrong" align="center">
-            {fr.person.privateTitle}
-          </Text>
-          <Text tone="muted" align="center">
-            {fr.person.privateBody}
-          </Text>
-        </View>
-      )}
     </View>
   );
 
-  if (!linked) return frame(<ScrollView contentContainerStyle={styles.page}>{header}</ScrollView>);
+  const header = (
+    <View>
+      {top}
+      <View style={styles.content}>
+        {statusLine ? (
+          <Text variant="bodyStrong" tone="accent" accessibilityLiveRegion="polite">
+            {statusLine}
+          </Text>
+        ) : null}
+
+        <ErrorText message={act.isError ? errorMessage(act.error) : null} />
+
+        {confirming ? (
+          <View style={[styles.confirm, { borderColor: colors.accent, backgroundColor: colors.surface }]}>
+            <Text variant="heading">
+              {confirming === 'remove' ? fr.person.confirm.removeTitle : fr.person.confirm.blockTitle}
+            </Text>
+            <Text>
+              {confirming === 'remove' ? fr.person.confirm.removeBody : fr.person.confirm.blockBody}
+            </Text>
+            <Button
+              label={confirming === 'remove' ? fr.person.confirm.yesRemove : fr.person.confirm.yesBlock}
+              variant="accent"
+              onPress={() => launch(confirming)}
+            />
+            <Button label={fr.common.cancel} variant="ghost" onPress={() => setConfirming(null)} />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            {actionsFor(status).map((action) => (
+              <Button
+                key={action}
+                label={fr.person.actions[action]}
+                variant={BUTTON_VARIANT[action]}
+                loading={act.isPending && act.variables?.action === action}
+                disabled={act.isPending}
+                onPress={() => press(action)}
+              />
+            ))}
+          </View>
+        )}
+
+        {status === 'linked' ? null : (
+          <View style={[styles.private, { borderColor: colors.border }]}>
+            <Text variant="bodyStrong" align="center">
+              {fr.person.privateTitle}
+            </Text>
+            <Text tone="muted" align="center">
+              {fr.person.privateBody}
+            </Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  if (!linked) {
+    return (
+      <ScrollView
+        style={[styles.root, { backgroundColor: colors.background }]}
+        contentContainerStyle={styles.alone}
+        contentInsetAdjustmentBehavior="never">
+        {header}
+      </ScrollView>
+    );
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -189,14 +237,8 @@ export default function PersonScreen() {
           router.push({ pathname: '/publications/[auteur]', params: { auteur: profile.id, depuis: post.id } })
         }
         onRefresh={() => void relationship.refetch()}
-        header={
-          <View>
-            <View style={styles.back}>
-              <BackHeader onBack={() => router.back()} />
-            </View>
-            {header}
-          </View>
-        }
+        headerUnderStatusBar
+        header={header}
         empty={
           <View style={styles.empty}>
             <EmptyState icon={MoiIcon} title={fr.person.noPostTitle} body={fr.person.noPostBody} />
@@ -209,11 +251,25 @@ export default function PersonScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: space[2], paddingTop: space[4], paddingBottom: space[6], gap: space[5] },
+  content: { paddingHorizontal: space[2], paddingTop: space[4], paddingBottom: space[6], gap: space[4] },
   page: { paddingHorizontal: space[5] },
-  back: { marginHorizontal: -space[4] },
+  // Sans grille (hors de ma tribu) : la même marge que la grille, pour une page identique.
+  alone: { paddingHorizontal: GRID_SIDE, paddingBottom: space[8] },
   empty: { minHeight: 260 },
-  identity: { alignItems: 'center', gap: space[2] },
+  cover: { marginHorizontal: -GRID_SIDE, overflow: 'hidden' },
+  round: {
+    position: 'absolute',
+    width: ROUND,
+    height: ROUND,
+    borderRadius: ROUND / 2,
+    backgroundColor: 'rgba(20,17,15,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
+  avatarRing: { alignSelf: 'flex-start', borderWidth: 3, borderRadius: AVATAR, marginBottom: space[2] },
+  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
+  bio: { marginTop: space[2] },
   actions: { gap: space[3] },
   confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },
   private: { gap: space[1], paddingTop: space[5], borderTopWidth: 1 },

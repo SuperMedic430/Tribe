@@ -41,6 +41,8 @@ export function useTopRightClearance(): number {
  * Hauteur maximale d'une photo ou d'une vidéo dans le fil : sur un écran presque carré, une image
  * verticale pleine largeur dépasserait l'écran. On la garde entière, mais moins haute.
  */
-export function maxMediaHeight(windowHeight: number): number {
-  return Math.round(windowHeight * 0.78);
+export function maxMediaHeight(windowHeight: number, duo = false): number {
+  // Écran extérieur de l'iPhone Duo : on doit voir le nom de l'auteur, la photo et J'aime en même
+  // temps, entre l'en-tête du fil et la barre d'onglets.
+  return Math.round(windowHeight * (duo ? 0.56 : 0.78));
 }
