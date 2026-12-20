@@ -16,7 +16,8 @@ import { Button } from './Button';
 import { ErrorText } from './ErrorText';
 import { Text } from './Text';
 
-const COLUMNS = 2;
+/** Deux colonnes sur un téléphone, trois sur un grand écran (Duo déplié, tablette). */
+const columnsFor = (width: number) => (width >= 700 ? 3 : 2);
 const GAP = space[2];
 /** La marge de côté de la grille : un en-tête pleine largeur la compense. */
 export const GRID_SIDE = space[3];
@@ -60,8 +61,9 @@ export function PostGrid({
   const posts = (query.data?.pages.flatMap((page) => page.posts) ?? []).filter((post) =>
     matchesFilter(post, filter),
   );
-  const column = Math.floor((width - SIDE * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
-  const columns = boardColumns(posts, column, COLUMNS, GAP);
+  const count = columnsFor(width);
+  const column = Math.floor((width - SIDE * 2 - GAP * (count - 1)) / count);
+  const columns = boardColumns(posts, column, count, GAP);
 
   const refresh = () => {
     onRefresh?.();
