@@ -29,8 +29,10 @@ import { fr } from '@/i18n/fr';
 import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-const AVATAR = 96;
-const COVER = 150;
+// JC (20 déc.) : moins d'espace perdu en haut. Image de fond plus basse, photo plus petite
+// avec le nom à côté (et non dessous).
+const AVATAR = 76;
+const COVER = 104;
 const ROUND = 44;
 
 type Tab = 'posts' | 'tribe';
@@ -59,7 +61,7 @@ function CoverButton({
 
 function Pencil({ color }: { color: string }) {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}>
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}>
       <Path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z" stroke={color} strokeWidth={2.4} strokeLinejoin="round" />
       <Path d="M13.5 6.5 L17.5 10.5" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
     </Svg>
@@ -192,22 +194,28 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.identity}>
-        <Pressable
-          onPress={editProfile}
-          accessibilityRole="button"
-          accessibilityLabel={fr.profile.edit}
-          style={styles.avatarWrap}>
-          <View style={[styles.avatarRing, { borderColor: colors.background }]}>
-            <Avatar uri={avatar.data} name={name} size={AVATAR} />
+        <View style={styles.identityRow}>
+          <Pressable
+            onPress={editProfile}
+            accessibilityRole="button"
+            accessibilityLabel={fr.profile.edit}
+            style={styles.avatarWrap}>
+            <View style={[styles.avatarRing, { borderColor: colors.background }]}>
+              <Avatar uri={avatar.data} name={name} size={AVATAR} />
+            </View>
+            <View style={[styles.pencil, { backgroundColor: colors.text, borderColor: colors.background }]}>
+              <Pencil color={colors.background} />
+            </View>
+          </Pressable>
+          <View style={styles.names}>
+            <Text variant="title" accessibilityRole="header" numberOfLines={2} style={styles.name}>
+              {name}
+            </Text>
+            <Text tone="muted" numberOfLines={1}>
+              @{profile.username}
+            </Text>
           </View>
-          <View style={[styles.pencil, { backgroundColor: colors.text, borderColor: colors.background }]}>
-            <Pencil color={colors.background} />
-          </View>
-        </Pressable>
-        <Text variant="title" accessibilityRole="header" style={styles.name}>
-          {name}
-        </Text>
-        <Text tone="muted">@{profile.username}</Text>
+        </View>
         {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
         <ErrorText message={coverError} />
       </View>
@@ -342,23 +350,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
-  avatarWrap: { width: AVATAR + 6, height: AVATAR + 6, marginBottom: space[2] },
+  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2 },
+  identityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
+  // Le nom commence juste sous l'image de fond, à droite de la photo.
+  names: { flex: 1, paddingTop: AVATAR / 2 + space[2], gap: 2 },
+  avatarWrap: { width: AVATAR + 6, height: AVATAR + 6 },
   avatarRing: { borderWidth: 3, borderRadius: AVATAR },
   pencil: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
+  name: { fontFamily: fonts.headingHeavy, fontSize: 22, lineHeight: 26 },
   bio: { marginTop: space[2] },
-  tabs: { flexDirection: 'row', marginTop: space[4], marginBottom: space[3], borderBottomWidth: 1 },
+  tabs: { flexDirection: 'row', marginTop: space[3], marginBottom: space[3], borderBottomWidth: 1 },
   tab: {
     flex: 1,
     minHeight: touchTarget + 2,

@@ -23,8 +23,9 @@ import { errorMessage } from '@/lib/errors';
 import { fonts, radius, space, useTheme } from '@/theme';
 
 // Comme sur mon profil : l'image de fond en haut, la photo qui la chevauche, le nom à gauche.
-const AVATAR = 96;
-const COVER = 150;
+// Même mise en page que mon profil : image de fond basse, photo avec le nom à côté.
+const AVATAR = 76;
+const COVER = 104;
 const ROUND = 44;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -149,13 +150,19 @@ export default function PersonScreen() {
         </Pressable>
       </View>
       <View style={styles.identity}>
-        <View style={[styles.avatarRing, { borderColor: colors.background }]}>
-          <Avatar uri={avatar.data} name={name} size={AVATAR} />
+        <View style={styles.identityRow}>
+          <View style={[styles.avatarRing, { borderColor: colors.background }]}>
+            <Avatar uri={avatar.data} name={name} size={AVATAR} />
+          </View>
+          <View style={styles.names}>
+            <Text variant="title" accessibilityRole="header" numberOfLines={2} style={styles.name}>
+              {name}
+            </Text>
+            <Text tone="muted" numberOfLines={1}>
+              @{profile.username}
+            </Text>
+          </View>
         </View>
-        <Text variant="title" accessibilityRole="header" style={styles.name}>
-          {name}
-        </Text>
-        <Text tone="muted">@{profile.username}</Text>
         {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
       </View>
     </View>
@@ -266,9 +273,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
-  avatarRing: { alignSelf: 'flex-start', borderWidth: 3, borderRadius: AVATAR, marginBottom: space[2] },
-  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
+  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2 },
+  identityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
+  names: { flex: 1, paddingTop: AVATAR / 2 + space[2], gap: 2 },
+  avatarRing: { borderWidth: 3, borderRadius: AVATAR },
+  name: { fontFamily: fonts.headingHeavy, fontSize: 22, lineHeight: 26 },
   bio: { marginTop: space[2] },
   actions: { gap: space[3] },
   confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },

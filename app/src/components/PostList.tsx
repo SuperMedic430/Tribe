@@ -38,6 +38,8 @@ type PostListProps = {
   onCaughtUp?: () => void;
   /** Pour ramener la liste tout en haut de l'extérieur. */
   listRef?: RefObject<FlatList<Post> | null>;
+  /** Où en est le défilement (en points depuis le haut). */
+  onScrollY?: (y: number) => void;
 };
 
 /** Une liste de publications, pleine largeur : tirer pour rafraîchir, et la suite se charge en descendant. */
@@ -52,6 +54,7 @@ export function PostList({
   seenUntil = null,
   onCaughtUp,
   listRef,
+  onScrollY,
 }: PostListProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -84,6 +87,8 @@ export function PostList({
       data={posts}
       keyExtractor={(post) => post.id}
       ref={listRef}
+      scrollEventThrottle={64}
+      onScroll={onScrollY ? (event) => onScrollY(event.nativeEvent.contentOffset.y) : undefined}
       renderItem={({ item, index }) => (
         <>
           {index === lineIndex ? <CaughtUpLine /> : null}
