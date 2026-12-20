@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
+import { PersonOptionsSheet, type QuietAction } from '@/components/PersonOptionsSheet';
 import { PROFILE_COVER, ProfileHead } from '@/components/ProfileHead';
 import { Text } from '@/components/Text';
 import { usePostsBy } from '@/features/posts/hooks';
@@ -20,7 +21,7 @@ import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
 import { useStatusCorner } from '@/lib/status-corner';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 // Comme sur mon profil : le même haut de page (ProfileHead).
 const ROUND = 44;
@@ -54,7 +55,9 @@ export default function PersonScreen() {
   // Les publications ne sont visibles (et demandées) que pour un membre de ma tribu.
   const linked = relationship.data?.status === 'linked';
   const posts = usePostsBy(id, linked);
-  const [confirming, setConfirming] = useState<'remove' | 'block' | null>(null);
+  // Retirer et Bloquer sont rangés derrière « ⋯ » (JC, 20 déc.). Le numéro change à chaque
+  // ouverture : le panneau repart toujours du menu.
+  const [options, setOptions] = useState({ open: false, turn: 0 });
 
   const frame = (children: ReactNode) => (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -82,15 +85,15 @@ export default function PersonScreen() {
   const profile = person.data;
   const { status, requestId } = relationship.data;
 
-  const launch = (action: PersonAction) => {
-    setConfirming(null);
-    act.mutate({ action, personId: id, requestId });
-  };
   const press = (action: PersonAction) => {
     act.reset();
-    if (action === 'remove' || action === 'block') setConfirming(action);
-    else launch(action);
+    act.mutate({ action, personId: id, requestId });
   };
+  const confirmQuiet = (action: QuietAction) =>
+    act.mutate(
+      { action, personId: id, requestId },
+      { onSuccess: () => setOptions((current) => ({ ...current, open: false })) },
+    );
 
   // Une personne bloquée m'est invisible : on ne montre que de quoi la débloquer.
   if (status === 'blocked') {
@@ -119,12 +122,21 @@ export default function PersonScreen() {
   }
 
   const name = profile.display_name || profile.username;
-  const statusLine = status === 'none' ? null : fr.person.status[status];
+  // Dans ma tribu, ses publications parlent d'elles-mêmes : pas de ligne d'état.
+  const statusLine = status === 'none' || status === 'linked' ? null : fr.person.status[status];
+  const all = actionsFor(status);
+  const quiet = all.filter((action): action is QuietAction => action === 'remove' || action === 'block');
+  const shown = all.filter((action) => action !== 'remove' && action !== 'block');
 
   const coverHeight = insets.top + PROFILE_COVER;
   // Sur l'iPhone Duo, le nom ne passe pas sous le coin de l'heure s'il est à sa hauteur.
   const nameTop = coverHeight - space[2] - 45;
-  const nameRight = space[3] + (nameTop < corner.height ? corner.width : 0);
+  // Le bouton « ⋯ » au bout du nom, en bas à droite de l'image de fond (comme l'appareil photo
+  // sur mon profil), décalé à gauche du coin de l'heure sur le Duo.
+  const moreTop = coverHeight - space[3] - ROUND;
+  const moreRight = space[3] + (moreTop < corner.height ? corner.width : 0);
+  const nameRight =
+    quiet.length > 0 ? moreRight + ROUND + space[2] : space[3] + (nameTop < corner.height ? corner.width : 0);
   const top = (
     <View>
       <ProfileHead
@@ -136,52 +148,74 @@ export default function PersonScreen() {
         avatarUri={avatar.data}
         nameRight={nameRight}
         coverButtons={
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel={fr.common.back}
-            hitSlop={6}
-            style={({ pressed }) => [
-              styles.round,
-              { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
-            ]}>
-            <RetourIcon size={22} color={tokens.color.dark.text} />
-          </Pressable>
+          <>
+            {quiet.length > 0 ? (
+              <Pressable
+                onPress={() => {
+                  act.reset();
+                  setOptions((current) => ({ open: true, turn: current.turn + 1 }));
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={fr.person.moreLabel(name)}
+                hitSlop={6}
+                style={({ pressed }) => [
+                  styles.round,
+                  styles.dots,
+                  { top: moreTop, right: moreRight, opacity: pressed ? 0.7 : 1 },
+                ]}>
+                {[0, 1, 2].map((dot) => (
+                  <View key={dot} style={styles.dot} />
+                ))}
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel={fr.common.back}
+              hitSlop={6}
+              style={({ pressed }) => [
+                styles.round,
+                { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
+              ]}>
+              <RetourIcon size={22} color={tokens.color.dark.text} />
+            </Pressable>
+          </>
         }
       />
     </View>
   );
 
+  const sheet = (
+    <PersonOptionsSheet
+      key={options.turn}
+      actions={quiet}
+      visible={options.open}
+      onClose={() => setOptions((current) => ({ ...current, open: false }))}
+      onConfirm={confirmQuiet}
+      pending={act.isPending}
+      error={act.isError ? errorMessage(act.error) : null}
+    />
+  );
+
+  // Dans ma tribu, rien entre son nom et ses publications, sauf une erreur à montrer.
+  const bare = linked && !(act.isError && !options.open);
+
   const header = (
     <View>
       {top}
-      <View style={styles.content}>
+      {sheet}
+      <View style={bare ? styles.bare : styles.content}>
         {statusLine ? (
           <Text variant="bodyStrong" tone="accent" accessibilityLiveRegion="polite">
             {statusLine}
           </Text>
         ) : null}
 
-        <ErrorText message={act.isError ? errorMessage(act.error) : null} />
+        <ErrorText message={act.isError && !options.open ? errorMessage(act.error) : null} />
 
-        {confirming ? (
-          <View style={[styles.confirm, { borderColor: colors.accent, backgroundColor: colors.surface }]}>
-            <Text variant="heading">
-              {confirming === 'remove' ? fr.person.confirm.removeTitle : fr.person.confirm.blockTitle}
-            </Text>
-            <Text>
-              {confirming === 'remove' ? fr.person.confirm.removeBody : fr.person.confirm.blockBody}
-            </Text>
-            <Button
-              label={confirming === 'remove' ? fr.person.confirm.yesRemove : fr.person.confirm.yesBlock}
-              variant="accent"
-              onPress={() => launch(confirming)}
-            />
-            <Button label={fr.common.cancel} variant="ghost" onPress={() => setConfirming(null)} />
-          </View>
-        ) : (
+        {shown.length > 0 ? (
           <View style={styles.actions}>
-            {actionsFor(status).map((action) => (
+            {shown.map((action) => (
               <Button
                 key={action}
                 label={fr.person.actions[action]}
@@ -192,7 +226,7 @@ export default function PersonScreen() {
               />
             ))}
           </View>
-        )}
+        ) : null}
 
         {status === 'linked' ? null : (
           <View style={[styles.private, { borderColor: colors.border }]}>
@@ -257,6 +291,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actions: { gap: space[3] },
-  confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },
+  bare: { height: space[4] },
+  dots: { flexDirection: 'row', gap: 4 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: tokens.color.dark.text },
   private: { gap: space[1], paddingTop: space[5], borderTopWidth: 1 },
 });
