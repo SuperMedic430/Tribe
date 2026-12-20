@@ -19,6 +19,7 @@ import {
   discardUploads,
   fetchComments,
   fetchPost,
+  fetchPostLikers,
   fetchPosts,
   reportContent,
   setCommentLike,
@@ -111,6 +112,18 @@ function patchPost(queryClient: QueryClient, postId: string, change: (post: Post
   queryClient.setQueriesData<Post | null>({ queryKey: [...oneRoot, postId] }, (post) =>
     post ? change(post) : post,
   );
+}
+
+/** Qui a aimé MA publication (la base ne le dit qu'à l'auteur). Rien n'est demandé pour les autres. */
+export function usePostLikers(postId: string, mine: boolean) {
+  const { session } = useSession();
+  const myId = session?.user.id;
+  return useQuery({
+    queryKey: [...postsRoot, 'likers', postId],
+    queryFn: () => fetchPostLikers(postId, myId),
+    enabled: mine && Boolean(myId),
+    staleTime: 30_000,
+  });
 }
 
 /** J'aime ou je n'aime plus. L'écran change tout de suite ; il revient en arrière si la base refuse. */

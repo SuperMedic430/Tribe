@@ -8,6 +8,7 @@ import {
   fetchComments,
   fetchPost,
   fetchPosts,
+  likersFrom,
   reportContent,
   setLike,
   signedMediaUrls,
@@ -360,5 +361,25 @@ describe('commentLikes', () => {
       ),
     ).toEqual({ likedByMe: true, likedBy: ['bob', 'Alice'] });
     expect(commentLikes([], 'moi')).toEqual({ likedByMe: false, likedBy: [] });
+  });
+});
+
+describe('likersFrom', () => {
+  const profile = (name: string) => ({ username: name, display_name: name.toUpperCase(), avatar_path: null });
+
+  it('garde les personnes visibles, sans moi, dans l’ordre reçu', () => {
+    const rows = [
+      { user_id: 'b', profiles: profile('bea') },
+      { user_id: 'me', profiles: profile('moi') },
+      { user_id: 'x', profiles: null },
+      { user_id: 'a', profiles: profile('ali') },
+    ];
+    expect(likersFrom(rows, 'me').map((liker) => liker.id)).toEqual(['b', 'a']);
+    expect(likersFrom(rows, 'me')[0]).toEqual({
+      id: 'b',
+      username: 'bea',
+      displayName: 'BEA',
+      avatarPath: null,
+    });
   });
 });

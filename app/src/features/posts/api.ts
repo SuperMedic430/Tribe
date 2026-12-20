@@ -215,6 +215,45 @@ export async function setLike(postId: string, userId: string, liked: boolean): P
   if (error) throw error;
 }
 
+/** Quelqu'un qui a aimé une de mes publications. */
+export type Liker = { id: string; username: string; displayName: string; avatarPath: string | null };
+
+/**
+ * Qui a aimé une publication, du plus récent au plus ancien, sans moi. La base ne rend ces J'aime
+ * qu'à l'auteur de la publication : jamais de compteur, et rien pour les publications des autres.
+ */
+export async function fetchPostLikers(postId: string, myId?: string): Promise<Liker[]> {
+  const { data, error } = await getSupabase()
+    .from('likes')
+    .select('user_id, created_at, profiles (username, display_name, avatar_path)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return likersFrom(data, myId);
+}
+
+type LikerRow = {
+  user_id: string;
+  profiles: { username: string; display_name: string; avatar_path: string | null } | null;
+};
+
+/** Garde les personnes visibles (un profil bloqué revient vide), sans moi. */
+export function likersFrom(rows: LikerRow[], myId: string | undefined): Liker[] {
+  return rows.flatMap((row) =>
+    row.profiles && row.user_id !== myId
+      ? [
+          {
+            id: row.user_id,
+            username: row.profiles.username,
+            displayName: row.profiles.display_name,
+            avatarPath: row.profiles.avatar_path,
+          },
+        ]
+      : [],
+  );
+}
+
 /** Les commentaires d'une publication, du plus ancien au plus récent. */
 export async function fetchComments(postId: string, myId?: string): Promise<Comment[]> {
   const { data, error } = await getSupabase()
