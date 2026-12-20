@@ -1,30 +1,33 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MoiIcon, RetourIcon } from '@/brand/generated/icons';
+import { MoiIcon, PhotoIcon, RetourIcon, TexteIcon, VideoIcon } from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
 import { BackHeader } from '@/components/BackHeader';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { FireButton, FireHead, GrilleIcon, type FireFilter } from '@/components/FireHead';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { PersonOptionsSheet, type QuietAction } from '@/components/PersonOptionsSheet';
-import { PROFILE_COVER, ProfileHead } from '@/components/ProfileHead';
 import { Text } from '@/components/Text';
-import { usePostsBy } from '@/features/posts/hooks';
+import { usePostKinds, usePostsBy } from '@/features/posts/hooks';
+import type { PostFilter } from '@/features/posts/kinds';
 import { useAvatarUrl } from '@/features/profile/hooks';
-import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/hooks';
+import {
+  useLinkCount,
+  useMaxLinks,
+  usePerson,
+  usePersonAction,
+  useRelationship,
+} from '@/features/tribe/hooks';
 import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { useStatusCorner } from '@/lib/status-corner';
 import { space, useTheme } from '@/theme';
-
-// Comme sur mon profil : le même haut de page (ProfileHead).
-const ROUND = 44;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -42,7 +45,6 @@ export default function PersonScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const corner = useStatusCorner();
   const params = useLocalSearchParams<{ id: string }>();
   // L'identifiant vient de l'adresse de l'écran : on ne l'envoie à la base que s'il a la bonne forme.
   const id = typeof params.id === 'string' && UUID.test(params.id) ? params.id : undefined;
@@ -51,10 +53,13 @@ export default function PersonScreen() {
   const relationship = useRelationship(id);
   const act = usePersonAction();
   const avatar = useAvatarUrl(person.data?.avatar_path);
-  const cover = useAvatarUrl(person.data?.cover_path);
   // Les publications ne sont visibles (et demandées) que pour un membre de ma tribu.
   const linked = relationship.data?.status === 'linked';
   const posts = usePostsBy(id, linked);
+  const counts = usePostKinds(id, linked);
+  const tribeSize = useLinkCount(id);
+  const max = useMaxLinks();
+  const [filter, setFilter] = useState<PostFilter>('all');
   // Retirer et Bloquer sont rangés derrière « ⋯ » (JC, 20 déc.). Le numéro change à chaque
   // ouverture : le panneau repart toujours du menu.
   const [options, setOptions] = useState({ open: false, turn: 0 });
@@ -128,61 +133,68 @@ export default function PersonScreen() {
   const quiet = all.filter((action): action is QuietAction => action === 'remove' || action === 'block');
   const shown = all.filter((action) => action !== 'remove' && action !== 'block');
 
-  const coverHeight = insets.top + PROFILE_COVER;
-  // Sur l'iPhone Duo, le nom ne passe pas sous le coin de l'heure s'il est à sa hauteur.
-  const nameTop = coverHeight - space[2] - 45;
-  // Le bouton « ⋯ » au bout du nom, en bas à droite de l'image de fond (comme l'appareil photo
-  // sur mon profil), décalé à gauche du coin de l'heure sur le Duo.
-  const moreTop = coverHeight - space[3] - ROUND;
-  const moreRight = space[3] + (moreTop < corner.height ? corner.width : 0);
-  const nameRight =
-    quiet.length > 0 ? moreRight + ROUND + space[2] : space[3] + (nameTop < corner.height ? corner.width : 0);
+  const kindCounts = counts.data ?? { all: 0, photo: 0, video: 0, text: 0 };
+  const members = tribeSize.data ?? 0;
+  const filters: FireFilter<PostFilter>[] = [
+    {
+      key: 'all',
+      icon: GrilleIcon,
+      count: kindCounts.all,
+      label: fr.profile.filterLabel.all(kindCounts.all),
+    },
+    {
+      key: 'photo',
+      icon: PhotoIcon,
+      count: kindCounts.photo,
+      label: fr.profile.filterLabel.photo(kindCounts.photo),
+    },
+    {
+      key: 'video',
+      icon: VideoIcon,
+      count: kindCounts.video,
+      label: fr.profile.filterLabel.video(kindCounts.video),
+    },
+    {
+      key: 'text',
+      icon: TexteIcon,
+      count: kindCounts.text,
+      label: fr.profile.filterLabel.text(kindCounts.text),
+    },
+  ];
+
   const top = (
-    <View>
-      <ProfileHead
-        coverUri={cover.data}
-        coverHeight={coverHeight}
-        name={name}
-        username={profile.username}
-        bio={profile.bio}
-        avatarUri={avatar.data}
-        nameRight={nameRight}
-        coverButtons={
-          <>
-            {quiet.length > 0 ? (
-              <Pressable
-                onPress={() => {
-                  act.reset();
-                  setOptions((current) => ({ open: true, turn: current.turn + 1 }));
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={fr.person.moreLabel(name)}
-                hitSlop={6}
-                style={({ pressed }) => [
-                  styles.round,
-                  styles.dots,
-                  { top: moreTop, right: moreRight, opacity: pressed ? 0.7 : 1 },
-                ]}>
-                {[0, 1, 2].map((dot) => (
-                  <View key={dot} style={styles.dot} />
-                ))}
-              </Pressable>
-            ) : null}
-            <Pressable
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel={fr.common.back}
-              hitSlop={6}
-              style={({ pressed }) => [
-                styles.round,
-                { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
-              ]}>
-              <RetourIcon size={22} color={tokens.color.dark.text} />
-            </Pressable>
-          </>
-        }
-      />
-    </View>
+    <FireHead
+      name={name}
+      username={profile.username}
+      bio={profile.bio}
+      avatarUri={avatar.data}
+      members={members}
+      membersLabel={fr.profile.circleLabel(members, max)}
+      left={
+        <FireButton label={fr.common.back} onPress={() => router.back()}>
+          <RetourIcon size={22} color={tokens.color.dark.text} />
+        </FireButton>
+      }
+      right={
+        quiet.length > 0 ? (
+          <FireButton
+            label={fr.person.moreLabel(name)}
+            onPress={() => {
+              act.reset();
+              setOptions((current) => ({ open: true, turn: current.turn + 1 }));
+            }}>
+            <View style={styles.dots}>
+              {[0, 1, 2].map((dot) => (
+                <View key={dot} style={styles.dot} />
+              ))}
+            </View>
+          </FireButton>
+        ) : undefined
+      }
+      filters={linked ? filters : undefined}
+      active={filter}
+      onFilter={setFilter}
+    />
   );
 
   const sheet = (
@@ -261,13 +273,23 @@ export default function PersonScreen() {
         onOpen={(post) =>
           router.push({ pathname: '/publications/[auteur]', params: { auteur: profile.id, depuis: post.id } })
         }
-        onRefresh={() => void relationship.refetch()}
+        onRefresh={() => {
+          void relationship.refetch();
+          void counts.refetch();
+        }}
         headerUnderStatusBar
+        filter={filter}
         header={header}
         empty={
-          <View style={styles.empty}>
-            <EmptyState icon={MoiIcon} title={fr.person.noPostTitle} body={fr.person.noPostBody} />
-          </View>
+          filter === 'all' ? (
+            <View style={styles.empty}>
+              <EmptyState icon={MoiIcon} title={fr.person.noPostTitle} body={fr.person.noPostBody} />
+            </View>
+          ) : (
+            <Text tone="muted" align="center" style={styles.none}>
+              {fr.profile.filterEmpty[filter]}
+            </Text>
+          )
         }
       />
     </View>
@@ -281,17 +303,9 @@ const styles = StyleSheet.create({
   // Sans grille (hors de ma tribu) : la même marge que la grille, pour une page identique.
   alone: { paddingHorizontal: GRID_SIDE, paddingBottom: space[8] },
   empty: { minHeight: 260 },
-  round: {
-    position: 'absolute',
-    width: ROUND,
-    height: ROUND,
-    borderRadius: ROUND / 2,
-    backgroundColor: 'rgba(20,17,15,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   actions: { gap: space[3] },
-  bare: { height: space[4] },
+  bare: { height: 0 },
+  none: { paddingTop: space[6] },
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: tokens.color.dark.text },
   private: { gap: space[1], paddingTop: space[5], borderTopWidth: 1 },

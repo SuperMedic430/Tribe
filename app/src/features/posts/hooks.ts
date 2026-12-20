@@ -19,6 +19,7 @@ import {
   discardUploads,
   fetchComments,
   fetchPost,
+  fetchPostKinds,
   fetchPostLikers,
   fetchPosts,
   reportContent,
@@ -71,6 +72,15 @@ export function usePostCount(authorId: string | undefined) {
     queryKey: countKey(authorId),
     queryFn: () => countPosts(authorId as string),
     enabled: authorId !== undefined,
+  });
+}
+
+/** Combien de photos, de vidéos et de textes une personne a publiés (filtres rapides du profil). */
+export function usePostKinds(authorId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [...postsRoot, 'kinds', authorId],
+    queryFn: () => fetchPostKinds(authorId as string),
+    enabled: enabled && authorId !== undefined,
   });
 }
 

@@ -1,5 +1,6 @@
 import { getSupabase } from '@/lib/supabase';
 
+import { countKinds, type KindCounts } from './kinds';
 import { cleanBody, mediaContentType, mediaPath, type DraftMedia } from './rules';
 
 const POSTS_BUCKET = 'posts';
@@ -163,6 +164,17 @@ export async function fetchPosts({ authorId, postId, cursor }: PostQuery = {}): 
 }
 
 /** Combien de publications une personne a, parmi celles que j'ai le droit de voir. */
+/** Combien de publications de chaque type (photos, vidéos, textes) : les filtres rapides du profil. */
+export async function fetchPostKinds(authorId: string): Promise<KindCounts> {
+  const { data, error } = await getSupabase()
+    .from('posts')
+    .select('id, post_media (kind, position)')
+    .eq('author_id', authorId)
+    .limit(2000);
+  if (error) throw error;
+  return countKinds(data.map((row) => ({ media: row.post_media ?? [] })));
+}
+
 export async function countPosts(authorId: string): Promise<number> {
   const { count, error } = await getSupabase()
     .from('posts')

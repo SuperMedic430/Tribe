@@ -390,6 +390,22 @@ export const fr = {
       requests > 0
         ? `Ma tribu, ${count} ${count > 1 ? 'personnes' : 'personne'}, ${requests} ${requests > 1 ? 'demandes' : 'demande'} en attente`
         : `Ma tribu, ${count} ${count > 1 ? 'personnes' : 'personne'}`,
+    filterLabel: {
+      tribe: (count: number, requests: number) =>
+        requests > 0
+          ? `Ma tribu, ${count}, ${requests} ${requests > 1 ? 'demandes' : 'demande'} en attente`
+          : `Ma tribu, ${count}`,
+      all: (count: number) => `Toutes les publications, ${count}`,
+      photo: (count: number) => `Photos, ${count}`,
+      video: (count: number) => `Vidéos, ${count}`,
+      text: (count: number) => `Textes, ${count}`,
+    },
+    filterEmpty: {
+      photo: 'Aucune photo pour l’instant.',
+      video: 'Aucune vidéo pour l’instant.',
+      text: 'Aucun texte pour l’instant.',
+    },
+    circleLabel: (members: number, max: number) => `Tribu : ${members} sur ${max}`,
     changeCover: 'Changer l’image de fond',
     coverError: 'L’image n’a pas pu être enregistrée. Réessaie.',
     cropTitle: 'Ton image de fond',
