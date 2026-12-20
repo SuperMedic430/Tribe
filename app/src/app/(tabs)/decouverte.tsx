@@ -228,7 +228,8 @@ export default function DiscoverScreen() {
     0,
     Math.min(LIMIT_MAX, (Math.min(area.width - space[6], area.height - space[4]) - 8) / 2),
   );
-  const searchWidth = Math.round(limit * 1.0);
+  // JC (20 déc.) : de l'air entre la recherche et le premier anneau.
+  const searchWidth = Math.round(limit * 0.88);
   const onArea = (event: LayoutChangeEvent) => {
     const { width: w, height: h, y } = event.nativeEvent.layout;
     setArea({ width: w, height: h, top: y });
@@ -379,18 +380,7 @@ export default function DiscoverScreen() {
                   const member = members.data?.[index];
                   if (member) openPerson(member.id);
                 }}>
-                <View style={[styles.center, { width: searchWidth }]}>
-                  <Text
-                    variant="display"
-                    style={[styles.count, { textShadowColor: colors.background }]}
-                    accessibilityLabel={fr.tribe.count(count, max)}>
-                    {count}
-                    <Text variant="caption" tone="muted">
-                      {` ${fr.discover.of(max)}`}
-                    </Text>
-                  </Text>
-                  {searchBox(true)}
-                </View>
+                <View style={[styles.center, { width: searchWidth }]}>{searchBox(true)}</View>
               </TribeRing>
             ) : null}
           </View>
@@ -452,12 +442,6 @@ const styles = StyleSheet.create({
   tagline: { fontSize: fontSize.xl, lineHeight: fontSize.xl * 1.15 },
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   center: { alignItems: 'center', gap: space[2] },
-  count: {
-    fontSize: 30,
-    lineHeight: 34,
-    textShadowRadius: 10,
-    textShadowOffset: { width: 0, height: 0 },
-  },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
