@@ -8,6 +8,7 @@ import { tokens } from '@/brand/generated/tokens';
 import type { Post } from '@/features/posts/api';
 import { boardColumns, type BoardTile } from '@/features/posts/board';
 import { useMediaUrls, type PostListQuery } from '@/features/posts/hooks';
+import { matchesFilter, type PostFilter } from '@/features/posts/kinds';
 import { fr } from '@/i18n/fr';
 import { fontSize, iconSize, radius, space, useTheme } from '@/theme';
 
@@ -35,6 +36,8 @@ type PostGridProps = {
   onOpen: (post: Post) => void;
   /** Vrai quand l'en-tête dessine lui-même le haut de l'écran (une image de fond, par exemple). */
   headerUnderStatusBar?: boolean;
+  /** Filtre rapide du profil : seulement les photos, les vidéos ou les textes. */
+  filter?: PostFilter;
 };
 
 /**
@@ -49,11 +52,14 @@ export function PostGrid({
   onRefresh,
   onOpen,
   headerUnderStatusBar = false,
+  filter = 'all',
 }: PostGridProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const posts = query.data?.pages.flatMap((page) => page.posts) ?? [];
+  const posts = (query.data?.pages.flatMap((page) => page.posts) ?? []).filter((post) =>
+    matchesFilter(post, filter),
+  );
   const column = Math.floor((width - SIDE * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
   const columns = boardColumns(posts, column, COLUMNS, GAP);
 

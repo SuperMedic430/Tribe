@@ -39,6 +39,13 @@ export async function fetchRelationship(otherId: string): Promise<Relationship> 
   return { status, requestId: row?.request_id ?? null };
 }
 
+/** Combien de membres compte la tribu d'une personne (jamais qui : seulement le nombre). */
+export async function fetchLinkCount(userId: string): Promise<number> {
+  const { data, error } = await getSupabase().rpc('link_count', { p_user: userId });
+  if (error) throw error;
+  return data ?? 0;
+}
+
 export async function fetchMyTribe(): Promise<Profile[]> {
   const { data, error } = await getSupabase().rpc('my_tribe');
   if (error) throw error;

@@ -20,6 +20,7 @@ import {
   searchProfiles,
   sendLinkRequest,
   unblockUser,
+  fetchLinkCount,
 } from './api';
 import { quietMemberIds } from './health';
 import { canSearch, cleanSearch, type PersonAction } from './relationship';
@@ -65,6 +66,15 @@ export function useRelationship(id: string | undefined) {
     queryFn: () => fetchRelationship(id as string),
     enabled: id !== undefined,
     staleTime: 0,
+  });
+}
+
+/** Le nombre de membres de la tribu d'une personne : les points allumés autour de sa photo. */
+export function useLinkCount(userId: string | undefined) {
+  return useQuery({
+    queryKey: [...tribeRoot, 'count', userId],
+    queryFn: () => fetchLinkCount(userId as string),
+    enabled: userId !== undefined,
   });
 }
 

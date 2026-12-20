@@ -1,76 +1,44 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { InviterIcon, MoiIcon, PhotoIcon, ReglagesIcon, TribuIcon } from '@/brand/generated/icons';
+import {
+  InviterIcon,
+  MoiIcon,
+  PhotoIcon,
+  ReglagesIcon,
+  TexteIcon,
+  TribuIcon,
+  VideoIcon,
+} from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
-import { CoverCropper } from '@/components/CoverCropper';
-import { ErrorText } from '@/components/ErrorText';
+import { FireButton, FireHead, GrilleIcon, type FireFilter } from '@/components/FireHead';
 import { PersonRow } from '@/components/PersonRow';
-import { PROFILE_AVATAR, PROFILE_COVER, ProfileHead } from '@/components/ProfileHead';
 import { SettingsSheet } from '@/components/SettingsSheet';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
-import { usePostCount, usePostsBy } from '@/features/posts/hooks';
-import {
-  cropCover,
-  PhotoPermissionError,
-  pickCoverSource,
-  type CoverSource,
-} from '@/features/profile/avatar-image';
-import { useAvatarUrl, useMyProfile, useSaveCover } from '@/features/profile/hooks';
+import { usePostKinds, usePostsBy } from '@/features/posts/hooks';
+import type { PostFilter } from '@/features/posts/kinds';
+import { useAvatarUrl, useMyProfile } from '@/features/profile/hooks';
 import { useIncomingRequests, useMaxLinks, useMyTribe } from '@/features/tribe/hooks';
 import { fr } from '@/i18n/fr';
-import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-const ROUND = 44;
-
-type Tab = 'posts' | 'tribe';
-
-/** Un bouton rond posé sur l'image de fond : lisible sur une photo claire comme foncée. */
-function CoverButton({
-  label,
-  onPress,
-  children,
-}: {
-  label: string;
-  onPress: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={6}
-      style={({ pressed }) => [styles.round, { opacity: pressed ? 0.7 : 1 }]}>
-      {children}
-    </Pressable>
-  );
-}
+type Tab = 'tribe' | PostFilter;
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const corner = useStatusCorner();
   const { data: profile } = useMyProfile();
   const avatar = useAvatarUrl(profile?.avatar_path);
-  const cover = useAvatarUrl(profile?.cover_path);
-  const saveCover = useSaveCover();
   const posts = usePostsBy(profile?.id);
-  const postCount = usePostCount(profile?.id);
+  const kinds = usePostKinds(profile?.id);
   const members = useMyTribe();
   const requests = useIncomingRequests();
   const max = useMaxLinks();
-  const [tab, setTab] = useState<Tab>('posts');
-  const [coverError, setCoverError] = useState<string | null>(null);
-  const [coverSource, setCoverSource] = useState<CoverSource | null>(null);
-  const [cropping, setCropping] = useState(false);
+  const [tab, setTab] = useState<Tab>('all');
   // Le panneau des réglages. Le numéro change à chaque ouverture : il repart toujours du menu.
   const [settings, setSettings] = useState({ open: false, turn: 0 });
 
@@ -79,73 +47,23 @@ export default function ProfileScreen() {
   const name = profile.display_name || profile.username;
   const count = members.data?.length ?? 0;
   const pending = requests.data?.length ?? 0;
-  const published = postCount.data ?? 0;
+  const counts = kinds.data ?? { all: 0, photo: 0, video: 0, text: 0 };
 
-  const coverHeight = insets.top + PROFILE_COVER;
-  // Sur l'iPhone Duo, l'heure et le réseau occupent le coin en haut à droite : les boutons
-  // de l'image de fond se rangent juste à sa gauche tant qu'ils sont à sa hauteur.
-  const settingsTop = insets.top + space[2];
-  const photoTop = coverHeight - space[3] - ROUND;
-  const settingsRight = space[3] + corner.width;
-  const photoRight = space[3] + (photoTop < corner.height ? corner.width : 0);
-
-  const changeCover = async () => {
-    setCoverError(null);
-    try {
-      const source = await pickCoverSource();
-      if (source) setCoverSource(source);
-    } catch (error) {
-      setCoverError(
-        error instanceof PhotoPermissionError ? fr.editProfile.photoPermission : fr.profile.coverError,
-      );
-    }
-  };
-
-  // La personne a choisi son cadre : on découpe la photo, puis on l'enregistre.
-  const confirmCover = async (rect: Parameters<typeof cropCover>[1]) => {
-    if (!coverSource) return;
-    setCropping(true);
-    try {
-      const picked = await cropCover(coverSource, rect);
-      saveCover.mutate(
-        { profile, image: picked.data },
-        {
-          onSuccess: () => setCoverSource(null),
-          onError: () => {
-            setCoverSource(null);
-            setCoverError(fr.profile.coverError);
-          },
-          onSettled: () => setCropping(false),
-        },
-      );
-    } catch {
-      setCropping(false);
-      setCoverSource(null);
-      setCoverError(fr.profile.coverError);
-    }
-  };
-
-  const editProfile = () => router.push('/modifier-profil');
-
-  const tabButton = (key: Tab, label: string, accessibilityLabel: string, dot = false) => {
-    const active = tab === key;
-    return (
-      <Pressable
-        onPress={() => setTab(key)}
-        accessibilityRole="tab"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ selected: active }}
-        hitSlop={{ top: 6, bottom: 6 }}
-        style={[styles.tab, active && { backgroundColor: colors.surface }]}>
-        <Text
-          variant="bodyStrong"
-          style={[styles.tabLabel, { color: active ? colors.text : colors.textMuted }]}>
-          {label}
-        </Text>
-        {dot ? <View style={[styles.tabDot, { backgroundColor: colors.accent }]} /> : null}
-      </Pressable>
-    );
-  };
+  // JC (20 déc.) : des icônes claires plutôt que des mots, pour garder la bannière légère.
+  const filters: FireFilter<Tab>[] = [
+    {
+      key: 'tribe',
+      icon: TribuIcon,
+      count,
+      label: fr.profile.filterLabel.tribe(count, pending),
+      dot: pending > 0,
+      apart: true,
+    },
+    { key: 'all', icon: GrilleIcon, count: counts.all, label: fr.profile.filterLabel.all(counts.all) },
+    { key: 'photo', icon: PhotoIcon, count: counts.photo, label: fr.profile.filterLabel.photo(counts.photo) },
+    { key: 'video', icon: VideoIcon, count: counts.video, label: fr.profile.filterLabel.video(counts.video) },
+    { key: 'text', icon: TexteIcon, count: counts.text, label: fr.profile.filterLabel.text(counts.text) },
+  ];
 
   const header = (
     <View>
@@ -154,66 +72,33 @@ export default function ProfileScreen() {
         visible={settings.open}
         onClose={() => setSettings((current) => ({ ...current, open: false }))}
       />
-      <ProfileHead
-        coverUri={cover.data}
-        coverHeight={coverHeight}
+      <FireHead
         name={name}
         username={profile.username}
         bio={profile.bio}
         avatarUri={avatar.data}
-        onEditAvatar={editProfile}
+        members={count}
+        membersLabel={fr.profile.circleLabel(count, max)}
+        onEditAvatar={() => router.push('/modifier-profil')}
         editLabel={fr.profile.edit}
-        nameRight={photoRight + ROUND + space[2]}
-        coverButtons={
-          <>
-            <View style={[styles.coverButton, { top: settingsTop, right: settingsRight }]}>
-              <CoverButton
-                label={fr.profile.settings}
-                onPress={() => setSettings((turn) => ({ open: true, turn: turn.turn + 1 }))}>
-                <ReglagesIcon size={22} color={tokens.color.dark.text} />
-              </CoverButton>
-            </View>
-            <View style={[styles.coverButton, { top: photoTop, right: photoRight }]}>
-              <CoverButton label={fr.profile.changeCover} onPress={() => void changeCover()}>
-                <PhotoIcon size={22} color={tokens.color.dark.text} />
-              </CoverButton>
-            </View>
-          </>
+        right={
+          <FireButton
+            label={fr.profile.settings}
+            onPress={() => setSettings((turn) => ({ open: true, turn: turn.turn + 1 }))}>
+            <ReglagesIcon size={22} color={tokens.color.dark.text} />
+          </FireButton>
         }
+        filters={filters}
+        active={tab}
+        onFilter={setTab}
       />
-      <View style={styles.errorWrap}>
-        <ErrorText message={coverError} />
-      </View>
-      {coverSource ? (
-        <CoverCropper
-          source={coverSource}
-          frameHeight={coverHeight}
-          name={name}
-          username={profile.username}
-          avatarUri={avatar.data}
-          avatarSize={PROFILE_AVATAR}
-          saving={cropping}
-          onCancel={() => setCoverSource(null)}
-          onConfirm={(rect) => void confirmCover(rect)}
-        />
-      ) : null}
-
-      <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: colors.surfaceSunken }]}>
-        {tabButton('posts', fr.profile.tabPosts(published), fr.profile.postsLabel(published))}
-        {tabButton(
-          'tribe',
-          fr.profile.tabTribe(count),
-          fr.profile.tabTribeLabel(count, pending),
-          pending > 0,
-        )}
-      </View>
     </View>
   );
 
   const refreshAll = () => {
     void members.refetch();
     void requests.refetch();
-    void postCount.refetch();
+    void kinds.refetch();
   };
 
   if (tab === 'tribe') {
@@ -298,15 +183,22 @@ export default function ProfileScreen() {
       query={posts}
       header={header}
       headerUnderStatusBar
+      filter={tab}
       errorMessage={fr.post.loadError}
       onOpen={(post) =>
         router.push({ pathname: '/publications/[auteur]', params: { auteur: profile.id, depuis: post.id } })
       }
       onRefresh={refreshAll}
       empty={
-        <View style={styles.empty}>
-          <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
-        </View>
+        tab === 'all' ? (
+          <View style={styles.empty}>
+            <EmptyState icon={MoiIcon} title={fr.profile.emptyTitle} body={fr.profile.emptyBody} />
+          </View>
+        ) : (
+          <Text tone="muted" align="center" style={styles.none}>
+            {fr.profile.filterEmpty[tab]}
+          </Text>
+        )
       }
     />
   );
@@ -315,36 +207,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  coverButton: { position: 'absolute' },
-  round: {
-    width: ROUND,
-    height: ROUND,
-    borderRadius: ROUND / 2,
-    backgroundColor: 'rgba(20,17,15,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorWrap: { paddingHorizontal: space[2] },
-  // JC (20 déc.) : la bascule prenait trop de place. Une pastille mince à deux segments.
-  tabs: {
-    flexDirection: 'row',
-    marginTop: space[3],
-    marginBottom: space[2],
-    marginHorizontal: space[2],
-    padding: 3,
-    borderRadius: radius.pill,
-  },
-  tab: {
-    flex: 1,
-    height: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space[2],
-    borderRadius: radius.pill,
-  },
-  tabLabel: { fontSize: 14, lineHeight: 18 },
-  tabDot: { width: 8, height: 8, borderRadius: 4 },
   manage: {
     height: 30,
     paddingHorizontal: space[3],
@@ -367,5 +229,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   member: { paddingHorizontal: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  none: { paddingTop: space[6] },
   empty: { flex: 1, minHeight: 320, gap: space[4], paddingHorizontal: space[2] },
 });
