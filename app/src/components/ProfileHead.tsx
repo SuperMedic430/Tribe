@@ -48,7 +48,17 @@ export function CoverShade() {
 }
 
 /** Le nom et le @ en clair, en bas à gauche de l'image de fond, à droite de la photo. */
-export function CoverName({ name, username, left, right }: { name: string; username: string; left: number; right: number }) {
+export function CoverName({
+  name,
+  username,
+  left,
+  right,
+}: {
+  name: string;
+  username: string;
+  left: number;
+  right: number;
+}) {
   return (
     <View style={[styles.coverName, { left, right }]} pointerEvents="none">
       <Text
