@@ -21,10 +21,10 @@ export type Spot = { x: number; y: number; ring: number; radius: number };
 /** Tout se règle sur le rayon de la limite : 176 sur un iPhone ordinaire, environ 150 sur le Duo. */
 export function circleGeometry(limit: number): CircleGeometry {
   return {
-    first: limit * 0.62,
-    gap: limit * 0.08,
-    spacing: limit * 0.112,
-    figure: limit * 0.108,
+    first: limit * 0.7,
+    gap: limit * 0.07,
+    spacing: limit * 0.1,
+    figure: limit * 0.1,
     limit,
   };
 }

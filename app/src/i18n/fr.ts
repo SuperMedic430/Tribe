@@ -167,7 +167,6 @@ export const fr = {
     searchShort: 'Chercher…',
     cancelSearch: 'Annuler',
     myProfile: 'Mon profil',
-    of: (max: number) => `sur ${max}`,
     ringLabel: (members: number, max: number) =>
       members === 0
         ? `Ta tribu est vide pour l’instant. ${max} places t’attendent.`
