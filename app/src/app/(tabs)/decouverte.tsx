@@ -19,13 +19,7 @@ import Animated, { interpolate, useAnimatedStyle, useReducedMotion } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import {
-  ChercherIcon,
-  DecouverteIcon,
-  InviterIcon,
-  TribuIcon,
-  type IconProps,
-} from '@/brand/generated/icons';
+import { ChercherIcon, DecouverteIcon, type IconProps } from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -76,6 +70,28 @@ const PLUS_OVERHANG = 30;
 /** Hauteur du champ de recherche au centre du cercle. */
 const FIELD_HEIGHT = 56;
 
+/** Mon lien : deux maillons de chaîne enlacés, tout en couleur du texte. */
+function LienIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size} fill="none" accessible={false}>
+      <Path
+        d="M10.2 13.8 A4 4 0 0 0 16 14 L19.2 10.8 A4 4 0 0 0 13.4 5.2 L12 6.6"
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M13.8 10.2 A4 4 0 0 0 8 10 L4.8 13.2 A4 4 0 0 0 10.6 18.8 L12 17.4"
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 /** Un code QR stylisé, tout en couleur du texte. */
 function QrIcon({ size = 24, color }: IconProps) {
   return (
@@ -96,22 +112,31 @@ function QrIcon({ size = 24, color }: IconProps) {
 }
 
 type WayProps = {
-  icon: ComponentType<IconProps>;
+  icon?: ComponentType<IconProps>;
+  /** À la place de l'icône : un nombre (le nombre d'amis, sur Ma tribu). */
+  value?: number;
   title: string;
+  label?: string;
   onPress: () => void;
 };
 
 /** Une des trois façons d'ajouter quelqu'un : une pierre ronde, son nom dessous. */
-function Way({ icon: Icon, title, onPress }: WayProps) {
+function Way({ icon: Icon, value, title, label, onPress }: WayProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={label ?? title}
       style={({ pressed }) => [styles.way, { opacity: pressed ? 0.75 : 1 }]}>
       <View style={[styles.wayStone, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Icon size={26} color={colors.text} />
+        {value !== undefined ? (
+          <Text variant="display" style={[styles.count, { color: colors.text }]}>
+            {value}
+          </Text>
+        ) : Icon ? (
+          <Icon size={26} color={colors.text} />
+        ) : null}
       </View>
       <View style={[styles.wayLabel, { backgroundColor: `${colors.background}D9` }]}>
         <Text variant="caption" align="center" numberOfLines={1} style={{ fontFamily: fonts.bodySemibold }}>
@@ -356,7 +381,7 @@ export default function DiscoverScreen() {
   );
   // JC (20 déc.) : une recherche plus grosse au centre, qui s'élargit quand on cherche.
   const searchWidth = searching ? Math.min(area.width - space[8], 420) : Math.round(limit * 1.1);
-  const fieldTop = searching ? space[2] : area.height / 2 - FIELD_HEIGHT / 2 + space[4];
+  const fieldTop = searching ? space[2] : area.height / 2 - FIELD_HEIGHT / 2;
   const popupTop = fieldTop + FIELD_HEIGHT + space[2];
   // Les réponses s'arrêtent au-dessus du clavier (ou au bas de la page).
   const visibleBottom = keyboard > 0 ? windowHeight - keyboard - area.top : area.height;
@@ -535,18 +560,8 @@ export default function DiscoverScreen() {
               onPressMember={(index) => {
                 const member = members.data?.[index];
                 if (member) openPerson(member.id);
-              }}>
-              <Pressable
-                onPress={() => router.push('/ma-tribu')}
-                accessibilityRole="button"
-                accessibilityLabel={fr.tribe.count(count, max)}
-                hitSlop={8}
-                style={styles.count}>
-                <Text variant="display" style={[styles.countText, { textShadowColor: colors.background }]}>
-                  {count}
-                </Text>
-              </Pressable>
-            </TribeRing>
+              }}
+            />
           ) : null}
           {searching ? (
             <Pressable
@@ -578,9 +593,14 @@ export default function DiscoverScreen() {
           />
         ) : null}
         <View style={[styles.ways, { paddingBottom: PLUS_OVERHANG }]}>
-          <Way icon={InviterIcon} title={fr.discover.linkTitle} onPress={() => void shareLink()} />
+          <Way icon={LienIcon} title={fr.discover.linkTitle} onPress={() => void shareLink()} />
           <Way icon={QrIcon} title={fr.discover.qrTitle} onPress={() => router.push('/inviter')} />
-          <Way icon={TribuIcon} title={fr.discover.tribeTitle} onPress={() => router.push('/ma-tribu')} />
+          <Way
+            value={count}
+            title={fr.discover.tribeTitle}
+            label={`${fr.discover.tribeTitle}. ${fr.tribe.count(count, max)}`}
+            onPress={() => router.push('/ma-tribu')}
+          />
         </View>
         <ErrorText message={shareFailed ? fr.invite.failed : null} />
       </View>
@@ -597,13 +617,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34 },
   tagline: { fontSize: fontSize.xl, lineHeight: fontSize.xl * 1.15 },
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  count: { marginTop: -FIELD_HEIGHT - space[6] },
-  countText: {
-    fontSize: 40,
-    lineHeight: 46,
-    textShadowRadius: 10,
-    textShadowOffset: { width: 0, height: 0 },
-  },
+  count: { fontSize: 26, lineHeight: 30 },
   search: {
     position: 'absolute',
     height: FIELD_HEIGHT,
