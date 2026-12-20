@@ -69,7 +69,7 @@ Dans React Native : `react-native-svg` + `react-native-svg-transformer`, puis `i
 | `tribe-chercher.svg`     | Chercher              | Recherche                                                                  |
 | `tribe-photo.svg`        | Photo                 | Appareil de l’app                                                          |
 | `tribe-sante.svg`        | Santé de la tribu     | Liens qui s’éteignent                                                      |
-| `tribe-reglages.svg`     | Réglages              | Le cairn                                                                   |
+| `tribe-reglages.svg`     | Réglages              | Un vieil engrenage (dents taillées à la main, moyeu ocre)                  |
 | `tribe-signaler.svg`     | Signaler              | La tribu s’autogère                                                        |
 | `tribe-accueil.svg`      | Accueil               | La grotte, le fil                                                          |
 | `tribe-creer.svg`        | Créer                 | Photo, vidéo ou texte                                                      |
