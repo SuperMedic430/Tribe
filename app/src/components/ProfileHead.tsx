@@ -145,7 +145,8 @@ export function ProfileHead({
         {coverButtons}
       </View>
 
-      <View style={[styles.row, { marginTop: -ringed / 2 }]}>
+      {/* La rangée chevauche le bas de l'image de fond : elle laisse passer les touchers vers ses boutons. */}
+      <View style={[styles.row, { marginTop: -ringed / 2 }]} pointerEvents="box-none">
         {onEditAvatar ? (
           <Pressable
             onPress={onEditAvatar}
@@ -158,7 +159,7 @@ export function ProfileHead({
           <View style={{ width: ringed, height: ringed }}>{photo}</View>
         )}
         {bio ? (
-          <Text numberOfLines={3} style={[styles.bio, { paddingTop: ringed / 2 + space[1] }]}>
+          <Text numberOfLines={3} style={[styles.bio, { marginTop: ringed / 2 + space[1] }]}>
             {bio}
           </Text>
         ) : null}
