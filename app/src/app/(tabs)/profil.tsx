@@ -150,10 +150,11 @@ export default function ProfileScreen() {
         accessibilityRole="tab"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ selected: active }}
-        style={[styles.tab, { borderBottomColor: active ? colors.accent : 'transparent' }]}>
+        hitSlop={{ top: 6, bottom: 6 }}
+        style={[styles.tab, active && { backgroundColor: colors.surface }]}>
         <Text
-          variant={active ? 'bodyStrong' : 'body'}
-          style={{ color: active ? colors.text : colors.textMuted }}>
+          variant="bodyStrong"
+          style={[styles.tabLabel, { color: active ? colors.text : colors.textMuted }]}>
           {label}
         </Text>
         {dot ? <View style={[styles.tabDot, { backgroundColor: colors.accent }]} /> : null}
@@ -232,7 +233,7 @@ export default function ProfileScreen() {
         />
       ) : null}
 
-      <View accessibilityRole="tablist" style={[styles.tabs, { borderBottomColor: colors.border }]}>
+      <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: colors.surfaceSunken }]}>
         {tabButton('posts', fr.profile.tabPosts(published), fr.profile.postsLabel(published))}
         {tabButton(
           'tribe',
@@ -369,16 +370,25 @@ const styles = StyleSheet.create({
   },
   name: { fontFamily: fonts.headingHeavy, fontSize: 22, lineHeight: 26 },
   bio: { marginTop: space[2] },
-  tabs: { flexDirection: 'row', marginTop: space[3], marginBottom: space[3], borderBottomWidth: 1 },
+  // JC (20 déc.) : la bascule prenait trop de place. Une pastille mince à deux segments.
+  tabs: {
+    flexDirection: 'row',
+    marginTop: space[3],
+    marginBottom: space[2],
+    marginHorizontal: space[2],
+    padding: 3,
+    borderRadius: radius.pill,
+  },
   tab: {
     flex: 1,
-    minHeight: touchTarget + 2,
+    height: 32,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space[2],
-    borderBottomWidth: 3,
+    borderRadius: radius.pill,
   },
+  tabLabel: { fontSize: 14, lineHeight: 18 },
   tabDot: { width: 8, height: 8, borderRadius: 4 },
   tribeContent: { flexGrow: 1, paddingHorizontal: GRID_SIDE, paddingBottom: space[8] },
   tribeTop: { gap: space[3], paddingHorizontal: space[2], paddingBottom: space[2] },
