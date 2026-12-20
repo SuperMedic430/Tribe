@@ -1,18 +1,16 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InviterIcon, MoiIcon, PhotoIcon, ReglagesIcon, TribuIcon } from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
-import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { CoverCropper } from '@/components/CoverCropper';
 import { ErrorText } from '@/components/ErrorText';
 import { PersonRow } from '@/components/PersonRow';
+import { PROFILE_AVATAR, PROFILE_COVER, ProfileHead } from '@/components/ProfileHead';
 import { SettingsSheet } from '@/components/SettingsSheet';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
 import { Text } from '@/components/Text';
@@ -29,8 +27,6 @@ import { fr } from '@/i18n/fr';
 import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-const AVATAR = 96;
-const COVER = 150;
 const ROUND = 44;
 
 type Tab = 'posts' | 'tribe';
@@ -54,15 +50,6 @@ function CoverButton({
       style={({ pressed }) => [styles.round, { opacity: pressed ? 0.7 : 1 }]}>
       {children}
     </Pressable>
-  );
-}
-
-function Pencil({ color }: { color: string }) {
-  return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z" stroke={color} strokeWidth={2.4} strokeLinejoin="round" />
-      <Path d="M13.5 6.5 L17.5 10.5" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
-    </Svg>
   );
 }
 
@@ -94,7 +81,7 @@ export default function ProfileScreen() {
   const pending = requests.data?.length ?? 0;
   const published = postCount.data ?? 0;
 
-  const coverHeight = insets.top + COVER;
+  const coverHeight = insets.top + PROFILE_COVER;
   // Sur l'iPhone Duo, l'heure et le réseau occupent le coin en haut à droite : les boutons
   // de l'image de fond se rangent juste à sa gauche tant qu'ils sont à sa hauteur.
   const settingsTop = insets.top + space[2];
@@ -167,49 +154,34 @@ export default function ProfileScreen() {
         visible={settings.open}
         onClose={() => setSettings((current) => ({ ...current, open: false }))}
       />
-      <View style={[styles.cover, { height: coverHeight, backgroundColor: colors.surfaceSunken }]}>
-        {cover.data ? (
-          <Image
-            source={{ uri: cover.data }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            transition={200}
-            cachePolicy="memory"
-            accessible={false}
-          />
-        ) : null}
-        <View style={[styles.coverButton, { top: settingsTop, right: settingsRight }]}>
-          <CoverButton
-            label={fr.profile.settings}
-            onPress={() => setSettings((turn) => ({ open: true, turn: turn.turn + 1 }))}>
-            <ReglagesIcon size={22} color={tokens.color.dark.text} />
-          </CoverButton>
-        </View>
-        <View style={[styles.coverButton, { top: photoTop, right: photoRight }]}>
-          <CoverButton label={fr.profile.changeCover} onPress={() => void changeCover()}>
-            <PhotoIcon size={22} color={tokens.color.dark.text} />
-          </CoverButton>
-        </View>
-      </View>
-
-      <View style={styles.identity}>
-        <Pressable
-          onPress={editProfile}
-          accessibilityRole="button"
-          accessibilityLabel={fr.profile.edit}
-          style={styles.avatarWrap}>
-          <View style={[styles.avatarRing, { borderColor: colors.background }]}>
-            <Avatar uri={avatar.data} name={name} size={AVATAR} />
-          </View>
-          <View style={[styles.pencil, { backgroundColor: colors.text, borderColor: colors.background }]}>
-            <Pencil color={colors.background} />
-          </View>
-        </Pressable>
-        <Text variant="title" accessibilityRole="header" style={styles.name}>
-          {name}
-        </Text>
-        <Text tone="muted">@{profile.username}</Text>
-        {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+      <ProfileHead
+        coverUri={cover.data}
+        coverHeight={coverHeight}
+        name={name}
+        username={profile.username}
+        bio={profile.bio}
+        avatarUri={avatar.data}
+        onEditAvatar={editProfile}
+        editLabel={fr.profile.edit}
+        nameRight={photoRight + ROUND + space[2]}
+        coverButtons={
+          <>
+            <View style={[styles.coverButton, { top: settingsTop, right: settingsRight }]}>
+              <CoverButton
+                label={fr.profile.settings}
+                onPress={() => setSettings((turn) => ({ open: true, turn: turn.turn + 1 }))}>
+                <ReglagesIcon size={22} color={tokens.color.dark.text} />
+              </CoverButton>
+            </View>
+            <View style={[styles.coverButton, { top: photoTop, right: photoRight }]}>
+              <CoverButton label={fr.profile.changeCover} onPress={() => void changeCover()}>
+                <PhotoIcon size={22} color={tokens.color.dark.text} />
+              </CoverButton>
+            </View>
+          </>
+        }
+      />
+      <View style={styles.errorWrap}>
         <ErrorText message={coverError} />
       </View>
       {coverSource ? (
@@ -217,8 +189,9 @@ export default function ProfileScreen() {
           source={coverSource}
           frameHeight={coverHeight}
           name={name}
+          username={profile.username}
           avatarUri={avatar.data}
-          avatarSize={AVATAR}
+          avatarSize={PROFILE_AVATAR}
           saving={cropping}
           onCancel={() => setCoverSource(null)}
           onConfirm={(rect) => void confirmCover(rect)}
@@ -342,7 +315,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  cover: { marginHorizontal: -GRID_SIDE, overflow: 'hidden' },
   coverButton: { position: 'absolute' },
   round: {
     width: ROUND,
@@ -352,22 +324,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
-  avatarWrap: { width: AVATAR + 6, height: AVATAR + 6, marginBottom: space[2] },
-  avatarRing: { borderWidth: 3, borderRadius: AVATAR },
-  pencil: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
-  bio: { marginTop: space[2] },
+  errorWrap: { paddingHorizontal: space[2] },
   // JC (20 déc.) : la bascule prenait trop de place. Une pastille mince à deux segments.
   tabs: {
     flexDirection: 'row',
