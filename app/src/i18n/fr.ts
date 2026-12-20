@@ -156,7 +156,7 @@ export const fr = {
         ? 'Ta tribu est pleine.'
         : `Trouve les tiens. Il te reste ${left} ${left > 1 ? 'places' : 'place'}.`,
     linkTitle: 'Mon lien',
-    linkBody: 'Par texto ou courriel',
+    linkBody: 'Texto, courriel',
     qrTitle: 'Code QR',
     qrBody: 'Face à face',
     tribeTitle: 'Ma tribu',
@@ -164,6 +164,14 @@ export const fr = {
     sentTitle: 'Demandes envoyées',
     cancel: 'Annuler',
     sentAgo: (when: string) => `envoyée ${when}`,
+    searchShort: 'Chercher…',
+    cancelSearch: 'Annuler',
+    myProfile: 'Mon profil',
+    of: (max: number) => `sur ${max}`,
+    ringLabel: (members: number, max: number) =>
+      members === 0
+        ? `Ta tribu est vide pour l’instant. ${max} places t’attendent.`
+        : `Ta tribu : ${members} ${members > 1 ? 'personnes' : 'personne'} sur ${max}. Touche quelqu’un pour voir son profil.`,
   },
   tribe: {
     title: 'Ma tribu',
@@ -173,6 +181,7 @@ export const fr = {
     count: (members: number, max: number) => `${members} sur ${max}`,
     spotsLeft: (left: number) => (left > 1 ? `Il te reste ${left} places.` : `Il te reste ${left} place.`),
     full: 'Ta tribu est pleine. Retire quelqu’un pour faire de la place.',
+    fullShort: 'Ta tribu est pleine.',
     requestsTitle: 'Demandes reçues',
     membersTitle: 'Membres',
     healthTitle: 'Santé de la tribu',
