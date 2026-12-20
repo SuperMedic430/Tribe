@@ -29,10 +29,8 @@ import { fr } from '@/i18n/fr';
 import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-// JC (20 déc.) : moins d'espace perdu en haut. Image de fond plus basse, photo plus petite
-// avec le nom à côté (et non dessous).
-const AVATAR = 76;
-const COVER = 104;
+const AVATAR = 96;
+const COVER = 150;
 const ROUND = 44;
 
 type Tab = 'posts' | 'tribe';
@@ -61,7 +59,7 @@ function CoverButton({
 
 function Pencil({ color }: { color: string }) {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}>
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}>
       <Path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z" stroke={color} strokeWidth={2.4} strokeLinejoin="round" />
       <Path d="M13.5 6.5 L17.5 10.5" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
     </Svg>
@@ -195,28 +193,22 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.identity}>
-        <View style={styles.identityRow}>
-          <Pressable
-            onPress={editProfile}
-            accessibilityRole="button"
-            accessibilityLabel={fr.profile.edit}
-            style={styles.avatarWrap}>
-            <View style={[styles.avatarRing, { borderColor: colors.background }]}>
-              <Avatar uri={avatar.data} name={name} size={AVATAR} />
-            </View>
-            <View style={[styles.pencil, { backgroundColor: colors.text, borderColor: colors.background }]}>
-              <Pencil color={colors.background} />
-            </View>
-          </Pressable>
-          <View style={styles.names}>
-            <Text variant="title" accessibilityRole="header" numberOfLines={2} style={styles.name}>
-              {name}
-            </Text>
-            <Text tone="muted" numberOfLines={1}>
-              @{profile.username}
-            </Text>
+        <Pressable
+          onPress={editProfile}
+          accessibilityRole="button"
+          accessibilityLabel={fr.profile.edit}
+          style={styles.avatarWrap}>
+          <View style={[styles.avatarRing, { borderColor: colors.background }]}>
+            <Avatar uri={avatar.data} name={name} size={AVATAR} />
           </View>
-        </View>
+          <View style={[styles.pencil, { backgroundColor: colors.text, borderColor: colors.background }]}>
+            <Pencil color={colors.background} />
+          </View>
+        </Pressable>
+        <Text variant="title" accessibilityRole="header" style={styles.name}>
+          {name}
+        </Text>
+        <Text tone="muted">@{profile.username}</Text>
         {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
         <ErrorText message={coverError} />
       </View>
@@ -270,6 +262,20 @@ export default function ProfileScreen() {
                   />
                 </View>
                 <Text variant="caption">{fr.tribe.count(count, max)}</Text>
+                {/* JC (20 déc.) : « Gérer ma tribu » prenait toute la largeur. Une petite pastille à côté. */}
+                <Pressable
+                  onPress={() => router.push('/ma-tribu')}
+                  accessibilityRole="button"
+                  accessibilityLabel={fr.profile.seeAllTribe}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.manage,
+                    { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+                  ]}>
+                  <Text variant="caption" style={styles.manageLabel}>
+                    {fr.profile.manageTribe}
+                  </Text>
+                </Pressable>
               </View>
               {pending > 0 ? (
                 <Pressable
@@ -288,11 +294,6 @@ export default function ProfileScreen() {
                   </Text>
                 </Pressable>
               ) : null}
-              <Button
-                label={fr.profile.seeAllTribe}
-                variant="secondary"
-                onPress={() => router.push('/ma-tribu')}
-              />
             </View>
           </View>
         }
@@ -351,24 +352,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2 },
-  identityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
-  // Le nom commence juste sous l'image de fond, à droite de la photo.
-  names: { flex: 1, paddingTop: AVATAR / 2 + space[2], gap: 2 },
-  avatarWrap: { width: AVATAR + 6, height: AVATAR + 6 },
+  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
+  avatarWrap: { width: AVATAR + 6, height: AVATAR + 6, marginBottom: space[2] },
   avatarRing: { borderWidth: 3, borderRadius: AVATAR },
   pencil: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { fontFamily: fonts.headingHeavy, fontSize: 22, lineHeight: 26 },
+  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
   bio: { marginTop: space[2] },
   // JC (20 déc.) : la bascule prenait trop de place. Une pastille mince à deux segments.
   tabs: {
@@ -390,6 +388,14 @@ const styles = StyleSheet.create({
   },
   tabLabel: { fontSize: 14, lineHeight: 18 },
   tabDot: { width: 8, height: 8, borderRadius: 4 },
+  manage: {
+    height: 30,
+    paddingHorizontal: space[3],
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+  },
+  manageLabel: { fontFamily: fonts.bodySemibold },
   tribeContent: { flexGrow: 1, paddingHorizontal: GRID_SIDE, paddingBottom: space[8] },
   tribeTop: { gap: space[3], paddingHorizontal: space[2], paddingBottom: space[2] },
   gaugeRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },

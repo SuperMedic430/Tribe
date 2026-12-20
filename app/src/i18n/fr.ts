@@ -390,6 +390,7 @@ export const fr = {
       requests > 1 ? `${requests} demandes en attente` : '1 demande en attente',
     see: 'Voir',
     seeAllTribe: 'Gérer ma tribu',
+    manageTribe: 'Gérer',
   },
   editProfile: {
     title: 'Modifier mon profil',
