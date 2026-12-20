@@ -13,7 +13,6 @@ import {
   useWindowDimensions,
   View,
   type LayoutChangeEvent,
-  type ViewStyle,
 } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -59,8 +58,8 @@ const images = {
   avantNuit: require('../../../assets/grotte/avant-nuit.webp'),
 };
 const AVANT_RATIO = 519 / 1400;
-/** La paroi peinte est verticale (756 × 1344). */
-const PAROI_RATIO = 756 / 1344;
+/** Hauteur du voile clair sous le titre. */
+const TOP_SHADE = 180;
 /** Rayon du cercle de la limite sur un iPhone ordinaire (maquette 390 × 844). */
 const LIMIT_MAX = 176;
 /** Sur un grand écran, le cercle grandit un peu, jusqu'à cette taille. */
@@ -204,54 +203,12 @@ function Found({ person, onOpen }: { person: Profile; onOpen: () => void }) {
   );
 }
 
-/**
- * Une image répétée côte à côte, une sur deux en miroir : les bords se rejoignent sans couture.
- * Sert sur les écrans plus larges que l'image (Duo déplié, grands Android) pour ne pas l'étirer.
- */
-function MirrorTiles({
-  source,
-  tileWidth,
-  tileHeight,
-  width,
-  style,
-}: {
-  source: number;
-  tileWidth: number;
-  tileHeight: number;
-  width: number;
-  style?: ViewStyle;
-}) {
-  // Un nombre impair de tuiles garde l'original au centre.
-  const half = Math.max(0, Math.ceil((width / tileWidth - 1) / 2));
-  const tiles = Array.from({ length: half * 2 + 1 }, (_, i) => i - half);
-  return (
-    <View pointerEvents="none" style={[{ width, height: tileHeight, overflow: 'hidden' }, style]}>
-      {tiles.map((offset) => (
-        <Image
-          key={offset}
-          source={source}
-          contentFit="fill"
-          accessible={false}
-          style={{
-            position: 'absolute',
-            top: 0,
-            width: tileWidth + 1,
-            height: tileHeight,
-            left: width / 2 - tileWidth / 2 + offset * tileWidth,
-            transform: [{ scaleX: Math.abs(offset) % 2 === 1 ? -1 : 1 }],
-          }}
-        />
-      ))}
-    </View>
-  );
-}
-
 /** La paroi, la lueur de la torche qui vacille, l'ombre des bords et le haut éclairci pour le titre. */
 function Paroi({ dark, still, centerY }: { dark: boolean; still: boolean; centerY: number }) {
   const { colors } = useTheme();
+  // Taille réelle de la page, remesurée quand le Duo se déplie : les dégradés sont dessinés à cette
+  // taille (un Svg en « 100 % » garde sinon la taille de l'écran fermé et laisse un rectangle sombre).
   const [box, setBox] = useState({ width: 0, height: 0 });
-  // Plus large que la paroi (Duo déplié, grand Android) : on la répète en miroir au lieu de la grossir.
-  const wide = box.height > 0 && box.width / box.height > PAROI_RATIO;
   const flicker = useLoop(4500, still);
   const torch = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -267,43 +224,49 @@ function Paroi({ dark, still, centerY }: { dark: boolean; still: boolean; center
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
       onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-      {wide ? (
-        <MirrorTiles
-          source={dark ? images.paroiNuit : images.paroiJour}
-          tileWidth={box.height * PAROI_RATIO}
-          tileHeight={box.height}
+      {/* Une seule paroi, recadrée pour remplir l'écran, quel que soit son format. */}
+      <Image
+        source={dark ? images.paroiNuit : images.paroiJour}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        accessible={false}
+      />
+      {box.width > 0 ? (
+        <Animated.View style={[StyleSheet.absoluteFill, torch]}>
+          <Svg
+            key={`${box.width}x${box.height}`}
+            width={box.width}
+            height={box.height}
+            viewBox={`0 0 ${box.width} ${box.height}`}
+            accessible={false}>
+            <Defs>
+              <RadialGradient id="torche" cx="50%" cy={`${Math.round(centerY * 100)}%`} rx="75%" ry="50%">
+                <Stop offset="0" stopColor={light} stopOpacity={dark ? 0.3 : 0.45} />
+                <Stop offset="0.6" stopColor={light} stopOpacity={0} />
+                <Stop offset="1" stopColor={shade} stopOpacity={dark ? 0.62 : 0.16} />
+              </RadialGradient>
+            </Defs>
+            <Rect x="0" y="0" width={box.width} height={box.height} fill="url(#torche)" />
+          </Svg>
+        </Animated.View>
+      ) : null}
+      {box.width > 0 ? (
+        <Svg
+          key={`haut-${box.width}`}
+          style={styles.topShade}
           width={box.width}
-        />
-      ) : (
-        <Image
-          source={dark ? images.paroiNuit : images.paroiJour}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          accessible={false}
-        />
-      )}
-      <Animated.View style={[StyleSheet.absoluteFill, torch]}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" accessible={false}>
+          height={TOP_SHADE}
+          accessible={false}>
           <Defs>
-            <RadialGradient id="torche" cx="50%" cy={`${Math.round(centerY * 100)}%`} rx="75%" ry="50%">
-              <Stop offset="0" stopColor={light} stopOpacity={dark ? 0.3 : 0.45} />
-              <Stop offset="0.6" stopColor={light} stopOpacity={0} />
-              <Stop offset="1" stopColor={shade} stopOpacity={dark ? 0.62 : 0.16} />
-            </RadialGradient>
+            <LinearGradient id="haut" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.background} stopOpacity={0.95} />
+              <Stop offset="0.55" stopColor={colors.background} stopOpacity={0.7} />
+              <Stop offset="1" stopColor={colors.background} stopOpacity={0} />
+            </LinearGradient>
           </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#torche)" />
+          <Rect x="0" y="0" width={box.width} height={TOP_SHADE} fill="url(#haut)" />
         </Svg>
-      </Animated.View>
-      <Svg style={styles.topShade} width="100%" height="100%" preserveAspectRatio="none" accessible={false}>
-        <Defs>
-          <LinearGradient id="haut" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.background} stopOpacity={0.95} />
-            <Stop offset="0.55" stopColor={colors.background} stopOpacity={0.7} />
-            <Stop offset="1" stopColor={colors.background} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#haut)" />
-      </Svg>
+      ) : null}
     </View>
   );
 }
@@ -391,8 +354,8 @@ export default function DiscoverScreen() {
     setArea({ width: w, height: h, top: y });
   };
   const centerY = root > 0 && area.height > 0 ? (area.top + area.height / 2) / root : 0.45;
-  // Les roches du bas : jamais plus hautes qu'un cinquième de l'écran ; plus larges, on les répète en miroir.
-  const avantWidth = Math.min(width * 1.3, (windowHeight * 0.2) / AVANT_RATIO);
+  // Les roches du bas, entières (jamais recadrées en haut), et jamais plus hautes que 28 % de l'écran.
+  const avantWidth = Math.min(width * 1.3, (windowHeight * 0.28) / AVANT_RATIO);
 
   const searchBox = (
     <View
@@ -575,12 +538,14 @@ export default function DiscoverScreen() {
         </View>
 
         {/* Les roches de l'entrée de la grotte, sous les trois façons d'ajouter quelqu'un. */}
-        <MirrorTiles
+        <Image
           source={dark ? images.avantNuit : images.avant}
-          tileWidth={avantWidth}
-          tileHeight={avantWidth * AVANT_RATIO}
-          width={width}
-          style={styles.avant}
+          style={[
+            styles.avant,
+            { width: avantWidth, height: avantWidth * AVANT_RATIO, left: (width - avantWidth) / 2 },
+          ]}
+          contentFit="contain"
+          accessible={false}
         />
         {root > 0 ? (
           <Braises
@@ -611,7 +576,7 @@ export default function DiscoverScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
   flex: { flex: 1 },
-  topShade: { position: 'absolute', left: 0, right: 0, top: 0, height: 180 },
+  topShade: { position: 'absolute', left: 0, top: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingLeft: space[5] },
   me: { borderWidth: 2.5, borderRadius: 40, overflow: 'hidden' },
   title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34 },
@@ -645,7 +610,7 @@ const styles = StyleSheet.create({
   foundRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   pill: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: space[2] },
   note: { paddingTop: space[4] },
-  avant: { position: 'absolute', bottom: -space[6], left: 0 },
+  avant: { position: 'absolute', bottom: -space[6] },
   ways: {
     flexDirection: 'row',
     gap: space[2],
