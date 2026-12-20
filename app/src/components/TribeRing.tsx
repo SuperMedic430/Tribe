@@ -6,7 +6,13 @@ import { circleGeometry, placeTribe, spotAt } from '@/features/tribe/circle';
 import { pigments } from '@/theme';
 
 /** Les têtes changent de pigment d'un ami à l'autre, comme sur la paroi. */
-const HEADS = [pigments.braise, pigments.ocreJauneVif, pigments.ocreJaune, pigments.ocreRouge, pigments.terreDeSienne];
+const HEADS = [
+  pigments.braise,
+  pigments.ocreJauneVif,
+  pigments.ocreJaune,
+  pigments.ocreRouge,
+  pigments.terreDeSienne,
+];
 const BODY = 'M50 36 L50 76 M50 44 L6 68 M50 44 L94 68 M50 76 L32 112 M50 76 L68 112';
 
 type TribeRingProps = {

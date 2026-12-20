@@ -17,7 +17,13 @@ import Animated, { interpolate, useAnimatedStyle, useReducedMotion } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { ChercherIcon, DecouverteIcon, InviterIcon, TribuIcon, type IconProps } from '@/brand/generated/icons';
+import {
+  ChercherIcon,
+  DecouverteIcon,
+  InviterIcon,
+  TribuIcon,
+  type IconProps,
+} from '@/brand/generated/icons';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -68,7 +74,12 @@ function QrIcon({ size = 24, color }: IconProps) {
         stroke={color}
         strokeWidth={2.2}
       />
-      <Path d="M14 14 H16.5 M14 17.5 V21 M17.5 17.5 H21 M21 14 V15" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+      <Path
+        d="M14 14 H16.5 M14 17.5 V21 M17.5 17.5 H21 M21 14 V15"
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
@@ -109,7 +120,11 @@ function Paroi({ dark, still, centerY }: { dark: boolean; still: boolean; center
   const { colors } = useTheme();
   const flicker = useLoop(4500, still);
   const torch = useAnimatedStyle(() => ({
-    opacity: interpolate(flicker.value, [0, 0.18, 0.31, 0.47, 0.63, 0.8, 1], [0.85, 1, 0.78, 0.95, 0.82, 1, 0.85]),
+    opacity: interpolate(
+      flicker.value,
+      [0, 0.18, 0.31, 0.47, 0.63, 0.8, 1],
+      [0.85, 1, 0.78, 0.95, 0.82, 1, 0.85],
+    ),
   }));
   const light = dark ? '#E8965A' : '#FFECC8';
   const shade = dark ? '#080605' : '#785A3C';
@@ -209,7 +224,10 @@ export default function DiscoverScreen() {
   };
 
   // Le cercle prend toute la place entre l'en-tête et les trois façons, jusqu'à la taille de la maquette.
-  const limit = Math.max(0, Math.min(LIMIT_MAX, (Math.min(area.width - space[6], area.height - space[4]) - 8) / 2));
+  const limit = Math.max(
+    0,
+    Math.min(LIMIT_MAX, (Math.min(area.width - space[6], area.height - space[4]) - 8) / 2),
+  );
   const searchWidth = Math.round(limit * 1.0);
   const onArea = (event: LayoutChangeEvent) => {
     const { width: w, height: h, y } = event.nativeEvent.layout;
@@ -262,7 +280,9 @@ export default function DiscoverScreen() {
         <Text variant="title" accessibilityRole="header" style={styles.title}>
           {fr.discover.title}
         </Text>
-        <Text variant="display" style={[styles.tagline, { color: dark ? pigments.ocreJauneVif : pigments.terreDeSienne }]}>
+        <Text
+          variant="display"
+          style={[styles.tagline, { color: dark ? pigments.ocreJauneVif : pigments.terreDeSienne }]}>
           {left === 0 ? fr.tribe.fullShort : fr.tribe.spotsLeft(left)}
         </Text>
       </View>
@@ -270,7 +290,9 @@ export default function DiscoverScreen() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]} onLayout={(e) => setRoot(e.nativeEvent.layout.height)}>
+    <View
+      style={[styles.root, { backgroundColor: colors.background }]}
+      onLayout={(e) => setRoot(e.nativeEvent.layout.height)}>
       <Paroi dark={dark} still={still} centerY={centerY} />
 
       {searching ? (
@@ -278,7 +300,11 @@ export default function DiscoverScreen() {
           {header}
           <View style={styles.searchRow}>
             <View style={styles.flex}>{searchBox(false)}</View>
-            <Pressable onPress={stopSearching} accessibilityRole="button" style={styles.cancelSearch} hitSlop={8}>
+            <Pressable
+              onPress={stopSearching}
+              accessibilityRole="button"
+              style={styles.cancelSearch}
+              hitSlop={8}>
               <Text variant="bodyStrong" tone="accent">
                 {fr.discover.cancelSearch}
               </Text>
@@ -304,7 +330,9 @@ export default function DiscoverScreen() {
                         variant="secondary"
                         loading={act.isPending && act.variables?.requestId === request.id}
                         disabled={act.isPending}
-                        onPress={() => act.mutate({ action: 'cancel', personId: request.to.id, requestId: request.id })}
+                        onPress={() =>
+                          act.mutate({ action: 'cancel', personId: request.to.id, requestId: request.id })
+                        }
                         style={styles.cancel}
                       />
                     </View>
@@ -322,7 +350,11 @@ export default function DiscoverScreen() {
             ) : search.isError ? (
               <ErrorText message={fr.discover.searchError} />
             ) : results.length === 0 ? (
-              <EmptyState icon={DecouverteIcon} title={fr.discover.noResultTitle} body={fr.discover.noResultBody} />
+              <EmptyState
+                icon={DecouverteIcon}
+                title={fr.discover.noResultTitle}
+                body={fr.discover.noResultBody}
+              />
             ) : (
               <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 {results.map((person) => (
@@ -374,11 +406,28 @@ export default function DiscoverScreen() {
             accessible={false}
           />
           {root > 0 ? (
-            <Braises x={width / 2} y={root} largeur={Math.round(width * 0.9)} nombre={8} montee={root * 0.5} arret={still} />
+            <Braises
+              x={width / 2}
+              y={root}
+              largeur={Math.round(width * 0.9)}
+              nombre={8}
+              montee={root * 0.5}
+              arret={still}
+            />
           ) : null}
           <View style={[styles.ways, { paddingBottom: PLUS_OVERHANG }]}>
-            <Way icon={InviterIcon} title={fr.discover.linkTitle} body={fr.discover.linkBody} onPress={() => void shareLink()} />
-            <Way icon={QrIcon} title={fr.discover.qrTitle} body={fr.discover.qrBody} onPress={() => router.push('/inviter')} />
+            <Way
+              icon={InviterIcon}
+              title={fr.discover.linkTitle}
+              body={fr.discover.linkBody}
+              onPress={() => void shareLink()}
+            />
+            <Way
+              icon={QrIcon}
+              title={fr.discover.qrTitle}
+              body={fr.discover.qrBody}
+              onPress={() => router.push('/inviter')}
+            />
             <Way
               icon={TribuIcon}
               title={fr.discover.tribeTitle}
