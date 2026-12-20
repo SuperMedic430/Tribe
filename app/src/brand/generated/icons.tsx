@@ -77,7 +77,7 @@ export function EcrireIcon({ size = 24, color, label }: IconProps) {
 export function InviterIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Circle cx="28" cy="36" r="22" stroke={color} strokeWidth="4.5" fill="none" /><G transform="translate(28 40) scale(0.95)"><Circle cx="0" cy="-17" r="4.5" fill="#A0452E" /><Path d="M-11 -6 C-4 -8 4 -8 11 -6 M0 -6 L0 13" stroke={color} strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" fill="none" /></G><Circle cx="50" cy="14" r="11" fill="#A0452E" /><Path d="M50 8.5 L50 19.5 M44.5 14 L55.5 14" stroke="#FFF8EE" strokeWidth="4" strokeLinecap="round" fill="none" /></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Circle cx="27" cy="37" r="23" fill="#A0452E" /><G transform="translate(27 41) scale(0.95)"><Circle cx="0" cy="-17" r="4.5" fill="#FFF8EE" /><Path d="M-11 -6 C-4 -8 4 -8 11 -6 M0 -6 L0 13" stroke="#FFF8EE" strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" fill="none" /></G><Path d="M54 4 L54 18 M47 11 L61 11" stroke={color} strokeWidth="5" strokeLinecap="round" fill="none" /></Svg>
   );
 }
 
