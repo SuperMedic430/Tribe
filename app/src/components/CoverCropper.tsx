@@ -156,7 +156,10 @@ export function CoverCropper({
             <View style={[styles.avatarRing, { borderColor: colors.background }]}>
               <Avatar uri={avatarUri} name={name} size={avatarSize} />
             </View>
-            <Text variant="title" style={styles.name} numberOfLines={1}>
+            <Text
+              variant="title"
+              style={[styles.name, { paddingTop: avatarSize / 2 + space[2] }]}
+              numberOfLines={1}>
               {name}
             </Text>
           </View>
@@ -215,9 +218,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   below: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  identity: { paddingHorizontal: space[4], gap: 2 },
+  identity: { paddingHorizontal: space[4], flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   avatarRing: { borderWidth: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
-  name: { marginTop: space[2] },
+  name: { flex: 1 },
   tools: { flex: 1, paddingHorizontal: space[4], paddingTop: space[5], gap: space[2] },
   zoomRow: { flexDirection: 'row', gap: space[3], marginTop: space[2] },
   zoom: {

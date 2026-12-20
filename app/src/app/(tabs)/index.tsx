@@ -1,3 +1,4 @@
+import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View, type FlatList } from 'react-native';
 
@@ -33,6 +34,27 @@ export default function HomeScreen() {
   const newest = feed.data?.pages[0]?.posts[0]?.createdAt ?? null;
   const { seenUntil, markCaughtUp, restart } = useCaughtUp(session?.user.id, newest);
   const { refetch } = feed;
+  const navigation = useNavigation();
+  // Où en est le fil : en haut, un appui sur Accueil rafraîchit au lieu de remonter.
+  const scrollY = useRef(0);
+
+  // Appuyer sur Accueil quand on y est déjà : remonte tout en haut du fil (le geste habituel sur
+  // iPhone). Déjà en haut, un autre appui recharge le fil.
+  useEffect(() => {
+    const tabs = navigation as unknown as {
+      addListener: (type: 'tabPress', callback: () => void) => () => void;
+      isFocused: () => boolean;
+    };
+    return tabs.addListener('tabPress', () => {
+      if (!tabs.isFocused()) return;
+      if (scrollY.current > 4) {
+        list.current?.scrollToOffset({ offset: 0, animated: true });
+        return;
+      }
+      restart();
+      void refetch();
+    });
+  }, [navigation, refetch, restart]);
 
   // À chaque ouverture, on arrive en haut du fil, sur les dernières publications.
   useEffect(() => {
@@ -59,6 +81,9 @@ export default function HomeScreen() {
       errorMessage={fr.home.loadError}
       firstPostRightInset={corner.width}
       listRef={list}
+      onScrollY={(y) => {
+        scrollY.current = y;
+      }}
       seenUntil={seenUntil}
       onCaughtUp={markCaughtUp}
       onRefresh={restart}
