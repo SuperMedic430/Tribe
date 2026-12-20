@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -6,13 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MoiIcon, RetourIcon } from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
-import { Avatar } from '@/components/Avatar';
 import { BackHeader } from '@/components/BackHeader';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
+import { PROFILE_COVER, ProfileHead } from '@/components/ProfileHead';
 import { Text } from '@/components/Text';
 import { usePostsBy } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
@@ -20,11 +19,10 @@ import { usePerson, usePersonAction, useRelationship } from '@/features/tribe/ho
 import { actionsFor, type PersonAction } from '@/features/tribe/relationship';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
-import { fonts, radius, space, useTheme } from '@/theme';
+import { useStatusCorner } from '@/lib/status-corner';
+import { radius, space, useTheme } from '@/theme';
 
-// Comme sur mon profil : l'image de fond en haut, la photo qui la chevauche, le nom à gauche.
-const AVATAR = 96;
-const COVER = 150;
+// Comme sur mon profil : le même haut de page (ProfileHead).
 const ROUND = 44;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,6 +41,7 @@ export default function PersonScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const corner = useStatusCorner();
   const params = useLocalSearchParams<{ id: string }>();
   // L'identifiant vient de l'adresse de l'écran : on ne l'envoie à la base que s'il a la bonne forme.
   const id = typeof params.id === 'string' && UUID.test(params.id) ? params.id : undefined;
@@ -122,42 +121,34 @@ export default function PersonScreen() {
   const name = profile.display_name || profile.username;
   const statusLine = status === 'none' ? null : fr.person.status[status];
 
-  const coverHeight = insets.top + COVER;
+  const coverHeight = insets.top + PROFILE_COVER;
+  // Sur l'iPhone Duo, le nom ne passe pas sous le coin de l'heure s'il est à sa hauteur.
+  const nameTop = coverHeight - space[2] - 45;
+  const nameRight = space[3] + (nameTop < corner.height ? corner.width : 0);
   const top = (
     <View>
-      <View style={[styles.cover, { height: coverHeight, backgroundColor: colors.surfaceSunken }]}>
-        {cover.data ? (
-          <Image
-            source={{ uri: cover.data }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            transition={200}
-            cachePolicy="memory"
-            accessible={false}
-          />
-        ) : null}
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={fr.common.back}
-          hitSlop={6}
-          style={({ pressed }) => [
-            styles.round,
-            { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
-          ]}>
-          <RetourIcon size={22} color={tokens.color.dark.text} />
-        </Pressable>
-      </View>
-      <View style={styles.identity}>
-        <View style={[styles.avatarRing, { borderColor: colors.background }]}>
-          <Avatar uri={avatar.data} name={name} size={AVATAR} />
-        </View>
-        <Text variant="title" accessibilityRole="header" style={styles.name}>
-          {name}
-        </Text>
-        <Text tone="muted">@{profile.username}</Text>
-        {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
-      </View>
+      <ProfileHead
+        coverUri={cover.data}
+        coverHeight={coverHeight}
+        name={name}
+        username={profile.username}
+        bio={profile.bio}
+        avatarUri={avatar.data}
+        nameRight={nameRight}
+        coverButtons={
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel={fr.common.back}
+            hitSlop={6}
+            style={({ pressed }) => [
+              styles.round,
+              { top: insets.top + space[2], left: space[3], opacity: pressed ? 0.7 : 1 },
+            ]}>
+            <RetourIcon size={22} color={tokens.color.dark.text} />
+          </Pressable>
+        }
+      />
     </View>
   );
 
@@ -256,7 +247,6 @@ const styles = StyleSheet.create({
   // Sans grille (hors de ma tribu) : la même marge que la grille, pour une page identique.
   alone: { paddingHorizontal: GRID_SIDE, paddingBottom: space[8] },
   empty: { minHeight: 260 },
-  cover: { marginHorizontal: -GRID_SIDE, overflow: 'hidden' },
   round: {
     position: 'absolute',
     width: ROUND,
@@ -266,10 +256,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  identity: { paddingHorizontal: space[2], marginTop: -AVATAR / 2, gap: 2 },
-  avatarRing: { alignSelf: 'flex-start', borderWidth: 3, borderRadius: AVATAR, marginBottom: space[2] },
-  name: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 30 },
-  bio: { marginTop: space[2] },
   actions: { gap: space[3] },
   confirm: { gap: space[4], padding: space[5], borderRadius: radius.lg, borderWidth: 1.5 },
   private: { gap: space[1], paddingTop: space[5], borderTopWidth: 1 },

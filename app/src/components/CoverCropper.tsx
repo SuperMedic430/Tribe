@@ -18,7 +18,12 @@ import { radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { Button } from './Button';
+import { GRID_SIDE } from './PostGrid';
+import { CoverName, CoverShade } from './ProfileHead';
 import { Text } from './Text';
+
+// La photo est au même endroit que sur le profil.
+const SIDE = GRID_SIDE + space[2];
 
 type Rect = { originX: number; originY: number; width: number; height: number };
 
@@ -27,6 +32,7 @@ type CoverCropperProps = {
   /** Hauteur de l'image de fond sur le profil : le cadre a exactement cette forme. */
   frameHeight: number;
   name: string;
+  username: string;
   avatarUri?: string | null;
   avatarSize: number;
   saving: boolean;
@@ -58,6 +64,7 @@ export function CoverCropper({
   source,
   frameHeight,
   name,
+  username,
   avatarUri,
   avatarSize,
   saving,
@@ -150,15 +157,22 @@ export function CoverCropper({
           ]}
           onAccessibilityAction={(event) => zoomBy(event.nativeEvent.actionName === 'increment' ? 1.25 : 0.8)}
         />
+        {/* Comme sur le profil : le bas de la photo assombri, le nom et le @ posés dessus. */}
+        <View style={[styles.onFrame, { height: frame.height }]} pointerEvents="none">
+          <CoverShade />
+          <CoverName
+            name={name}
+            username={username}
+            left={SIDE + avatarSize + 6 + space[3]}
+            right={space[3]}
+          />
+        </View>
         <View style={[styles.below, { top: frame.height }]} pointerEvents="box-none">
           <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />
           <View style={[styles.identity, { marginTop: -avatarSize / 2 }]} pointerEvents="none">
             <View style={[styles.avatarRing, { borderColor: colors.background }]}>
               <Avatar uri={avatarUri} name={name} size={avatarSize} />
             </View>
-            <Text variant="title" style={styles.name} numberOfLines={1}>
-              {name}
-            </Text>
           </View>
           <View style={styles.tools} pointerEvents="box-none">
             <Text variant="title" accessibilityRole="header">
@@ -215,9 +229,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   below: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  identity: { paddingHorizontal: space[4], gap: 2 },
+  onFrame: { position: 'absolute', top: 0, left: 0, right: 0 },
+  identity: { paddingHorizontal: SIDE },
   avatarRing: { borderWidth: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
-  name: { marginTop: space[2] },
   tools: { flex: 1, paddingHorizontal: space[4], paddingTop: space[5], gap: space[2] },
   zoomRow: { flexDirection: 'row', gap: space[3], marginTop: space[2] },
   zoom: {
