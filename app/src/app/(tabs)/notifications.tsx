@@ -17,7 +17,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { ArcheVide } from '@/components/ArcheVide';
 import { ErrorText } from '@/components/ErrorText';
-import { NotifsHead, ToutIcon, type NotifsFilter } from '@/components/NotifsHead';
+import { DemandeIcon, NotifsHead, ToutIcon, type NotifsFilter } from '@/components/NotifsHead';
 import { Text } from '@/components/Text';
 import type { AppNotification, NotificationKind, NotificationPost } from '@/features/notifications/api';
 import { isToday, notificationTarget, thoughtOfMeToday } from '@/features/notifications/display';
@@ -45,7 +45,7 @@ const FILTERS: Filter[] = ['all', 'tribe', 'like', 'comment'];
 // Les filtres en icônes (JC, 20 déc.) : plus clairs et plus compacts que des mots.
 const FILTER_ICONS: Record<Filter, NotifsFilter<Filter>['icon']> = {
   all: ToutIcon,
-  tribe: InviterIcon,
+  tribe: DemandeIcon,
   like: JaimeIcon,
   comment: CommenterIcon,
 };

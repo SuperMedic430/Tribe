@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { tokens } from '@/brand/generated/tokens';
 import { Braises } from '@/features/auth/grotte/Braises';
@@ -65,6 +65,29 @@ export function ToutIcon({ size = 24, color }: IconProps) {
         <Path key={y} d={`M10 ${y} a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z`} fill={EMBER} />
       ))}
       <Path d="M25 18 H53 M25 32 H53 M25 46 H53" stroke={color} strokeWidth={5.5} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/**
+ * Demandes : le T humain dans le cercle de la tribu, un + en pastille sur le bord (idée de JC,
+ * 20 déc.). Le + collé à côté du T, sans cercle, ne se lisait pas en petit.
+ */
+export function DemandeIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg viewBox="0 0 64 64" width={size} height={size} fill="none" accessible={false}>
+      <Circle cx={29} cy={35} r={23} stroke={color} strokeWidth={4.5} />
+      <G transform="translate(29 39)">
+        <Circle cx={0} cy={-17} r={4.8} fill={EMBER} />
+        <Path
+          d="M-11.5 -6 C-4 -8 4 -8 11.5 -6 M0 -6 L0 12"
+          stroke={color}
+          strokeWidth={5.2}
+          strokeLinecap="round"
+        />
+      </G>
+      <Circle cx={50} cy={14} r={11} fill={EMBER} />
+      <Path d="M50 8.5 L50 19.5 M44.5 14 L55.5 14" stroke={INK} strokeWidth={3.8} strokeLinecap="round" />
     </Svg>
   );
 }
