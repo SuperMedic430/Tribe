@@ -156,16 +156,16 @@ export const fr = {
         ? 'Ta tribu est pleine.'
         : `Trouve les tiens. Il te reste ${left} ${left > 1 ? 'places' : 'place'}.`,
     linkTitle: 'Mon lien',
-    linkBody: 'Texto, courriel',
     qrTitle: 'Code QR',
-    qrBody: 'Face à face',
     tribeTitle: 'Ma tribu',
-    tribeBody: (members: number, max: number) => `${members} sur ${max}`,
     sentTitle: 'Demandes envoyées',
     cancel: 'Annuler',
     sentAgo: (when: string) => `envoyée ${when}`,
     searchShort: 'Chercher…',
     cancelSearch: 'Annuler',
+    invite: 'Inviter',
+    sent: 'Envoyée',
+    inTribe: 'Dans ta tribu',
     myProfile: 'Mon profil',
     ringLabel: (members: number, max: number) =>
       members === 0
