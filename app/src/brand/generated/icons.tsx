@@ -112,7 +112,7 @@ export function PhotoIcon({ size = 24, color, label }: IconProps) {
 export function ReglagesIcon({ size = 24, color, label }: IconProps) {
   const accessibility = a11y(label);
   return (
-    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Ellipse cx="32" cy="50" rx="19" ry="7" fill={color} /><Ellipse cx="32" cy="35" rx="14" ry="6" fill={color} /><Ellipse cx="32" cy="21" rx="8" ry="5" fill="#A0452E" /></Svg>
+    <Svg viewBox="0 0 64 64" fill="none" width={size} height={size} {...accessibility}><Path d="M25.3 14.8 L27.1 7.5 L36.9 7.5 L38.7 14.8 L39.4 15.1 L45.4 11.9 L52.1 18.6 L48.9 24.6 L49.2 25.3 L56.9 27.0 L56.9 37.0 L49.2 38.7 L48.9 39.4 L52.5 45.7 L45.7 52.5 L39.4 48.9 L38.7 49.2 L36.9 56.5 L27.1 56.5 L25.3 49.2 L24.6 48.9 L18.4 52.3 L11.7 45.6 L15.1 39.4 L14.8 38.7 L7.2 36.9 L7.2 27.1 L14.8 25.3 L15.1 24.6 L11.5 18.3 L18.3 11.5 L24.6 15.1 Z" stroke={color} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><Circle cx="32" cy="32" r="7" fill="#A0452E" /></Svg>
   );
 }
 

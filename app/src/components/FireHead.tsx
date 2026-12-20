@@ -242,8 +242,10 @@ export function FireHead<K extends string>({
   };
 
   const top = insets.top + space[2];
-  // Avec un bouton à gauche (Retour), les boutons ont leur propre rangée au-dessus de la photo.
-  const ownRow = left !== undefined;
+  // Les boutons (Retour, Réglages, « ⋯ ») ont leur propre rangée au-dessus de la photo : le nom
+  // garde toute sa largeur, et sur le Duo les filtres passent sous la pastille de l'heure
+  // (JC, 20 déc. : mon profil doit avoir l'espacement du profil d'un ami).
+  const ownRow = left !== undefined || right !== undefined;
   const rowTop = top + (ownRow ? FIRE_ROUND + space[1] : 0);
   // Sur l'iPhone Duo, l'heure occupe le coin en haut à droite : rien ne passe dessous.
   const cornerRight = (y: number) => (y < corner.height ? corner.width : 0);
@@ -304,7 +306,9 @@ export function FireHead<K extends string>({
       </View>
 
       {filters && filters.length > 0 ? (
-        <View accessibilityRole="tablist" style={styles.filters}>
+        <View
+          accessibilityRole="tablist"
+          style={[styles.filters, { marginTop: Math.max(0, corner.height - rowTop - CIRCLE) }]}>
           {filters.map((filter) => {
             const on = filter.key === active;
             const Icon = filter.icon;
