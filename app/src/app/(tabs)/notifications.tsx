@@ -1,13 +1,12 @@
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import {
   CommenterIcon,
   InviterIcon,
+  JaimeIcon,
   JaimePleinIcon,
   TribuIcon,
   VideoIcon,
@@ -18,10 +17,10 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { ArcheVide } from '@/components/ArcheVide';
 import { ErrorText } from '@/components/ErrorText';
-import { NotificationScenes } from '@/components/NotificationScenes';
+import { NotifsHead, ToutIcon, type NotifsFilter } from '@/components/NotifsHead';
 import { Text } from '@/components/Text';
 import type { AppNotification, NotificationKind, NotificationPost } from '@/features/notifications/api';
-import { notificationTarget, thoughtOfMeToday } from '@/features/notifications/display';
+import { isToday, notificationTarget, thoughtOfMeToday } from '@/features/notifications/display';
 import {
   actorNames,
   groupAction,
@@ -43,13 +42,19 @@ import { fonts, radius, space, useTheme } from '@/theme';
 
 type Filter = 'all' | 'tribe' | 'like' | 'comment';
 const FILTERS: Filter[] = ['all', 'tribe', 'like', 'comment'];
+// Les filtres en icônes (JC, 20 déc.) : plus clairs et plus compacts que des mots.
+const FILTER_ICONS: Record<Filter, NotifsFilter<Filter>['icon']> = {
+  all: ToutIcon,
+  tribe: InviterIcon,
+  like: JaimeIcon,
+  comment: CommenterIcon,
+};
 const FILTER_KINDS: Record<Exclude<Filter, 'all'>, NotificationKind[]> = {
   tribe: ['link_request', 'link_accepted'],
   like: ['like'],
   comment: ['comment'],
 };
 
-const BANNER_FACES = 4;
 /** La place des visages à gauche d'une ligne. */
 const FACES = 48;
 /** Deux visages qui se chevauchent dans cette place. */
@@ -72,64 +77,6 @@ function Face({ actor, size, ring }: { actor: AppNotification['actor']; size: nu
     <View style={{ borderRadius: size, borderWidth: 2, borderColor: ring }}>
       <Avatar uri={avatar.data} name={actor.displayName || actor.username} size={size} />
     </View>
-  );
-}
-
-/** La petite flamme peinte du bandeau. */
-function Flame() {
-  return (
-    <Svg width={20} height={24} viewBox="0 0 40 44" accessible={false}>
-      <Path d="M20 4 C30 16 34 24 30 34 C27 41 13 41 10 34 C6 24 12 16 20 4 Z" fill="#E8875A" />
-      <Path d="M20 18 C25 25 26 30 24 35 C22 39 18 39 16 35 C14 30 16 25 20 18 Z" fill="#F6C47A" />
-    </Svg>
-  );
-}
-
-function Banner({ people }: { people: AppNotification['actor'][] }) {
-  const { colors } = useTheme();
-  const faces = people.slice(0, BANNER_FACES);
-  return (
-    <View
-      accessible
-      accessibilityLabel={fr.notifications.thought(people.length).replace('\n', ' ')}
-      style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={[styles.faces, { width: 30 + (faces.length - 1) * 20 }]}>
-        {faces.map((actor, index) => (
-          <View
-            key={actor.id}
-            style={{ position: 'absolute', left: index * 20, zIndex: BANNER_FACES - index }}>
-            <Face actor={actor} size={30} ring={colors.surface} />
-          </View>
-        ))}
-      </View>
-      <Text variant="display" style={styles.bannerText}>
-        {fr.notifications.thought(people.length)}
-      </Text>
-      <Flame />
-    </View>
-  );
-}
-
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.chip,
-        {
-          backgroundColor: active ? colors.text : 'transparent',
-          borderColor: active ? colors.text : colors.border,
-          opacity: pressed ? 0.75 : 1,
-        },
-      ]}>
-      <Text variant="caption" style={{ color: active ? colors.background : colors.text }}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -295,11 +242,6 @@ function GroupRow({ group, thumbUri, now, onOpen }: RowProps) {
   );
 }
 
-const SCENE_HEIGHT = 48;
-// Le petit coin de grotte de la carte « Tu as tout vu ».
-const BANDEAU_W = 72;
-const BANDEAU_H = 44;
-
 export default function NotificationsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -309,13 +251,11 @@ export default function NotificationsScreen() {
   const { refetch } = notifications;
   const [filter, setFilter] = useState<Filter>('all');
   const corner = useStatusCorner();
-  const [sceneWidth, setSceneWidth] = useState(0);
   // La roue de rafraîchissement ne tourne que si la personne a tiré la liste. Pendant la mise à
   // jour faite à l'ouverture de l'onglet, iOS la montrait aussi : la liste partait trop bas, puis
   // remontait d'un coup.
   const [pulled, setPulled] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const insets = useSafeAreaInsets();
 
   // Ouvrir l'onglet, c'est avoir vu : la pastille s'éteint, et la liste se met à jour.
   useFocusEffect(
@@ -364,61 +304,39 @@ export default function NotificationsScreen() {
       });
   };
 
+  // Le nombre sur chaque filtre : les demandes qui attendent, et ce qui est arrivé aujourd'hui.
+  const today = (kinds: NotificationKind[]) =>
+    all.filter((item) => kinds.includes(item.kind) && isToday(item.createdAt, now)).length;
+  const counts: Record<Filter, number> = {
+    all: 0,
+    tribe: requests.data?.length ?? 0,
+    like: today(FILTER_KINDS.like),
+    comment: today(FILTER_KINDS.comment),
+  };
+  const filters: NotifsFilter<Filter>[] = FILTERS.map((key) => ({
+    key,
+    icon: FILTER_ICONS[key],
+    name: fr.notifications.filters[key],
+    count: counts[key],
+    label: counts[key] ? `${fr.notifications.filters[key]}, ${counts[key]}` : fr.notifications.filters[key],
+  }));
+  const caughtUp = all.length > 0 && filter === 'all' && !all.some((item) => !item.read);
+
   const header = (
-    // iPhone Duo : tout l'en-tête (titre, bannière, filtres) se range à gauche de la pastille de
-    // l'heure, dès le haut de l'écran, et la liste commence sous la pastille.
-    <View
-      style={[
-        styles.header,
-        // Téléphone ordinaire : sous l'heure et la caméra. Duo : à gauche de la pastille.
-        corner.height > 0
-          ? { paddingRight: corner.width, minHeight: corner.height + space[2] }
-          : { paddingTop: insets.top },
-      ]}>
-      <View style={[styles.titleRow, corner.height > 0 ? styles.titleDuo : null]}>
-        <Text variant="title" accessibilityRole="header" style={styles.title}>
-          {fr.notifications.title}
-        </Text>
-        <View
-          style={styles.scenes}
-          onLayout={(event) => setSceneWidth(Math.round(event.nativeEvent.layout.width))}>
-          {/* Page vide : le décor de la grotte suffit, pas de petites scènes par-dessus. */}
-          {empty ? null : <NotificationScenes width={sceneWidth} height={SCENE_HEIGHT} />}
-        </View>
-      </View>
-      {people.length > 0 ? <Banner people={people} /> : null}
-      {all.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          accessibilityRole="toolbar"
-          accessibilityLabel={fr.notifications.filterLabel}
-          contentContainerStyle={styles.chips}>
-          {FILTERS.map((key) => (
-            <Chip
-              key={key}
-              label={fr.notifications.filters[key]}
-              active={filter === key}
-              onPress={() => setFilter(key)}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
-      {/* Tout est déjà vu : le décor de la grotte, en bandeau, au-dessus des anciennes notifications. */}
-      {all.length > 0 && filter === 'all' && !all.some((item) => !item.read) ? (
-        // Même carte que « … a pensé à toi », en plus discret : un coin du décor de la grotte et un mot.
-        <View
-          accessible
-          accessibilityLabel={fr.notifications.caughtUp}
-          style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <View style={[styles.bandeauDecor, { backgroundColor: colors.surfaceSunken }]}>
-            <ArcheVide width={BANDEAU_W} height={BANDEAU_H} variant="bandeau" />
-          </View>
-          <Text variant="display" style={styles.bannerText}>
-            {fr.notifications.caughtUp}
-          </Text>
-        </View>
-      ) : null}
+    <View style={styles.header}>
+      <NotifsHead
+        title={fr.notifications.title}
+        filters={all.length > 0 ? filters : undefined}
+        active={filter}
+        onFilter={setFilter}
+        caughtUp={caughtUp ? fr.notifications.caughtUp : undefined}
+        faces={people.map((actor) => ({
+          id: actor.id,
+          name: actor.displayName || actor.username,
+          avatarPath: actor.avatarPath,
+        }))}
+        thought={people.length > 0 ? fr.notifications.thoughtShort(people.length) : undefined}
+      />
       {pending.map((request) => (
         <RequestCard key={request.id} request={request} onProfile={() => openPerson(request.from.id)} />
       ))}
@@ -494,30 +412,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   list: { flexGrow: 1, paddingHorizontal: space[5], paddingBottom: space[8] },
   header: { gap: space[3], paddingBottom: space[5] },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingTop: space[3] },
-  titleDuo: { paddingTop: space[6] },
-  title: { fontFamily: fonts.headingHeavy, fontSize: 30, lineHeight: 34 },
-  scenes: { flex: 1, height: SCENE_HEIGHT },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 64,
-    paddingHorizontal: space[4],
-    paddingVertical: space[2],
-    borderRadius: radius.lg,
-    borderWidth: 1,
-  },
-  faces: { height: 34 },
-  bannerText: { flex: 1, fontSize: 19, lineHeight: 21 },
-  chips: { flexDirection: 'row', gap: space[2] },
-  chip: {
-    minHeight: 36,
-    paddingHorizontal: space[3],
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    justifyContent: 'center',
-  },
   section: { paddingTop: space[2], paddingBottom: space[3] },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingBottom: space[5] },
   dot: { position: 'absolute', left: -13, top: 19, width: 8, height: 8, borderRadius: 4 },
@@ -558,5 +452,4 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
   emptyTitle: { fontFamily: fonts.headingHeavy, fontSize: 21, lineHeight: 26, textAlign: 'center' },
   emptyBody: { textAlign: 'center', maxWidth: 320 },
-  bandeauDecor: { width: BANDEAU_W, height: BANDEAU_H, borderRadius: radius.md, overflow: 'hidden' },
 });
