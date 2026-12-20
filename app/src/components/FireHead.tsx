@@ -25,6 +25,9 @@ const DOTS = 24;
 const ORBIT = AVATAR / 2 + 13;
 const CIRCLE = Math.ceil(ORBIT * 2 + 14);
 export const FIRE_ROUND = 40;
+/** Au-delà, c'est un grand écran (Duo déplié, tablette) : les filtres ne s'étirent plus. */
+const WIDE = 600;
+const FILTERS_MAX = 520;
 
 const NIGHT = '#14110F';
 const EMBER = '#E8875A';
@@ -87,27 +90,33 @@ function Pencil({ color }: { color: string }) {
 }
 
 /** La nuit, la lueur du feu en bas à gauche. */
-function Night() {
+/**
+ * La nuit, la lueur du feu en bas à gauche. La lueur est un cercle en points (pas en pourcentage
+ * de la bannière) : sur un grand écran (Duo déplié, tablette), elle garde sa forme au lieu de
+ * s'étirer en bande.
+ */
+function Night({ width, height }: { width: number; height: number }) {
+  const glow = Math.min(420, Math.max(240, width * 0.6));
   return (
-    <Svg
-      style={StyleSheet.absoluteFill}
-      width="100%"
-      height="100%"
-      preserveAspectRatio="none"
-      accessible={false}>
+    <Svg style={StyleSheet.absoluteFill} width={width} height={height} accessible={false}>
       <Defs>
         <LinearGradient id="nuit" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#14110F" />
           <Stop offset="0.6" stopColor="#1F1A17" />
           <Stop offset="1" stopColor="#2A1D16" />
         </LinearGradient>
-        <RadialGradient id="lueur" cx="18%" cy="100%" rx="70%" ry="85%" fx="18%" fy="100%">
+        <RadialGradient
+          id="lueur"
+          gradientUnits="userSpaceOnUse"
+          cx={Math.min(width * 0.18, 120)}
+          cy={height}
+          r={glow}>
           <Stop offset="0" stopColor={EMBER} stopOpacity={0.42} />
           <Stop offset="1" stopColor={EMBER} stopOpacity={0} />
         </RadialGradient>
       </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill="url(#nuit)" />
-      <Rect x="0" y="0" width="100%" height="100%" fill="url(#lueur)" />
+      <Rect x="0" y="0" width={width} height={height} fill="url(#nuit)" />
+      <Rect x="0" y="0" width={width} height={height} fill="url(#lueur)" />
     </Svg>
   );
 }
@@ -242,6 +251,7 @@ export function FireHead<K extends string>({
   };
 
   const top = insets.top + space[2];
+  const wide = size.width >= WIDE;
   // Les boutons (Retour, Réglages, « ⋯ ») ont leur propre rangée au-dessus de la photo : le nom
   // garde toute sa largeur, et sur le Duo les filtres passent sous la pastille de l'heure
   // (JC, 20 déc. : mon profil doit avoir l'espacement du profil d'un ami).
@@ -265,13 +275,15 @@ export function FireHead<K extends string>({
 
   return (
     <View style={styles.banner} onLayout={onLayout}>
-      <Night />
+      {size.width > 0 ? <Night width={size.width} height={size.height} /> : null}
       {size.width > 0 ? (
+        // Sur un téléphone, les braises montent du feu en bas à gauche ; sur un grand écran,
+        // elles se répartissent sur toute la bannière pour garder la même densité.
         <Braises
-          x={size.width * 0.2}
+          x={wide ? size.width / 2 : size.width * 0.2}
           y={size.height}
-          largeur={Math.round(size.width * 0.35)}
-          nombre={12}
+          largeur={Math.round(wide ? size.width * 0.9 : size.width * 0.35)}
+          nombre={wide ? Math.min(30, Math.round(size.width / 30)) : 12}
           montee={Math.round(size.height * 0.85)}
           arret={reduceMotion}
         />
@@ -308,7 +320,11 @@ export function FireHead<K extends string>({
       {filters && filters.length > 0 ? (
         <View
           accessibilityRole="tablist"
-          style={[styles.filters, { marginTop: Math.max(0, corner.height - rowTop - CIRCLE) }]}>
+          style={[
+            styles.filters,
+            { marginTop: Math.max(0, corner.height - rowTop - CIRCLE) },
+            wide && { maxWidth: FILTERS_MAX + space[3] * 2 },
+          ]}>
           {filters.map((filter) => {
             const on = filter.key === active;
             const Icon = filter.icon;
