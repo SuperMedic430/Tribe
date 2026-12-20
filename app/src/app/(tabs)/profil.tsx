@@ -2,19 +2,18 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
-import {
-  InviterIcon,
-  MoiIcon,
-  PhotoIcon,
-  ReglagesIcon,
-  TexteIcon,
-  TribuIcon,
-  VideoIcon,
-} from '@/brand/generated/icons';
+import { InviterIcon, MoiIcon, PhotoIcon, ReglagesIcon, TribuIcon, VideoIcon } from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
-import { FireButton, FireHead, GrilleIcon, type FireFilter } from '@/components/FireHead';
+import {
+  CercleIcon,
+  FireButton,
+  FireHead,
+  GrilleIcon,
+  ParagrapheIcon,
+  type FireFilter,
+} from '@/components/FireHead';
 import { PersonRow } from '@/components/PersonRow';
 import { SettingsSheet } from '@/components/SettingsSheet';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
@@ -53,7 +52,7 @@ export default function ProfileScreen() {
   const filters: FireFilter<Tab>[] = [
     {
       key: 'tribe',
-      icon: TribuIcon,
+      icon: CercleIcon,
       count,
       label: fr.profile.filterLabel.tribe(count, pending),
       dot: pending > 0,
@@ -62,7 +61,12 @@ export default function ProfileScreen() {
     { key: 'all', icon: GrilleIcon, count: counts.all, label: fr.profile.filterLabel.all(counts.all) },
     { key: 'photo', icon: PhotoIcon, count: counts.photo, label: fr.profile.filterLabel.photo(counts.photo) },
     { key: 'video', icon: VideoIcon, count: counts.video, label: fr.profile.filterLabel.video(counts.video) },
-    { key: 'text', icon: TexteIcon, count: counts.text, label: fr.profile.filterLabel.text(counts.text) },
+    {
+      key: 'text',
+      icon: ParagrapheIcon,
+      count: counts.text,
+      label: fr.profile.filterLabel.text(counts.text),
+    },
   ];
 
   const header = (

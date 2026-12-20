@@ -3,12 +3,12 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MoiIcon, PhotoIcon, RetourIcon, TexteIcon, VideoIcon } from '@/brand/generated/icons';
+import { MoiIcon, PhotoIcon, RetourIcon, VideoIcon } from '@/brand/generated/icons';
 import { tokens } from '@/brand/generated/tokens';
 import { BackHeader } from '@/components/BackHeader';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
-import { FireButton, FireHead, GrilleIcon, type FireFilter } from '@/components/FireHead';
+import { FireButton, FireHead, GrilleIcon, ParagrapheIcon, type FireFilter } from '@/components/FireHead';
 import { ErrorText } from '@/components/ErrorText';
 import { LoadError } from '@/components/LoadError';
 import { GRID_SIDE, PostGrid } from '@/components/PostGrid';
@@ -156,7 +156,7 @@ export default function PersonScreen() {
     },
     {
       key: 'text',
-      icon: TexteIcon,
+      icon: ParagrapheIcon,
       count: kindCounts.text,
       label: fr.profile.filterLabel.text(kindCounts.text),
     },

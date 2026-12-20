@@ -48,6 +48,36 @@ export function GrilleIcon({ size = 24, color }: IconProps) {
   );
 }
 
+/** Ma tribu : des personnes en cercle, comme le cercle autour de la photo (JC, 20 déc.). */
+export function CercleIcon({ size = 24, color }: IconProps) {
+  const heads = Array.from({ length: 6 }, (_, i) => {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 3;
+    return { x: 32 + 21 * Math.cos(angle), y: 32 + 21 * Math.sin(angle) };
+  });
+  return (
+    <Svg viewBox="0 0 64 64" width={size} height={size} fill="none" accessible={false}>
+      <Circle cx={32} cy={32} r={21} stroke={color} strokeWidth={3} opacity={0.45} />
+      {heads.map((head, i) => (
+        <Circle key={i} cx={head.x} cy={head.y} r={7} fill={i === 0 ? EMBER : color} />
+      ))}
+    </Svg>
+  );
+}
+
+/** Les textes : un paragraphe, sans le crayon d'« Écrire ». */
+export function ParagrapheIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg viewBox="0 0 64 64" width={size} height={size} fill="none" accessible={false}>
+      <Path
+        d="M10 14 H54 M10 26 H54 M10 38 H54 M10 50 H36"
+        stroke={color}
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 function Pencil({ color }: { color: string }) {
   return (
     <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" accessible={false}>
