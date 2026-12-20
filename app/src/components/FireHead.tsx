@@ -95,7 +95,7 @@ function Pencil({ color }: { color: string }) {
  * de la bannière) : sur un grand écran (Duo déplié, tablette), elle garde sa forme au lieu de
  * s'étirer en bande.
  */
-function Night({ width, height }: { width: number; height: number }) {
+export function Night({ width, height }: { width: number; height: number }) {
   const glow = Math.min(420, Math.max(240, width * 0.6));
   return (
     <Svg style={StyleSheet.absoluteFill} width={width} height={height} accessible={false}>

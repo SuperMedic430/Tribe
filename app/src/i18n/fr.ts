@@ -286,8 +286,7 @@ export const fr = {
     loadError: 'Impossible de charger tes notifications.',
     unreadBadge: 'Nouvelles notifications',
     isNew: 'Nouveau',
-    thought: (count: number) =>
-      count > 1 ? `${count} personnes ont pensé\nà toi aujourd’hui` : '1 personne a pensé\nà toi aujourd’hui',
+    thoughtShort: (count: number) => (count > 1 ? `${count} ont pensé à toi` : 'a pensé à toi'),
     filters: { all: 'Tout', tribe: 'Demandes', like: 'J’aime', comment: 'Commentaires' },
     filterLabel: 'Filtrer les notifications',
     filterEmpty: 'Rien ici pour l’instant.',

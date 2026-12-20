@@ -28,7 +28,7 @@ export function notificationTarget(
   }
 }
 
-function isToday(iso: string, now: Date): boolean {
+export function isToday(iso: string, now: Date): boolean {
   const date = new Date(iso);
   return (
     date.getFullYear() === now.getFullYear() &&
