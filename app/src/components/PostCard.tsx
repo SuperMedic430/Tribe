@@ -23,9 +23,9 @@ import Animated, {
 import { useSession } from '@/auth/SessionProvider';
 import { CommenterIcon, JaimeIcon, JaimePleinIcon } from '@/brand/generated/icons';
 import Svg, { Path } from 'react-native-svg';
-import type { Post } from '@/features/posts/api';
+import type { Liker, Post } from '@/features/posts/api';
 import { formatAgo, mediaAspectRatio } from '@/features/posts/display';
-import { useMediaUrls, useToggleLike } from '@/features/posts/hooks';
+import { useMediaUrls, usePostLikers, useToggleLike } from '@/features/posts/hooks';
 import { useAvatarUrl } from '@/features/profile/hooks';
 import { fr } from '@/i18n/fr';
 import { errorMessage } from '@/lib/errors';
@@ -35,6 +35,7 @@ import { space, touchTarget, useTheme } from '@/theme';
 import { Avatar } from './Avatar';
 import { CommentsSheet } from './CommentsSheet';
 import { ErrorText } from './ErrorText';
+import { LikersSheet } from './LikersSheet';
 import { PostOptionsSheet } from './PostOptionsSheet';
 import { Text } from './Text';
 import { VideoPlayer } from './VideoPlayer';
@@ -63,6 +64,9 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
   const avatar = useAvatarUrl(post.author.avatarPath);
   const urls = useMediaUrls(post.media.map((item) => item.path));
   const like = useToggleLike();
+  // Sur MES publications : qui a aimé (des noms, jamais de chiffre). Rien n'est demandé sinon.
+  const likers = usePostLikers(post.id, mine);
+  const [likersOpen, setLikersOpen] = useState(false);
   // Le menu « ⋯ ». Le numéro change à chaque ouverture : le panneau repart toujours du menu.
   const [options, setOptions] = useState({ open: false, turn: 0 });
   const [width, setWidth] = useState(0);
@@ -252,6 +256,9 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
         ) : null}
       </View>
 
+      {likers.data && likers.data.length > 0 ? (
+        <LikedBy likers={likers.data} onPress={() => setLikersOpen(true)} />
+      ) : null}
       {first && post.body ? <Text style={styles.caption}>{post.body}</Text> : null}
       {comments > 0 ? (
         <Pressable onPress={() => setCommentsOpen(true)} accessibilityRole="button" style={styles.seeAll}>
@@ -270,6 +277,10 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
         <ErrorText message={like.isError ? errorMessage(like.error) : null} />
       </View>
 
+      {mine ? (
+        <LikersSheet likers={likers.data ?? []} visible={likersOpen} onClose={() => setLikersOpen(false)} />
+      ) : null}
+
       <PostOptionsSheet
         key={options.turn}
         post={post}
@@ -281,6 +292,39 @@ export function PostCard({ post, commentsOpenAtStart = false, onDeleted, topRigh
     </View>
   );
 }
+
+/** « Aimé par Felipe, Philippe et d'autres », avec leurs petites photos. Toucher ouvre la liste. */
+function LikedBy({ likers, onPress }: { likers: Liker[]; onPress: () => void }) {
+  const { colors } = useTheme();
+  const text = fr.post.likedBy(likers.map((liker) => liker.displayName || liker.username));
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${text}. ${fr.post.seeLikers}`}
+      style={({ pressed }) => [styles.likedBy, { opacity: pressed ? 0.7 : 1 }]}>
+      <View style={styles.faces}>
+        {likers.slice(0, 3).map((liker, index) => (
+          <View
+            key={liker.id}
+            style={[styles.face, { borderColor: colors.background, marginLeft: index === 0 ? 0 : -8 }]}>
+            <LikerFace liker={liker} />
+          </View>
+        ))}
+      </View>
+      <Text variant="bodyStrong" numberOfLines={2} style={styles.likedByText}>
+        {text}
+      </Text>
+    </Pressable>
+  );
+}
+
+function LikerFace({ liker }: { liker: Liker }) {
+  const avatar = useAvatarUrl(liker.avatarPath);
+  return <Avatar uri={avatar.data} name={liker.displayName || liker.username} size={FACE} />;
+}
+
+const FACE = 22;
 
 // Les icônes J'aime et Commenter : assez grandes pour le pouce, sans prendre toute la rangée.
 const ACTION_ICON = 26;
@@ -327,6 +371,16 @@ function DoubleTap({ onDoubleTap, children }: { onDoubleTap: () => void; childre
 const styles = StyleSheet.create({
   // Pleine largeur, sans cadre : la photo va d'un bord à l'autre de l'écran.
   root: { paddingBottom: space[3] },
+  likedBy: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    paddingHorizontal: space[4],
+    paddingBottom: space[1],
+  },
+  faces: { flexDirection: 'row' },
+  face: { borderWidth: 2, borderRadius: FACE },
+  likedByText: { flex: 1, fontSize: 14, lineHeight: 19 },
   top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space[4], paddingVertical: space[2] },
   author: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   names: { flex: 1, gap: 2 },

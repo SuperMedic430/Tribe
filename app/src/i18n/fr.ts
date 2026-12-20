@@ -104,6 +104,15 @@ export const fr = {
     deleteConfirm: 'Oui, supprimer',
     report: 'Signaler',
     more: 'Plus d’options',
+    likersTitle: 'Aimé par',
+    // Comme sur Instagram : deux noms au plus, jamais de chiffre.
+    likedBy: (names: string[]) => {
+      if (names.length === 1) return `Aimé par ${names[0]}`;
+      if (names.length === 2) return `Aimé par ${names[0]} et ${names[1]}`;
+      return `Aimé par ${names[0]}, ${names[1]} et d’autres`;
+    },
+    seeLikers: 'Voir qui a aimé',
+    closeLikers: 'Fermer la liste des J’aime',
     reportLabel: (name: string) => `Signaler la publication de ${name}`,
     reportTitle: 'Signaler cette publication ?',
     reportBody:
