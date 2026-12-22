@@ -4,7 +4,7 @@
 
 **Entrée en vigueur : 16 décembre 2026** · Dernière mise à jour : 19 décembre 2026
 
-Bienvenue dans Tribu. Ces conditions forment une entente entre toi et **Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec)**, qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre [politique de confidentialité](POLITIQUE_DE_CONFIDENTIALITE.md). Si tu ne les acceptes pas, n'utilise pas Tribu.
+Bienvenue dans Tribu. Ces conditions forment une entente entre toi et **[NOM DE L'EXPLOITANT]**, qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre [politique de confidentialité](POLITIQUE_DE_CONFIDENTIALITE.md). Si tu ne les acceptes pas, n'utilise pas Tribu.
 
 ## 1. L'esprit de Tribu
 
@@ -39,7 +39,7 @@ Les membres de ta tribu peuvent voir, et techniquement capturer, ce que tu parta
 
 **Tes droits.** Tu restes propriétaire de ce que tu publies. En publiant, tu autorises Tribu à le conserver et à l'afficher à ta tribu, comme décrit ci-dessous. Tribu ne vend pas, ne loue pas et n'exploite pas commercialement ton contenu ni tes renseignements. Tu nous accordes seulement une licence non exclusive, gratuite et mondiale pour héberger, stocker, reproduire et afficher ton contenu **dans le but unique de le montrer aux personnes que tu as choisies** (ta tribu) et de faire fonctionner Tribu. Cette licence prend fin quand tu supprimes le contenu ou ton compte, sous réserve des délais de suppression des copies de sauvegarde indiqués dans la politique de confidentialité. On n'utilise pas ton contenu pour de la publicité ni pour entraîner des modèles d'intelligence artificielle.
 
-**Les droits sur Tribu.** L'app Tribu, son code, son nom, son logo, ses icônes, ses illustrations et ses textes appartiennent à Jean-Christophe Roy (© 2026 Jean-Christophe Roy, tous droits réservés). Ces conditions te donnent seulement le droit personnel, gratuit, non exclusif et révocable d'utiliser l'app pour ton usage personnel. Tu ne peux pas copier, modifier, revendre ni réutiliser l'app ou ses éléments de marque sans autorisation écrite. Tes publications, elles, restent à toi, comme décrit ci-dessus.
+**Les droits sur Tribu.** L'app Tribu, son code, son nom, son logo, ses icônes, ses illustrations et ses textes appartiennent à leurs auteurs (© 2026, tous droits réservés). Ces conditions te donnent seulement le droit personnel, gratuit, non exclusif et révocable d'utiliser l'app pour ton usage personnel. Tu ne peux pas copier, modifier, revendre ni réutiliser l'app ou ses éléments de marque sans autorisation écrite. Tes publications, elles, restent à toi, comme décrit ci-dessus.
 
 **Tes responsabilités.** Tu dois avoir le droit de publier ce que tu publies, y compris l'accord des personnes reconnaissables sur tes photos et vidéos lorsque la loi l'exige.
 
@@ -118,7 +118,7 @@ Ces limites ne s'appliquent donc jamais dans ces cas.
 
 Ces conditions sont conclues entre toi et Tribu, pas avec Apple ou Google.
 
-**Publication sur l'App Store.** Sur l'App Store, Tribu est publiée par l'entremise du compte développeur Apple de 9080-9351 Québec inc., dont le nom peut apparaître comme vendeur. Cette société agit seulement comme distributeur technique : elle n'exploite pas Tribu, n'est pas partie à ces conditions et n'acquiert aucun droit sur l'app ni sur ton contenu. Ces conditions continuent de s'appliquer si l'app est un jour transférée à un autre compte développeur ou à une société créée pour l'exploiter ; on t'en avise alors dans l'app.
+**Publication sur l'App Store.** Sur l'App Store, Tribu est publiée par l'entremise du compte développeur Apple de [NOM DU COMPTE DÉVELOPPEUR], dont le nom peut apparaître comme vendeur. Cette société agit seulement comme distributeur technique : elle n'exploite pas Tribu, n'est pas partie à ces conditions et n'acquiert aucun droit sur l'app ni sur ton contenu. Ces conditions continuent de s'appliquer si l'app est un jour transférée à un autre compte développeur ou à une société créée pour l'exploiter ; on t'en avise alors dans l'app.
 
  Apple et Google ne sont pas responsables de l'app ni de son contenu, et n'ont aucune obligation de soutien à son égard. Tu dois aussi respecter les conditions de l'App Store ou de Google Play. Apple et ses filiales sont des tiers bénéficiaires de ces conditions et peuvent les faire respecter à ton égard.
 
@@ -136,7 +136,7 @@ Ces conditions sont rédigées en français.
 
 ## 15. Nous joindre
 
-Jean-Christophe Roy, fondateur de Tribu
+[NOM DE L'EXPLOITANT]
 Soutien : soutien@matribuapp.com
 Vie privée : confidentialite@matribuapp.com
 Site : matribuapp.com

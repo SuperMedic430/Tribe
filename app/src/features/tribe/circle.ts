@@ -1,5 +1,5 @@
 /**
- * Le cercle de la tribu de Découverte, choisi par JC le 20 déc. (maquette « La grotte ») :
+ * Le cercle de la tribu de Découverte, choisi le 20 déc. (maquette « La grotte ») :
  * un petit humain par ami, posés en anneaux autour de la recherche. Le premier anneau se remplit,
  * puis le suivant, un peu plus grand : le cercle grossit avec la tribu, jusqu'au pointillé de la limite.
  */

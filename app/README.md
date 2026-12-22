@@ -70,7 +70,7 @@ La CI refuse une PR où les types ne suivent plus le schéma.
 
 ## Builds et mises à jour (EAS)
 
-Le projet EAS est `@jcroy/tribe` (identifiant dans `app.json`). Il faut être connecté : `npx expo login`.
+Aucun projet EAS n'est relié au dépôt. Avant le premier build : `npx expo login`, puis `npx eas-cli@latest init` et `npx eas-cli@latest update:configure` pour créer le projet dans son propre compte Expo.
 
 | Besoin                                                                                                      | Commande                                                                                                        |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |

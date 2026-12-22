@@ -1,7 +1,7 @@
 # Contribuer à Tribe
 
 ## Droits sur les contributions
-Tribu appartient à Jean-Christophe Roy (voir [LICENSE](LICENSE)). Avant ta première contribution, signe la [cession des droits](docs/legal/CESSION_CONTRIBUTIONS.md) et renvoie-la à JC. En ouvrant une pull request, tu confirmes que ton travail est original et que tu peux le céder.
+Le contenu du dépôt appartient à ses auteurs (voir [LICENSE](LICENSE)). En ouvrant une pull request, tu confirmes que ton travail est original. Si le projet se donne un jour un titulaire unique, un modèle de [cession des droits](docs/legal/CESSION_CONTRIBUTIONS.md) est prêt à remplir.
 
 ## Façon de travailler
 1. Une tâche = une issue GitHub.

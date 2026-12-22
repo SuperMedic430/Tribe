@@ -35,11 +35,11 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Tribu est un projet personnel et non commercial, exploité par Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec) (« Tribu », « nous »)."
+      "text": "Tribu est un projet personnel et non commercial, exploité par [NOM DE L'EXPLOITANT] (« Tribu », « nous »)."
     },
     {
       "type": "p",
-      "text": "Responsable de la protection des renseignements personnels : Jean-Christophe Roy, fondateur, confidentialite@matribuapp.com."
+      "text": "Responsable de la protection des renseignements personnels : [NOM DU RESPONSABLE], confidentialite@matribuapp.com."
     },
     {
       "type": "p",
@@ -395,7 +395,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Jean-Christophe Roy, fondateur de Tribu Responsable de la protection des renseignements personnels confidentialite@matribuapp.com Soutien : soutien@matribuapp.com Site : matribuapp.com"
+      "text": "[NOM DU RESPONSABLE] Responsable de la protection des renseignements personnels confidentialite@matribuapp.com Soutien : soutien@matribuapp.com Site : matribuapp.com"
     }
   ],
   "conditions": [
@@ -413,7 +413,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et Jean-Christophe Roy, fondateur de Tribu, à titre personnel (particulier résidant au Québec), qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
+      "text": "Bienvenue dans Tribu. Ces conditions forment une entente entre toi et [NOM DE L'EXPLOITANT], qui exploite Tribu comme projet personnel et non commercial (« Tribu », « nous »). En créant un compte, tu les acceptes, ainsi que notre politique de confidentialité. Si tu ne les acceptes pas, n'utilise pas Tribu."
     },
     {
       "type": "heading",
@@ -501,7 +501,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Les droits sur Tribu. L'app Tribu, son code, son nom, son logo, ses icônes, ses illustrations et ses textes appartiennent à Jean-Christophe Roy (© 2026 Jean-Christophe Roy, tous droits réservés). Ces conditions te donnent seulement le droit personnel, gratuit, non exclusif et révocable d'utiliser l'app pour ton usage personnel. Tu ne peux pas copier, modifier, revendre ni réutiliser l'app ou ses éléments de marque sans autorisation écrite. Tes publications, elles, restent à toi, comme décrit ci-dessus."
+      "text": "Les droits sur Tribu. L'app Tribu, son code, son nom, son logo, ses icônes, ses illustrations et ses textes appartiennent à leurs auteurs (© 2026, tous droits réservés). Ces conditions te donnent seulement le droit personnel, gratuit, non exclusif et révocable d'utiliser l'app pour ton usage personnel. Tu ne peux pas copier, modifier, revendre ni réutiliser l'app ou ses éléments de marque sans autorisation écrite. Tes publications, elles, restent à toi, comme décrit ci-dessus."
     },
     {
       "type": "p",
@@ -713,7 +713,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Publication sur l'App Store. Sur l'App Store, Tribu est publiée par l'entremise du compte développeur Apple de 9080-9351 Québec inc., dont le nom peut apparaître comme vendeur. Cette société agit seulement comme distributeur technique : elle n'exploite pas Tribu, n'est pas partie à ces conditions et n'acquiert aucun droit sur l'app ni sur ton contenu. Ces conditions continuent de s'appliquer si l'app est un jour transférée à un autre compte développeur ou à une société créée pour l'exploiter ; on t'en avise alors dans l'app."
+      "text": "Publication sur l'App Store. Sur l'App Store, Tribu est publiée par l'entremise du compte développeur Apple de [NOM DU COMPTE DÉVELOPPEUR], dont le nom peut apparaître comme vendeur. Cette société agit seulement comme distributeur technique : elle n'exploite pas Tribu, n'est pas partie à ces conditions et n'acquiert aucun droit sur l'app ni sur ton contenu. Ces conditions continuent de s'appliquer si l'app est un jour transférée à un autre compte développeur ou à une société créée pour l'exploiter ; on t'en avise alors dans l'app."
     },
     {
       "type": "p",
@@ -749,7 +749,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalBlock[]> = {
     },
     {
       "type": "p",
-      "text": "Jean-Christophe Roy, fondateur de Tribu Soutien : soutien@matribuapp.com Vie privée : confidentialite@matribuapp.com Site : matribuapp.com"
+      "text": "[NOM DE L'EXPLOITANT] Soutien : soutien@matribuapp.com Vie privée : confidentialite@matribuapp.com Site : matribuapp.com"
     }
   ]
 };

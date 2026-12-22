@@ -9,15 +9,15 @@
 
 Les textes des fiches App Store et Google Play sont dans [../stores/](../stores/README.md).
 
-## Informations fournies par JC (2026-12-16)
+## Informations à compléter
 
 | Sujet | Réponse |
 | --- | --- |
-| Exploitant | Jean-Christophe Roy, fondateur, **à titre personnel** (pas de société pour l'instant). Projet non commercial. |
-| Titulaire des droits (copyright) | **Jean-Christophe Roy** (décidé par JC le 2026-12-19). Champ Copyright d'App Store Connect : `2026 Jean-Christophe Roy`. Fichier [LICENSE](../../LICENSE) : tous droits réservés. |
-| Compte de publication Apple | Compte développeur de **9080-9351 Québec inc.** (SuperMedic), affiché comme vendeur. Conditions §12 : distributeur technique seulement, aucun droit sur l'app. Transfert possible plus tard vers un autre compte (voir [APP_STORE.md](../stores/APP_STORE.md)). |
-| Contributions des codéveloppeurs | Code écrit aussi par des amis : pour que les droits soient vraiment à JC, chacun signe la [cession](CESSION_CONTRIBUTIONS.md) (une cession de droit d'auteur doit être écrite et signée, Loi sur le droit d'auteur, art. 13(4)). |
-| Responsable de la protection des renseignements personnels | Jean-Christophe Roy, fondateur |
+| Exploitant | **À désigner.** Le fondateur s'est retiré du projet le 2026-12-22. Projet non commercial. |
+| Titulaire des droits (copyright) | Les auteurs du code et des contenus, chacun pour sa part. Fichier [LICENSE](../../LICENSE) : tous droits réservés. |
+| Compte de publication Apple | **À désigner.** L'app a été retirée d'App Store Connect le 2026-12-22. Conditions §12 : à adapter selon le compte choisi. |
+| Contributions des codéveloppeurs | Code écrit aussi par des amis : pour réunir les droits chez un seul titulaire, chacun signe la [cession](CESSION_CONTRIBUTIONS.md) (une cession de droit d'auteur doit être écrite et signée, Loi sur le droit d'auteur, art. 13(4)). |
+| Responsable de la protection des renseignements personnels | **À désigner.** |
 | Courriels | `soutien@matribuapp.com` (aide, signalements graves, suppression de compte) et `confidentialite@matribuapp.com` (vie privée). ⚠️ Alias à créer pour qu'ils arrivent dans une boîte lue. |
 | Adresse postale | Aucune publiée (la Loi 25 n'en exige pas ; un courriel suffit). Une case postale reste possible. |
 | Données | Hébergées par Supabase au Canada. Aucune vente ni exploitation des données. L'usager autorise le stockage de ses publications. |
@@ -26,18 +26,18 @@ Les textes des fiches App Store et Google Play sont dans [../stores/](../stores/
 
 ### ⚖️ Responsabilité personnelle
 
-JC ne veut aucune responsabilité. Les conditions limitent la responsabilité autant que le droit québécois le permet, mais certaines choses ne peuvent jamais être exclues :
+Les conditions limitent la responsabilité autant que le droit québécois le permet, mais certaines choses ne peuvent jamais être exclues :
 - le préjudice corporel ou moral causé à une personne (Code civil, art. 1474) ;
 - le préjudice matériel causé par une faute intentionnelle ou lourde (art. 1474) ;
 - les droits de la Loi sur la protection du consommateur, si elle s'applique.
 
-Comme Tribu est exploitée **à titre personnel**, une réclamation viserait les biens personnels de JC. Une **société par actions** (au Québec ou au fédéral, quelques centaines de dollars) ferait de la société l'exploitante : en règle générale, seule la société répondrait de ses dettes. Une assurance responsabilité civile (cyber, médias) complète cette protection. À considérer avant d'ouvrir l'app au-delà des proches.
+Comme Tribu est exploitée **à titre personnel**, une réclamation viserait les biens personnels de l'exploitant. Une **société par actions** (au Québec ou au fédéral, quelques centaines de dollars) ferait de la société l'exploitante : en règle générale, seule la société répondrait de ses dettes. Une assurance responsabilité civile (cyber, médias) complète cette protection. À considérer avant d'ouvrir l'app au-delà des proches.
 
 ## Décisions produit à confirmer
 
 Ces choix sont faits dans les brouillons ; ils se changent facilement.
 
-1. **Âge minimum : 18 ans** (décidé par JC le 2026-12-16).
+1. **Âge minimum : 18 ans** (décidé le 2026-12-16).
 2. **Seuil de signalements : 5** (valeur actuelle dans `app_settings`). Les conditions ne citent pas le chiffre, pour pouvoir le changer sans republier.
 3. **Contenu retiré par signalement** : gardé caché 90 jours (pour permettre un appel et répondre à une demande légale), puis supprimé. ⚠️ Pas encore programmé : il faut une tâche de purge.
 4. **Appel d'un retrait** : par courriel au soutien. Simple et suffisant pour la bêta.

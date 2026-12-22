@@ -1,6 +1,6 @@
 # Le nom : Tribu
 
-**Décision de JC (2026-12-16) : l'app s'appelle « Tribu ».** Le nom dans les stores est à confirmer ; la proposition est **« Ma Tribu »**, avec « Tribu » sous l'icône du téléphone (Apple permet un nom sous l'icône différent du nom dans le store, et il n'a pas à être unique).
+**Décision (2026-12-16) : l'app s'appelle « Tribu ».** Le nom dans les stores est à confirmer ; la proposition est **« Ma Tribu »**, avec « Tribu » sous l'icône du téléphone (Apple permet un nom sous l'icône différent du nom dans le store, et il n'a pas à être unique).
 
 Recherche faite le 2026-12-16 à partir de recherches web publiques, qui ne voient pas tout l'App Store. Ce n'est pas un avis juridique. La seule preuve qu'un nom est libre dans l'App Store est de le réserver dans App Store Connect.
 

@@ -42,7 +42,7 @@ import { fonts, radius, space, useTheme } from '@/theme';
 
 type Filter = 'all' | 'tribe' | 'like' | 'comment';
 const FILTERS: Filter[] = ['all', 'tribe', 'like', 'comment'];
-// Les filtres en icônes (JC, 20 déc.) : plus clairs et plus compacts que des mots.
+// Les filtres en icônes (20 déc.) : plus clairs et plus compacts que des mots.
 const FILTER_ICONS: Record<Filter, NotifsFilter<Filter>['icon']> = {
   all: ToutIcon,
   tribe: DemandeIcon,

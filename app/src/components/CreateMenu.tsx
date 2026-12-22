@@ -61,7 +61,7 @@ function Glass({ children }: { children: ReactNode }) {
   );
 }
 
-// L'ouverture est quasi instantanée (JC) : le flou arrive en même temps que les choix montent.
+// L'ouverture est quasi instantanée : le flou arrive en même temps que les choix montent.
 // Les choix glissent de 0 à RISE_END ; le fond se floute de BLUR_START à 1.
 const OPEN_MS = 260;
 const CLOSE_MS = 180;

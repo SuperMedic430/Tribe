@@ -1,5 +1,5 @@
 -- =============================================================================
--- Tribe : produit simplifié (décision de JC, 2026-12-12)
+-- Tribe : produit simplifié (décision du 2026-12-12)
 --   * plus de stories : publications photo, vidéo ou texte seulement ;
 --   * les réactions emoji deviennent un simple « J'aime ».
 -- La base était vide au moment de ce changement.

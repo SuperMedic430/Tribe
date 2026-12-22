@@ -48,7 +48,7 @@ export default function ProfileScreen() {
   const pending = requests.data?.length ?? 0;
   const counts = kinds.data ?? { all: 0, photo: 0, video: 0, text: 0 };
 
-  // JC (20 déc.) : des icônes claires plutôt que des mots, pour garder la bannière légère.
+  // 20 déc. : des icônes claires plutôt que des mots, pour garder la bannière légère.
   const filters: FireFilter<Tab>[] = [
     {
       key: 'tribe',
@@ -124,7 +124,7 @@ export default function ProfileScreen() {
                   />
                 </View>
                 <Text variant="caption">{fr.tribe.count(count, max)}</Text>
-                {/* JC (20 déc.) : « Gérer ma tribu » prenait toute la largeur. Une petite pastille à côté. */}
+                {/* 20 déc. : « Gérer ma tribu » prenait toute la largeur. Une petite pastille à côté. */}
                 <Pressable
                   onPress={() => router.push('/ma-tribu')}
                   accessibilityRole="button"
