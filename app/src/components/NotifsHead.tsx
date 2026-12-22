@@ -16,7 +16,7 @@ import { Night } from './FireHead';
 import { Text } from './Text';
 
 /**
- * Le haut de l'onglet Notifications, choisi par JC le 20 déc. (option A) : la même nuit au feu que
+ * Le haut de l'onglet Notifications, choisi le 20 déc. (option A) : la même nuit au feu que
  * le haut d'un profil, les filtres en icônes avec leur nombre, et « Tu as tout vu » juste dessous,
  * avec les visages de ceux qui ont pensé à moi aujourd'hui. Toujours sombre, en clair comme en
  * sombre. Les petits cœurs ne montent qu'à l'ouverture de l'onglet, puis s'effacent.
@@ -70,7 +70,7 @@ export function ToutIcon({ size = 24, color }: IconProps) {
 }
 
 /**
- * Demandes : le T humain dans le cercle de la tribu, un + en pastille sur le bord (idée de JC,
+ * Demandes : le T humain dans le cercle de la tribu, un + en pastille sur le bord (idée du
  * 20 déc.). Le + collé à côté du T, sans cercle, ne se lisait pas en petit.
  */
 export function DemandeIcon({ size = 24, color }: IconProps) {

@@ -15,7 +15,7 @@ import { GRID_SIDE } from './PostGrid';
 import { Text } from './Text';
 
 /**
- * Le haut d'un profil, choisi par JC le 20 déc. : la bannière « Autour du feu » pleine hauteur depuis
+ * Le haut d'un profil, choisi le 20 déc. : la bannière « Autour du feu » pleine hauteur depuis
  * le haut de l'écran, le cercle de la tribu autour de la photo (un point allumé par membre), puis
  * des filtres rapides en icônes. Toujours sombre, en clair comme en sombre : c'est la nuit au feu.
  */
@@ -51,7 +51,7 @@ export function GrilleIcon({ size = 24, color }: IconProps) {
   );
 }
 
-/** Ma tribu : des personnes en cercle, comme le cercle autour de la photo (JC, 20 déc.). */
+/** Ma tribu : des personnes en cercle, comme le cercle autour de la photo (20 déc.). */
 export function CercleIcon({ size = 24, color }: IconProps) {
   const heads = Array.from({ length: 6 }, (_, i) => {
     const angle = -Math.PI / 2 + (i * Math.PI) / 3;
@@ -254,7 +254,7 @@ export function FireHead<K extends string>({
   const wide = size.width >= WIDE;
   // Les boutons (Retour, Réglages, « ⋯ ») ont leur propre rangée au-dessus de la photo : le nom
   // garde toute sa largeur, et sur le Duo les filtres passent sous la pastille de l'heure
-  // (JC, 20 déc. : mon profil doit avoir l'espacement du profil d'un ami).
+  // (20 déc. : mon profil doit avoir l'espacement du profil d'un ami).
   const ownRow = left !== undefined || right !== undefined;
   const rowTop = top + (ownRow ? FIRE_ROUND + space[1] : 0);
   // Sur l'iPhone Duo, l'heure occupe le coin en haut à droite : rien ne passe dessous.

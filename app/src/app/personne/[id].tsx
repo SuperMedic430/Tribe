@@ -60,7 +60,7 @@ export default function PersonScreen() {
   const tribeSize = useLinkCount(id);
   const max = useMaxLinks();
   const [filter, setFilter] = useState<PostFilter>('all');
-  // Retirer et Bloquer sont rangés derrière « ⋯ » (JC, 20 déc.). Le numéro change à chaque
+  // Retirer et Bloquer sont rangés derrière « ⋯ » (20 déc.). Le numéro change à chaque
   // ouverture : le panneau repart toujours du menu.
   const [options, setOptions] = useState({ open: false, turn: 0 });
 

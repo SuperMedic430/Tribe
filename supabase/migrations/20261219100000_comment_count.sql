@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Tribe : le nombre de commentaires sous chaque publication
--- JC (19 déc.) veut voir, sans ouvrir le panneau, qu'une publication a des
+-- 19 déc. : on veut voir, sans ouvrir le panneau, qu'une publication a des
 -- commentaires et combien. list_posts rend donc aussi comment_count : les
 -- commentaires que JE peux lire (la fonction reste security invoker, les
 -- règles de lecture et les blocages s'appliquent au compte). Toujours aucun

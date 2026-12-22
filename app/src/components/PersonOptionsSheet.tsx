@@ -14,7 +14,7 @@ import { Text } from './Text';
 export type QuietAction = 'remove' | 'block';
 
 type PersonOptionsSheetProps = {
-  /** Les gestes rares, rangés derrière « ⋯ » (JC, 20 déc.) : retirer de ma tribu, bloquer. */
+  /** Les gestes rares, rangés derrière « ⋯ » (20 déc.) : retirer de ma tribu, bloquer. */
   actions: QuietAction[];
   visible: boolean;
   onClose: () => void;

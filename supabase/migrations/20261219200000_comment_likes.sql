@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Tribe : aimer un commentaire
--- JC (19 déc.) veut pouvoir aimer les commentaires sous une publication.
+-- 19 déc. : on veut pouvoir aimer les commentaires sous une publication.
 -- Comme pour les publications, aucun compteur : on voit son propre J'aime, et
 -- l'auteur du commentaire voit qui l'a aimé. Une nouvelle table seulement :
 -- les versions de l'app déjà installées ne sont pas touchées.

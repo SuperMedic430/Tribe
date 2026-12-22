@@ -98,7 +98,7 @@ Fait :
 - Écran de secours en français si l'app plante.
 - Profils de build `app/eas.json` (développement, aperçu interne, production).
 
-Reste à faire, avec JC :
+Reste à faire :
 - Faire valider les textes légaux et remplir les informations `[ENTRE CROCHETS]` (voir `docs/legal/README.md`).
 - Compte Expo (EAS) relié au compte Apple Developer : premier build, essais sur téléphone, TestFlight ; compte Google Play pour le test interne Android.
 - Clé Resend dans Supabase pour les courriels de connexion, puis connexion avec Apple.
@@ -107,7 +107,7 @@ Reste à faire, avec JC :
 - Renommage « Tribu », animations, raffinements sur téléphone (appareil photo intégré, compression vidéo, notifications push).
 
 ## Après la soumission à l'App Store
-Demandes de Jean-Christophe après son essai sur iPhone (2026-12-16) :
+Demandes après un premier essai sur iPhone (2026-12-16) :
 - Respecter l'orientation des photos et des vidéos, verticale ou horizontale ([#24](https://github.com/SuperMedic430/Tribe/issues/24)).
 - Animation du menu de publication plus fluide, style « liquid glass » ([#25](https://github.com/SuperMedic430/Tribe/issues/25)).
 - Profil en grille de 3 publications, puis ouverture et défilement ([#26](https://github.com/SuperMedic430/Tribe/issues/26)).

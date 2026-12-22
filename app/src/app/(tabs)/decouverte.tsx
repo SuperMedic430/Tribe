@@ -47,7 +47,7 @@ import { useStatusCorner } from '@/lib/status-corner';
 import { fonts, fontSize, pigments, radius, space, touchTarget, useTheme } from '@/theme';
 
 /**
- * Découverte, version « La grotte » choisie par JC le 20 déc. : la paroi peinte en fond, ma photo en
+ * Découverte, version « La grotte » choisie le 20 déc. : la paroi peinte en fond, ma photo en
  * haut à gauche comme dans le profil, ma tribu en cercle (un humain par ami) avec la recherche au
  * centre, et les trois façons d'ajouter quelqu'un en bas, sur les roches.
  */
@@ -309,7 +309,7 @@ export default function DiscoverScreen() {
   const count = members.data?.length ?? 0;
   const left = spotsLeft(count, max);
   const name = profile.data?.display_name || profile.data?.username || '';
-  // JC (20 déc.) : on cherche sur place. Le champ monte en haut du cercle, les réponses s'ouvrent par-dessus.
+  // 20 déc. : on cherche sur place. Le champ monte en haut du cercle, les réponses s'ouvrent par-dessus.
   const searching = typing || input.trim().length > 0;
 
   const shareLink = async () => {
@@ -342,7 +342,7 @@ export default function DiscoverScreen() {
       (Math.min(area.width - space[6], area.height - space[4]) - 8) / 2,
     ),
   );
-  // JC (20 déc.) : une recherche plus grosse au centre, qui s'élargit quand on cherche.
+  // 20 déc. : une recherche plus grosse au centre, qui s'élargit quand on cherche.
   const searchWidth = searching ? Math.min(area.width - space[8], 420) : Math.round(limit * 1.1);
   const fieldTop = searching ? space[2] : area.height / 2 - FIELD_HEIGHT / 2;
   const popupTop = fieldTop + FIELD_HEIGHT + space[2];

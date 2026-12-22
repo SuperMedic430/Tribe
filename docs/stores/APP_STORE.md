@@ -17,7 +17,7 @@ Les limites de longueur viennent d'App Store Connect ; chaque texte ci-dessous l
 | **URL de soutien** | https://matribuapp.com/aide | |
 | **URL marketing** | https://matribuapp.com | |
 | **URL de confidentialité** | https://matribuapp.com/confidentialite | |
-| **Copyright** | `2026 Jean-Christophe Roy` (Apple affiche le ©). À son nom même si l'app est publiée par le compte développeur de 9080-9351 Québec inc. (décidé par JC le 2026-12-19) ; concorde avec [LICENSE](../../LICENSE) et les conditions §5 et §12. | |
+| **Copyright** | `2026 [NOM DU TITULAIRE]` (Apple affiche le ©) ; doit concorder avec [LICENSE](../../LICENSE) et les conditions §5 et §12. | |
 
 Le nom « Tribu » seul est déjà utilisé dans l'App Store ; voir [NOM.md](NOM.md).
 
@@ -95,7 +95,7 @@ Dans App Store Connect : **Informations sur l'app > Cote d'âge > Modifier**. R�
 | Jeux de hasard, concours, coffres à butin | **Non** |
 | Informations supplémentaires > **Remplacer par une cote plus élevée** | Choisir **18+** |
 
-Le questionnaire seul donnerait une cote plus basse. Le remplacement à 18+ aligne la fiche sur les conditions d'utilisation (18 ans ou plus, décidé par JC le 2026-12-16) et sur l'écran d'accueil de l'app, où la personne confirme avoir 18 ans.
+Le questionnaire seul donnerait une cote plus basse. Le remplacement à 18+ aligne la fiche sur les conditions d'utilisation (18 ans ou plus, décidé le 2026-12-16) et sur l'écran d'accueil de l'app, où la personne confirme avoir 18 ans.
 
 ## Confidentialité de l'app (étiquettes Apple)
 
@@ -124,8 +124,8 @@ Le questionnaire seul donnerait une cote plus basse. Le remplacement à 18+ alig
 | --- | --- |
 | Connexion requise | Oui |
 | Nom d'utilisateur | `demo@matribuapp.com` |
-| Mot de passe | Celui que JC a choisi en créant le compte dans Supabase. Il ne s'écrit **que** dans ce champ d'App Store Connect, jamais dans le dépôt ni dans une conversation. |
-| Personne-ressource | JC (prénom, nom, téléphone, courriel) |
+| Mot de passe | Celui choisi à la création du compte dans Supabase. Il ne s'écrit **que** dans ce champ d'App Store Connect, jamais dans le dépôt ni dans une conversation. |
+| Personne-ressource | À désigner (prénom, nom, téléphone, courriel) |
 
 Notes (en anglais, la révision se fait en anglais) :
 
@@ -156,13 +156,13 @@ Notes (en anglais, la révision se fait en anglais) :
 | Identifiant publicitaire (IDFA) | Non |
 | Achats intégrés | Aucun |
 | Disponibilité | **Canada seulement** pour commencer |
-| Méthode de distribution | **App non répertoriée** (décidé par JC le 2026-12-19) : invisible dans la recherche, les catégories et les classements ; installable seulement par le lien direct. Si Apple refuse la demande, repli sur une publication publique. |
+| Méthode de distribution | **App non répertoriée** (décidé le 2026-12-19) : invisible dans la recherche, les catégories et les classements ; installable seulement par le lien direct. Si Apple refuse la demande, repli sur une publication publique. |
 | Prix | Gratuit |
 | Publication après approbation | Manuelle, pour choisir le moment |
 
 ## Captures d'écran
 
-Générées par Claude à partir de l'app, avec les publications et photos du compte démo (choix de JC le 2026-12-19), fichiers dans le projet : `tribe/app-store/captures/`.
+Générées par Claude à partir de l'app, avec les publications et photos du compte démo (choix du 2026-12-19), fichiers dans le projet : `tribe/app-store/captures/`.
 
 | Format | Taille | Statut Apple |
 | --- | --- | --- |
@@ -182,7 +182,7 @@ Pas d'iPad : l'app est réservée à l'iPhone (`supportsTablet: false`).
 
 ## Compte de démonstration : mise en place
 
-1. JC crée l'utilisateur `demo@matribuapp.com` avec un mot de passe dans Supabase (projet Tribu Canada, Authentication > Users > Add user, « Auto Confirm User » coché).
+1. Créer l'utilisateur `demo@matribuapp.com` avec un mot de passe dans Supabase (projet Tribu Canada, Authentication > Users > Add user, « Auto Confirm User » coché).
 2. Variable EAS `EXPO_PUBLIC_DEMO_EMAIL=demo@matribuapp.com` (environnement production), puis build.
 3. Dans l'app, se connecter avec ce compte, remplir le profil, le lier à un ou deux vrais comptes et publier trois ou quatre publications, pour que la révision voie un fil vivant.
 
@@ -191,7 +191,7 @@ Pas d'iPad : l'app est réservée à l'iPhone (`supportsTablet: false`).
 Source : [Apple, distribution des apps non répertoriées](https://developer.apple.com/fr/support/unlisted-app-distribution/).
 
 1. Soumettre la version 1.0.0 à App Review avec le paragraphe « UNLISTED DISTRIBUTION » dans les notes ci-dessus.
-2. Envoyer la demande par le formulaire d'Apple : https://developer.apple.com/contact/request/unlisted-app/ (nom de l'app, Apple ID de l'app `6848337678`, public visé : groupe privé d'amis et de proches, sur invitation).
+2. Envoyer la demande par le formulaire d'Apple : https://developer.apple.com/contact/request/unlisted-app/ (nom de l'app, Apple ID de l'app [APPLE ID], public visé : groupe privé d'amis et de proches, sur invitation).
 3. Une fois acceptée, **Tarifs et disponibilité** affiche « App non répertoriée » pour toutes les versions suivantes, avec un lien direct à envoyer aux invités.
 4. Apple refuse les bêtas et les préversions en distribution non répertoriée : la version publiée doit être finale.
 

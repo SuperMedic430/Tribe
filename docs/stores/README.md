@@ -1,6 +1,6 @@
 # Fiches App Store et Google Play
 
-> **Statut : brouillon.** Textes prêts à coller, à relire par JC. Les étiquettes de confidentialité doivent être revues à chaque fonction ajoutée (contacts, notifications, connexion Google).
+> **Statut : brouillon.** Textes prêts à coller, à relire. Les étiquettes de confidentialité doivent être revues à chaque fonction ajoutée (contacts, notifications, connexion Google).
 
 | Document | Contenu |
 | --- | --- |
