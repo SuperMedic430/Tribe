@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
       - run: node web/build.mjs
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
           path: web/dist
